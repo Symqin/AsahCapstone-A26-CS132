@@ -191,7 +191,7 @@ FastAPI dapat memakai kode lowercase internal. Express memetakan error ke konven
 
 ## Penyimpanan dan retensi (tanggung jawab Express)
 
-FastAPI tidak menyimpan payload, pesan, maupun session. Express menyimpan user dan assistant messages pada tabel privat `chat_messages`; detail skema dan masa retensi 30 hari ada di [`../backend/supabase/schema.sql`](../backend/supabase/schema.sql). Express mengirim hanya 10 pesan terakhir kepada FastAPI. Endpoint publik untuk membaca sesi dijelaskan di [kontrak API publik](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md).
+FastAPI tidak menyimpan payload, pesan, maupun session. Express menyimpan user dan assistant messages pada tabel privat `chat_messages`; detail skema dan masa retensi 30 hari ada di [`../../backend/supabase/schema.sql`](../../backend/supabase/schema.sql). Express mengirim hanya 10 pesan terakhir kepada FastAPI. Endpoint publik untuk membaca sesi dijelaskan di [kontrak API publik](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md).
 
 ## Status implementasi
 

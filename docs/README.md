@@ -1,14 +1,26 @@
 # Dokumentasi Dee Kitchen
 
-Dokumentasi teknis dan panduan proyek disimpan di folder ini.
+Dokumen dikelompokkan menurut kegunaannya agar kontrak API, panduan, dan arsip rencana proyek mudah ditemukan.
+
+## API
 
 | Dokumen | Kegunaan |
 |---|---|
-| [`Kontrak API – Dee Kitchen (A26-CS132).md`](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md) | Penjelasan endpoint publik, request/response, error, sesi chat, retensi, dan contoh pemakaian. |
-| [`openapi.yaml`](openapi.yaml) | Spesifikasi mesin yang menjadi sumber kebenaran untuk kontrak REST API publik. |
-| [`kontrak-api-chat.md`](kontrak-api-chat.md) | Spesifikasi internal Express ke FastAPI: auth, payload, intent, error, fallback, dan status implementasi. |
-| [`CLAUDE.md`](CLAUDE.md) | Konteks proyek, panduan teknis dan aturan kerja untuk tim/asisten coding. |
-| [`PANDUAN_STRUKTUR_TEMPLATE.md`](PANDUAN_STRUKTUR_TEMPLATE.md) | Fungsi file dan folder pada scaffold beserta status implementasinya. |
-| [`[Asah 2026] Project Plan - A26-CS132.pdf`](%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf) | Dokumen rencana proyek awal tim. |
+| [`api/openapi.yaml`](api/openapi.yaml) | Spesifikasi mesin dan sumber kebenaran untuk REST API publik Express. |
+| [Kontrak API publik — Markdown](api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md) · [PDF](api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).pdf) | Penjelasan endpoint, payload, error, riwayat chat, dan masa simpan. |
+| [`api/kontrak-api-chat.md`](api/kontrak-api-chat.md) | Kontrak internal Express ke FastAPI: autentikasi, payload, intent, dan fallback. |
 
-Kontrak publik dan internal menjelaskan rancangan target. Untuk status yang benar-benar sudah berjalan, lihat README masing-masing komponen.
+## Panduan
+
+| Dokumen | Kegunaan |
+|---|---|
+| [Panduan struktur — Markdown](guides/PANDUAN_STRUKTUR_TEMPLATE.md) · [PDF](guides/PANDUAN_STRUKTUR_TEMPLATE.pdf) | Fungsi file/folder scaffold dan status implementasinya. |
+| [`CLAUDE.md`](CLAUDE.md) | Konteks proyek dan aturan teknis untuk tim/asisten coding. |
+
+## Arsip proyek
+
+| Dokumen | Kegunaan |
+|---|---|
+| [`project/[Asah 2026] Project Plan - A26-CS132.pdf`](project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf) | Project plan awal sebagai referensi tujuan dan ruang lingkup. |
+
+PDF kontrak dan panduan berada berdampingan dengan file Markdown sumbernya. Untuk status implementasi terkini, lihat README komponen terkait.

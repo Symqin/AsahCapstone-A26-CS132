@@ -405,7 +405,7 @@ Query `limit` opsional, default `20`, maksimum `50`. Server memilih hingga `limi
 
 ### Masa simpan riwayat
 
-Pesan disimpan pada tabel privat `chat_messages` yang terhubung ke `chat_sessions`. Sesi hanya dapat dipakai selama 30 hari sejak pesan terakhir; setiap pesan baru memperpanjang masa sesi menjadi 30 hari. Setelah scheduler dikonfigurasi, pembersihan harian menghapus sesi kedaluwarsa; foreign key lalu menghapus seluruh pesannya. Baris expired mungkin tetap tersimpan sampai jadwal cleanup berikutnya, tetapi endpoint harus menolaknya setelah tanggal kedaluwarsa. Tabel chat hanya boleh diakses backend menggunakan `SUPABASE_SECRET_KEY`; key ini tidak boleh dikirim ke frontend. Detail skema ada di [`../backend/supabase/schema.sql`](../backend/supabase/schema.sql).
+Pesan disimpan pada tabel privat `chat_messages` yang terhubung ke `chat_sessions`. Sesi hanya dapat dipakai selama 30 hari sejak pesan terakhir; setiap pesan baru memperpanjang masa sesi menjadi 30 hari. Setelah scheduler dikonfigurasi, pembersihan harian menghapus sesi kedaluwarsa; foreign key lalu menghapus seluruh pesannya. Baris expired mungkin tetap tersimpan sampai jadwal cleanup berikutnya, tetapi endpoint harus menolaknya setelah tanggal kedaluwarsa. Tabel chat hanya boleh diakses backend menggunakan `SUPABASE_SECRET_KEY`; key ini tidak boleh dikirim ke frontend. Detail skema ada di [`../../backend/supabase/schema.sql`](../../backend/supabase/schema.sql).
 
 ### Layanan AI internal
 

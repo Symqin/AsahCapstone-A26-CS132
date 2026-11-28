@@ -1,7 +1,7 @@
 # CLAUDE.md – Dee Kitchen (Capstone Asah 2026 · Tim A26-CS132)
 
 Panduan untuk Claude (dan anggota tim) saat mengerjakan repo ini. Baca sampai habis sebelum menulis kode.
-Untuk tampilan dan alur pengguna, ikuti Figma dan project plan. Untuk API serta penyimpanan chat, ikuti keputusan terbaru di `docs/openapi.yaml`, `docs/kontrak-api-chat.md`, dan `backend/supabase/schema.sql`. Jika sumber-sumber itu bertentangan, klarifikasi ke tim sebelum mengubah kontrak.
+Untuk tampilan dan alur pengguna, ikuti Figma dan project plan. Untuk API serta penyimpanan chat, ikuti keputusan terbaru di `docs/api/openapi.yaml`, `docs/api/kontrak-api-chat.md`, dan `backend/supabase/schema.sql`. Jika sumber-sumber itu bertentangan, klarifikasi ke tim sebelum mengubah kontrak.
 
 ---
 
@@ -164,7 +164,7 @@ Sumber skema yang dapat dijalankan adalah `backend/supabase/schema.sql`. Publish
 
 ## 6. Kontrak REST API (Representational State Transfer Application Programming Interface)
 
-**Sumber kebenaran:** `docs/openapi.yaml` (OpenAPI 3.1, dokumen v1.2.0). Penjelasan publik ada di `docs/Kontrak API ? Dee Kitchen (A26-CS132).md`, kontrak Express?FastAPI ada di `docs/kontrak-api-chat.md`. Ini kontrak target; periksa README komponen untuk status implementasinya.
+**Sumber kebenaran:** `docs/api/openapi.yaml` (OpenAPI 3.1, dokumen v1.2.0). Penjelasan publik ada di [kontrak API publik](api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md), kontrak Express-to-FastAPI ada di `docs/api/kontrak-api-chat.md`. Ini kontrak target; periksa README komponen untuk status implementasinya.
 
 Aturan umum: prefix `/api/v1`, property JSON `camelCase`, uang integer rupiah, tanggal `YYYY-MM-DD`, jam WIB `HH:mm`, response sukses di `data`, error `{ "error": { "code", "message", "details?" } }`.
 
@@ -311,7 +311,7 @@ Confidence di bawah `0.6` adalah ambang awal untuk memakai LLM dengan guardrail 
 - Bandingkan setidaknya TF-IDF + Logistic Regression dan TF-IDF + Linear SVM memakai stratified split 80/20, seed tetap, accuracy, macro F1, dan confusion matrix.
 - Target sekitar 100 sampel per intent hanya heuristik. Tetapkan model dari hasil evaluasi dan kemampuan hosting.
 
-Rincian payload internal di `docs/kontrak-api-chat.md`; target response API publik ada di `docs/openapi.yaml`.
+Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API publik ada di `docs/api/openapi.yaml`.
 
 ### 8.5 Target uji saat implementasi
 

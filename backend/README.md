@@ -26,7 +26,7 @@ API lokal tersedia di `http://localhost:3000/api/v1`.
 3. Tabel menu dapat dibaca dengan publishable key melalui policy RLS. Tabel chat tidak memiliki akses untuk `anon` atau `authenticated`; backend memakai secret key melalui klien admin terpisah.
 4. Konfigurasikan jadwal pembersihan harian di Supabase Cron/penjadwal yang tersedia untuk menjalankan `select public.delete_expired_chat_sessions();`. Fungsi sudah dibuat oleh schema, tetapi jadwal tidak aktif hanya dengan menjalankan file SQL. Setiap sesi kedaluwarsa 30 hari setelah pesan terakhir; penghapusan sesi menghapus pesan terkait.
 
-Chat menyimpan isi pesan user dan assistant agar dapat dipulihkan. API publik memuat 10 pesan terakhir ke FastAPI; FastAPI sendiri stateless. Detail endpoint ada di [`../docs/Kontrak API – Dee Kitchen (A26-CS132).md`](../docs/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md). Data nama, nomor telepon, alamat dari formulir pesanan tidak dimasukkan ke tabel chat.
+Chat menyimpan isi pesan user dan assistant agar dapat dipulihkan. API publik memuat 10 pesan terakhir ke FastAPI; FastAPI sendiri stateless. Detail endpoint ada di [`../docs/Kontrak API – Dee Kitchen (A26-CS132).md`](../docs/api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md). Data nama, nomor telepon, alamat dari formulir pesanan tidak dimasukkan ke tabel chat.
 
 ### Foto menu di Supabase Storage
 
@@ -48,4 +48,4 @@ Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) da
 | `POST` | `/api/v1/chat` | Scaffold 503; target kontrak menyimpan pesan dan memanggil FastAPI. |
 | `GET` | `/api/v1/chat/{sessionId}/messages` | Belum dibuat; target kontrak memulihkan riwayat sampai 50 pesan. |
 
-Kontrak target ada di [`../docs/openapi.yaml`](../docs/openapi.yaml), sementara perincian FastAPI ada di [`../docs/kontrak-api-chat.md`](../docs/kontrak-api-chat.md). Skema database sudah menyiapkan tabel chat, tetapi route chat, validasi, penyimpanan, dan cleanup scheduler belum berjalan sampai implementasinya dibuat.
+Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), sementara perincian FastAPI ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md). Skema database sudah menyiapkan tabel chat, tetapi route chat, validasi, penyimpanan, dan cleanup scheduler belum berjalan sampai implementasinya dibuat.

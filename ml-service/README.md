@@ -9,7 +9,7 @@ Folder ini menjadi layanan FastAPI internal untuk klasifikasi intent dan orkestr
 3. Menghasilkan fallback aman jika LLM gagal atau melewati batas waktu.
 4. Menyediakan endpoint health untuk memeriksa kesiapan classifier.
 
-Express menangani autentikasi internal, sesi chat, pembacaan konteks menu, pemuatan history, rate limit publik, serta penyimpanan pesan. Kontrak lengkap tersedia di [`../docs/kontrak-api-chat.md`](../docs/kontrak-api-chat.md).
+Express menangani autentikasi internal, sesi chat, pembacaan konteks menu, pemuatan history, rate limit publik, serta penyimpanan pesan. Kontrak lengkap tersedia di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md).
 
 ## Intent yang diklasifikasikan
 

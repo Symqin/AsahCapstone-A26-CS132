@@ -32,8 +32,8 @@ Backend berjalan di `http://localhost:3000`; endpoint API memakai prefix `/api/v
 
 ## Dokumen
 
-- [Kontrak API publik](docs/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md)
-- [OpenAPI YAML](docs/openapi.yaml)
-- [Kontrak API chat internal](docs/kontrak-api-chat.md)
-- [Panduan struktur template](docs/PANDUAN_STRUKTUR_TEMPLATE.md)
-- [Project plan](docs/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf)
+- [Kontrak API publik](docs/api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md)
+- [OpenAPI YAML](docs/api/openapi.yaml)
+- [Kontrak API chat internal](docs/api/kontrak-api-chat.md)
+- [Panduan struktur template](docs/guides/PANDUAN_STRUKTUR_TEMPLATE.md)
+- [Project plan](docs/project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf)
