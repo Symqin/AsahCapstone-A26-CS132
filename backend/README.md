@@ -1,10 +1,10 @@
 # Backend API
 
-Backend menggunakan Node.js, Express, dan ES modules.
+Backend menggunakan Node.js, Express, dan ES modules. API publik menjadi satu-satunya pintu dari browser ke database dan layanan AI.
 
 ## Menjalankan
 
-```bash
+```powershell
 npm install
 Copy-Item .env.example .env
 npm run dev
@@ -12,31 +12,40 @@ npm run dev
 
 API lokal tersedia di `http://localhost:3000/api/v1`.
 
-## Supabase
+## Environment
 
-1. Isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` di `.env` memakai URL proyek dan publishable key dari Supabase. Keduanya cukup untuk endpoint katalog yang hanya membaca data.
-2. Jalankan `supabase/schema.sql` lewat SQL Editor Supabase untuk membuat tabel `menus`.
-3. Jalankan backend. `GET /api/v1/menus` membaca data dari tabel itu; `GET /api/v1/health` melaporkan `db: "ok"` jika tabel dapat dibaca.
+- `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dipakai untuk membaca katalog publik dengan RLS.
+- `SUPABASE_SECRET_KEY` hanya untuk akses server ke tabel chat privat. Jangan kirim ke frontend, jangan beri awalan `VITE_`, dan jangan commit `.env`.
+- `ML_SERVICE_URL` menunjuk FastAPI internal; `INTERNAL_API_KEY` harus sama pada backend dan FastAPI serta dikirim lewat `X-Internal-Key`.
+- `ML_SERVICE_TIMEOUT_MS` membatasi waktu Express menunggu FastAPI. Credential provider LLM berada di environment FastAPI, bukan di Express.
 
-Secret key, jika nanti diperlukan untuk fitur Admin, hanya boleh berada di backend. Jangan gunakan awalan `VITE_` untuk secret key. Publishable key yang diberikan Supabase memang dapat digunakan klien publik; pada Dee Kitchen, permintaan database tetap melewati API backend dan RLS membatasi aksesnya.
+## Menyiapkan Supabase
+
+1. Isi URL dan key pada `.env` sesuai environment yang dipakai.
+2. Jalankan `supabase/schema.sql` melalui SQL Editor Supabase. Script membuat tabel `menus`, `chat_sessions`, `chat_messages`, RLS, indeks, trigger expiry, dan fungsi pembersihan.
+3. Tabel menu dapat dibaca dengan publishable key melalui policy RLS. Tabel chat tidak memiliki akses untuk `anon` atau `authenticated`; backend memakai secret key melalui klien admin terpisah.
+4. Konfigurasikan jadwal pembersihan harian di Supabase Cron/penjadwal yang tersedia untuk menjalankan `select public.delete_expired_chat_sessions();`. Fungsi sudah dibuat oleh schema, tetapi jadwal tidak aktif hanya dengan menjalankan file SQL. Setiap sesi kedaluwarsa 30 hari setelah pesan terakhir; penghapusan sesi menghapus pesan terkait.
+
+Chat menyimpan isi pesan user dan assistant agar dapat dipulihkan. API publik memuat 10 pesan terakhir ke FastAPI; FastAPI sendiri stateless. Detail endpoint ada di [`../docs/Kontrak API – Dee Kitchen (A26-CS132).md`](../docs/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md). Data nama, nomor telepon, alamat dari formulir pesanan tidak dimasukkan ke tabel chat.
 
 ### Foto menu di Supabase Storage
 
-1. Di Supabase Dashboard, buka **Storage** lalu buat bucket bernama `menu-images` dan jadikan **Public**. Foto katalog memang dapat dilihat semua pengunjung.
-2. Batasi tipe file ke JPEG, PNG, atau WebP dan ukuran file sesuai kebutuhan (saran awal: maksimal 5 MB per foto).
-3. Unggah foto lewat Dashboard, misalnya dengan nama objek `nasi-liwet-solo/menu.jpg`.
-4. Salin public URL foto dan simpan URL tersebut pada kolom `menus.image_url`. Kolom ini menyimpan alamat file; isi gambar disimpan di Storage, bukan di tabel Postgres.
+1. Buat bucket `menu-images` pada Supabase Dashboard dan atur public read karena foto katalog dapat dilihat pengunjung.
+2. Batasi tipe file ke JPEG, PNG, atau WebP dan ukuran awal maksimal 5 MB per foto.
+3. Unggah foto melalui Dashboard; salin public URL ke kolom `menus.image_url`. Kolom database hanya menyimpan alamat, bukan file gambar.
+4. Upload dari halaman admin belum diimplementasikan. Jangan memberi hak upload publik; fitur admin mendatang harus melalui backend terautentikasi.
 
-> Bucket publik membuat file dapat dibaca siapa saja yang memiliki URL, tetapi tidak otomatis mengizinkan pengunjung mengunggah atau menghapus file. Aplikasi Dee Kitchen belum memiliki endpoint upload; untuk sekarang unggah melalui Dashboard. Upload dari halaman Admin perlu ditambahkan di backend dengan autentikasi sebelum fitur Admin dibuat.
+Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) dan metadata, sedangkan file gambar berada di Storage terpisah. Untuk skala capstone, kuota database 500 MB diperkirakan cukup bagi riwayat teks dengan retensi 30 hari; ini asumsi awal, jadi pantau pemakaian aktual setelah aplikasi dipakai.
 
-## Endpoint kerangka
+## Endpoint dan status implementasi
 
-| Method | Path | Status scaffold |
+| Method | Path | Status saat ini |
 |---|---|---|
-| `GET` | `/api/v1/health` | Aktif; melaporkan backend hidup dan status integrasi |
-| `GET` | `/api/v1/menus` | Aktif setelah tabel `menus` dan environment Supabase tersedia |
-| `GET` | `/api/v1/menus/{slug}` | Aktif setelah tabel `menus` dan environment Supabase tersedia |
-| `POST` | `/api/v1/orders/whatsapp-link` | `503` sampai validasi pesanan dan generator WhatsApp dibuat |
-| `POST` | `/api/v1/chat` | `503` sampai layanan chatbot dibuat |
+| `GET` | `/api/v1/health` | Aktif; health backend dan status integrasi. |
+| `GET` | `/api/v1/menus` | Aktif jika Supabase dan tabel `menus` tersedia. |
+| `GET` | `/api/v1/menus/{slug}` | Aktif jika Supabase dan tabel `menus` tersedia. |
+| `POST` | `/api/v1/orders/whatsapp-link` | Scaffold; belum mengimplementasikan validasi dan generator WhatsApp. |
+| `POST` | `/api/v1/chat` | Scaffold 503; target kontrak menyimpan pesan dan memanggil FastAPI. |
+| `GET` | `/api/v1/chat/{sessionId}/messages` | Belum dibuat; target kontrak memulihkan riwayat sampai 50 pesan. |
 
-Respons error memakai format kontrak API. Generator pesanan, Dee Bot, dan fitur Admin masih berupa scaffold.
+Kontrak target ada di [`../docs/openapi.yaml`](../docs/openapi.yaml), sementara perincian FastAPI ada di [`../docs/kontrak-api-chat.md`](../docs/kontrak-api-chat.md). Skema database sudah menyiapkan tabel chat, tetapi route chat, validasi, penyimpanan, dan cleanup scheduler belum berjalan sampai implementasinya dibuat.

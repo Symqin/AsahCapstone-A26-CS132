@@ -1,0 +1,959 @@
+openapi: 3.1.0
+info:
+  title: Dee Kitchen API
+  version: 1.2.0
+  description: >-
+    Kontrak API gabungan untuk katalog menu, keranjang ke WhatsApp, dan Dee Bot
+    (asisten pelanggan) Dee Kitchen, tim A26-CS132. Menu selalu dikenali dengan
+    slug. Harga dihitung ulang di server. Form pesanan tidak disimpan; pesan chat
+    disimpan di Supabase maksimal 30 hari. Pembersihan fisik memerlukan scheduler harian. Endpoint dengan tag Admin adalah fitur tambahan.
+
+    Konvensi: nama field camelCase, uang dalam rupiah bilangan bulat, tanggal
+    YYYY-MM-DD dan jam HH:mm menurut WIB, timestamp ISO 8601 dengan offset.
+servers:
+  - url: https://{apiHost}
+    description: Server deployment
+    variables:
+      apiHost:
+        default: api.example.com
+        description: Diisi saat domain backend disepakati.
+  - url: http://localhost:3000
+    description: Pengembangan lokal
+tags:
+  - name: Sistem
+  - name: Menu
+  - name: Pesanan
+  - name: Chat
+  - name: Admin
+    description: Fitur tambahan, dikerjakan jika fitur inti selesai lebih cepat.
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [Sistem]
+      summary: Cek backend, database, dan ml-service
+      operationId: getHealth
+      responses:
+        '200':
+          description: >-
+            Backend hidup. Status tetap 200 walau ml-service mati, karena katalog
+            dan pesanan masih berjalan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+                db: ok
+                ml: ok
+                time: '2026-11-27T09:30:00+07:00'
+
+  /api/v1/menus:
+    get:
+      tags: [Menu]
+      summary: Daftar menu untuk katalog
+      operationId: listMenus
+      parameters:
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/Category'
+          description: Kosong berarti semua kategori.
+        - name: available
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: Default hanya menu yang tersedia. false ikut menampilkan menu yang sedang tidak tersedia.
+      responses:
+        '200':
+          description: Daftar menu, diurutkan berdasarkan sortOrder.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=60
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Menu'
+                  meta:
+                    type: object
+                    required: [count]
+                    properties:
+                      count:
+                        type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags: [Admin]
+      summary: Tambah menu (fitur tambahan)
+      operationId: createMenu
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuInput'
+      responses:
+        '201':
+          description: Menu berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Menu'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Slug sudah dipakai menu lain (SLUG_TAKEN).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/menus/{slug}:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
+    get:
+      tags: [Menu]
+      summary: Detail satu menu
+      operationId: getMenu
+      responses:
+        '200':
+          description: Detail menu.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Menu'
+        '404':
+          $ref: '#/components/responses/MenuNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Admin]
+      summary: Ubah sebagian data menu (fitur tambahan)
+      operationId: updateMenu
+      description: Kirim hanya field yang diubah. slug tidak bisa diubah.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuUpdate'
+            example:
+              price: 27000
+              available: false
+      responses:
+        '200':
+          description: Menu berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Menu'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/MenuNotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Admin]
+      summary: Hapus menu (fitur tambahan)
+      operationId: deleteMenu
+      description: >-
+        Untuk menyembunyikan menu sementara, pakai PATCH available=false.
+        Hapus hanya untuk menu yang tidak akan dijual lagi.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Menu berhasil dihapus.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/MenuNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/orders/whatsapp-link:
+    post:
+      tags: [Pesanan]
+      summary: Validasi keranjang dan buat tautan WhatsApp
+      operationId: createWhatsAppOrderLink
+      description: >-
+        Harga dari frontend diabaikan; subtotal dan estimasi total dihitung dari
+        tabel menus. Endpoint ini tidak memproses pembayaran dan tidak menyimpan
+        pesanan. Pelanggan meninjau pesan di WhatsApp lalu mengirimkannya ke
+        pemilik untuk konfirmasi harga akhir dan ongkos kirim.
+
+        Validasi: 1-20 item tanpa slug dobel; setiap slug ada dan tersedia;
+        quantity >= minimumOrder, dan kelipatan 5 jika minimumOrder >= 20;
+        customerPhone berisi minimal 9 digit setelah dibersihkan (awalan 0 diubah
+        ke 62); eventDate paling cepat H+2 menurut WIB, atau lebih lama jika ada
+        menu dengan leadTimeHours lebih besar; address wajib jika fulfillment
+        delivery. Semua pelanggaran dikirim sekaligus dalam details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              customerName: Rina
+              customerPhone: 0812-3456-7890
+              items:
+                - slug: nasi-liwet-solo
+                  quantity: 30
+                - slug: nasi-box-ayam-bakar
+                  quantity: 20
+              eventDate: '2026-12-05'
+              eventTime: '11:00'
+              fulfillment: delivery
+              address: Jl. Margonda Raya 10, Depok
+              notes: Sambal dipisah
+      responses:
+        '200':
+          description: Ringkasan dan tautan WhatsApp berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhatsAppOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/MenuNotFound'
+        '409':
+          description: Ada menu di keranjang yang sedang tidak tersedia (MENU_UNAVAILABLE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/chat:
+    post:
+      tags: [Chat]
+      summary: Kirim pesan ke Dee Bot
+      operationId: sendChatMessage
+      description: >-
+        sessionId opsional; tanpa ID, backend membuat sesi baru. Express memuat
+        maksimal 10 pesan sebelumnya dari database, mengambil konteks menu,
+        meminta jawaban dari FastAPI, lalu menyimpan pesan user dan assistant.
+        FastAPI bersifat stateless. LLM gagal atau timeout menghasilkan jawaban
+        fallback dengan degraded=true dan tetap berstatus 200. Layanan AI yang
+        wajib atau database yang gagal menghasilkan 503. Harga rekomendasi
+        dihitung oleh kode dari katalog, bukan dikarang LLM. Batas 20 pesan per
+        menit per IP. Sesi berlaku 30 hari sejak pesan terakhir; cleanup harian harus dijadwalkan terpisah.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              sessionId: 9b46e8bb-97de-41f5-b7ae-99cb453a71e8
+              message: Ada menu untuk 50 orang dengan budget Rp1.500.000?
+      responses:
+        '200':
+          description: Pesan diproses dan jawaban tersimpan.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ChatResponse'
+              example:
+                data:
+                  sessionId: 9b46e8bb-97de-41f5-b7ae-99cb453a71e8
+                  messageId: be0fef52-c631-482d-bd75-8f328ba1da0f
+                  reply: Untuk 50 orang, Paket Nasi Liwet Solo bisa menjadi pilihan.
+                  intent: rekomendasi
+                  confidence: 0.88
+                  route: rule
+                  action: null
+                  recommendation:
+                    guests: 50
+                    budget: 1500000
+                    currency: IDR
+                    estimatedTotal: 1250000
+                    items:
+                      - slug: nasi-liwet-solo
+                        name: Paket Nasi Liwet Solo
+                        quantity: 50
+                        unitPrice: 25000
+                        subtotal: 1250000
+                  degraded: false
+                  createdAt: '2026-11-28T10:30:00+07:00'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ChatUnavailable'
+
+  /api/v1/chat/{sessionId}/messages:
+    get:
+      tags: [Chat]
+      summary: Ambil riwayat sesi chat
+      operationId: getChatMessages
+      description: >-
+        Mengambil hingga limit pesan terbaru dari sesi yang belum kedaluwarsa.
+        sessionId UUID acak menjadi pengenal sesi; tidak diperlukan login.
+        Pesan yang dipilih diurutkan dari terlama ke terbaru. Default 20, maksimum 50.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          description: Ambil pesan terbaru sebanyak limit; hasil dikembalikan urut waktu naik.
+      responses:
+        '200':
+          description: Riwayat sesi berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ChatHistoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/admin/session:
+    post:
+      tags: [Admin]
+      summary: Login pemilik (fitur tambahan)
+      operationId: createAdminSession
+      description: >-
+        Password dicek dengan bcrypt terhadap ADMIN_PASSWORD_HASH, username
+        terhadap ADMIN_USERNAME. Token JWT (JSON Web Token) ditandatangani
+        JWT_SECRET, berlaku 12 jam. Lebih dari 5 kali gagal per menit per IP
+        menghasilkan 429.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Login berhasil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [accessToken, tokenType, expiresIn]
+                    properties:
+                      accessToken:
+                        type: string
+                      tokenType:
+                        type: string
+                        const: Bearer
+                      expiresIn:
+                        type: integer
+                        description: Masa berlaku token dalam detik (43200 = 12 jam).
+        '401':
+          description: Username atau password salah (INVALID_CREDENTIALS).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Slug'
+      description: Slug menu, contoh nasi-liwet-solo.
+
+  schemas:
+    Slug:
+      type: string
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      maxLength: 60
+      description: Pengenal menu satu-satunya di API. Unik dan permanen setelah dibuat.
+      examples: [nasi-liwet-solo]
+
+    Category:
+      type: string
+      enum: [box, tumpeng, liwet, bowl, lain]
+
+    Health:
+      type: object
+      required: [status, db, ml, time]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        db:
+          type: string
+          enum: [ok, down]
+        ml:
+          type: string
+          enum: [ok, down]
+        time:
+          type: string
+          format: date-time
+
+    Menu:
+      type: object
+      required:
+        [slug, name, category, description, price, priceUnit, minimumOrder, imageUrl, available, isPopular, sortOrder, updatedAt]
+      properties:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          maxLength: 160
+        price:
+          type: integer
+          minimum: 1
+          description: Harga per unit dalam rupiah, bilangan bulat.
+        priceUnit:
+          type: string
+          enum: [porsi, pcs]
+        minimumOrder:
+          type: integer
+          minimum: 1
+        leadTimeHours:
+          type: [integer, 'null']
+          minimum: 0
+          description: Waktu persiapan khusus. null berarti aturan umum H+2.
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+        available:
+          type: boolean
+          description: false berarti tombol tambah ke keranjang dinonaktifkan.
+        isPopular:
+          type: boolean
+          description: Menampilkan label Favorit.
+        sortOrder:
+          type: integer
+          description: Urutan tampil, kecil dulu.
+        updatedAt:
+          type: string
+          format: date-time
+
+    MenuInput:
+      type: object
+      required: [slug, name, category, description, price, priceUnit, minimumOrder]
+      properties:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          maxLength: 160
+        price:
+          type: integer
+          minimum: 1
+        priceUnit:
+          type: string
+          enum: [porsi, pcs]
+        minimumOrder:
+          type: integer
+          minimum: 1
+        leadTimeHours:
+          type: [integer, 'null']
+          minimum: 0
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+        available:
+          type: boolean
+          default: true
+        isPopular:
+          type: boolean
+          default: false
+        sortOrder:
+          type: integer
+          default: 0
+
+    MenuUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      description: Kirim hanya field yang ingin diubah. slug, name, dan category tidak bisa diubah.
+      properties:
+        description:
+          type: string
+          maxLength: 160
+        price:
+          type: integer
+          minimum: 1
+        priceUnit:
+          type: string
+          enum: [porsi, pcs]
+        minimumOrder:
+          type: integer
+          minimum: 1
+        leadTimeHours:
+          type: [integer, 'null']
+          minimum: 0
+        imageUrl:
+          type: [string, 'null']
+          format: uri
+        available:
+          type: boolean
+        isPopular:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    OrderItem:
+      type: object
+      required: [slug, quantity]
+      properties:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        quantity:
+          type: integer
+          minimum: 1
+          description: Minimal minimumOrder menu tersebut; kelipatan 5 jika minimumOrder >= 20.
+
+    OrderRequest:
+      type: object
+      required: [customerName, customerPhone, items, eventDate, eventTime, fulfillment]
+      properties:
+        customerName:
+          type: string
+          minLength: 2
+          maxLength: 60
+        customerPhone:
+          type: string
+          maxLength: 20
+          description: Nomor WhatsApp pelanggan, format lokal atau 62. Minimal 9 digit setelah dibersihkan.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        eventDate:
+          type: string
+          format: date
+          description: Tanggal acara, paling cepat H+2 menurut WIB.
+        eventTime:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: Jam acara, HH:mm WIB.
+        fulfillment:
+          type: string
+          enum: [pickup, delivery]
+        address:
+          type: [string, 'null']
+          maxLength: 200
+          description: Wajib jika fulfillment delivery.
+        notes:
+          type: [string, 'null']
+          maxLength: 200
+
+    OrderLine:
+      type: object
+      required: [slug, name, quantity, unitPrice, subtotal]
+      properties:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        name:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: integer
+        subtotal:
+          type: integer
+
+    WhatsAppOrderResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [summary, message, whatsappUrl]
+          properties:
+            summary:
+              type: object
+              required: [customerName, items, eventDate, eventTime, fulfillment, estimatedTotal, currency]
+              properties:
+                customerName:
+                  type: string
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/OrderLine'
+                eventDate:
+                  type: string
+                  format: date
+                eventTime:
+                  type: string
+                fulfillment:
+                  type: string
+                  enum: [pickup, delivery]
+                estimatedTotal:
+                  type: integer
+                  description: Estimasi dari harga katalog, belum termasuk ongkos kirim. Harga akhir dikonfirmasi pemilik.
+                currency:
+                  type: string
+                  const: IDR
+            message:
+              type: string
+              description: Teks pesan WhatsApp sebelum di-encode, baris dipisah dengan newline.
+            whatsappUrl:
+              type: string
+              format: uri
+              description: Tautan wa.me ke nomor Dee Kitchen (env backend WA_NUMBER, sama dengan VITE_WA_NUMBER) dengan message ter-encode sekali.
+
+    Intent:
+      type: string
+      enum: [sapaan, tanya_menu, info_pemesanan, pemesanan, keluhan, rekomendasi, di_luar_konteks]
+
+    ChatAction:
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              const: open_order_form
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              const: contact_owner
+      description: Aksi opsional untuk antarmuka; null jika tidak ada aksi.
+
+    ChatRecommendation:
+      type: object
+      required: [guests, budget, currency, estimatedTotal, items]
+      properties:
+        guests:
+          type: [integer, 'null']
+          minimum: 1
+        budget:
+          type: [integer, 'null']
+          minimum: 1
+        currency:
+          type: string
+          const: IDR
+        estimatedTotal:
+          type: integer
+          minimum: 0
+          description: Dihitung dari harga menu terkini oleh kode backend.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+
+    ChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+          description: Opsional. Jika tidak dikirim, backend membuat sesi baru.
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    ChatResponse:
+      type: object
+      required: [sessionId, messageId, reply, intent, confidence, route, action, recommendation, degraded, createdAt]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        messageId:
+          type: string
+          format: uuid
+          description: ID pesan jawaban assistant yang tersimpan.
+        reply:
+          type: string
+          maxLength: 500
+        intent:
+          $ref: '#/components/schemas/Intent'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        route:
+          type: string
+          enum: [llm, template, rule, fallback]
+        action:
+          oneOf:
+            - $ref: '#/components/schemas/ChatAction'
+            - type: 'null'
+        recommendation:
+          oneOf:
+            - $ref: '#/components/schemas/ChatRecommendation'
+            - type: 'null'
+        degraded:
+          type: boolean
+          description: True jika LLM gagal dan jawaban fallback digunakan.
+        createdAt:
+          type: string
+          format: date-time
+
+    ChatHistoryMessage:
+      type: object
+      required: [messageId, role, content, createdAt]
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          maxLength: 500
+        intent:
+          oneOf:
+            - $ref: '#/components/schemas/Intent'
+            - type: 'null'
+        confidence:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        route:
+          oneOf:
+            - type: string
+              enum: [llm, template, rule, fallback]
+            - type: 'null'
+        action:
+          oneOf:
+            - $ref: '#/components/schemas/ChatAction'
+            - type: 'null'
+        recommendation:
+          oneOf:
+            - $ref: '#/components/schemas/ChatRecommendation'
+            - type: 'null'
+        degraded:
+          type: boolean
+          default: false
+        createdAt:
+          type: string
+          format: date-time
+
+    ChatHistoryResponse:
+      type: object
+      required: [sessionId, messages, count]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatHistoryMessage'
+        count:
+          type: integer
+          minimum: 0
+          description: Jumlah pesan pada response setelah limit diterapkan.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - BAD_REQUEST
+                - INVALID_CATEGORY
+                - VALIDATION_ERROR
+                - INVALID_CREDENTIALS
+                - UNAUTHORIZED
+                - MENU_NOT_FOUND
+                - NOT_FOUND
+                - MENU_UNAVAILABLE
+                - SLUG_TAKEN
+                - RATE_LIMITED
+                - INTERNAL_ERROR
+                - SERVICE_UNAVAILABLE
+                - SESSION_NOT_FOUND
+                - AI_UNAVAILABLE
+            message:
+              type: string
+              description: Bahasa Indonesia, aman ditampilkan ke pelanggan.
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field:
+                    type: string
+                    examples: [customerPhone, items.0.quantity]
+                  message:
+                    type: string
+
+  responses:
+    BadRequest:
+      description: Body bukan JSON, field wajib hilang, atau query tidak dikenal (BAD_REQUEST, INVALID_CATEGORY).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Isi tidak lolos validasi (VALIDATION_ERROR). details berisi semua field yang salah.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Ada isian yang perlu diperbaiki.
+              details:
+                - field: customerPhone
+                  message: Nomor WhatsApp minimal 9 digit.
+                - field: items.0.quantity
+                  message: Minimal pesan Paket Nasi Liwet Solo 20 porsi.
+    Unauthorized:
+      description: Token kosong, salah, atau kedaluwarsa (UNAUTHORIZED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    MenuNotFound:
+      description: Slug menu tidak ada (MENU_NOT_FOUND).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: Melewati batas request (RATE_LIMITED).
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Detik sebelum boleh mencoba lagi.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Error tak terduga di backend (INTERNAL_ERROR).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    SessionNotFound:
+      description: Sesi chat tidak ditemukan atau sudah kedaluwarsa (SESSION_NOT_FOUND).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ChatUnavailable:
+      description: FastAPI/classifier tidak tersedia (AI_UNAVAILABLE) atau database riwayat tidak tersedia (SERVICE_UNAVAILABLE).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: Dependensi database yang diperlukan tidak tersedia (SERVICE_UNAVAILABLE).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

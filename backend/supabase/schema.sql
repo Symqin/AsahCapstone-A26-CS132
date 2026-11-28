@@ -46,3 +46,80 @@ grant usage on schema public to anon, authenticated, service_role;
 grant select on table public.menus to anon, authenticated;
 grant all on table public.menus to service_role;
 grant usage, select on sequence public.menus_id_seq to service_role;
+
+-- Chat history is private and is only accessed by the Express backend using
+-- SUPABASE_SECRET_KEY. A session and its messages expire 30 days after the
+-- latest message; a scheduled cleanup must call the function below daily.
+create table if not exists public.chat_sessions (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  last_message_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '30 days')
+);
+
+create table if not exists public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references public.chat_sessions(id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content text not null check (char_length(content) between 1 and 500),
+  intent text check (intent is null or intent in (
+    'sapaan', 'tanya_menu', 'info_pemesanan', 'pemesanan', 'keluhan',
+    'rekomendasi', 'di_luar_konteks'
+  )),
+  confidence numeric(4, 3) check (
+    confidence is null or confidence between 0 and 1
+  ),
+  route text check (route is null or route in ('llm', 'template', 'rule', 'fallback')),
+  action jsonb,
+  recommendation jsonb,
+  degraded boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists chat_messages_session_created_idx
+  on public.chat_messages (session_id, created_at);
+create index if not exists chat_sessions_expires_at_idx
+  on public.chat_sessions (expires_at);
+
+create or replace function public.refresh_chat_session_expiry()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.chat_sessions
+  set last_message_at = new.created_at,
+      expires_at = new.created_at + interval '30 days'
+  where id = new.session_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists chat_messages_refresh_session_expiry on public.chat_messages;
+create trigger chat_messages_refresh_session_expiry
+after insert on public.chat_messages
+for each row execute function public.refresh_chat_session_expiry();
+
+create or replace function public.delete_expired_chat_sessions()
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  deleted_count bigint;
+begin
+  delete from public.chat_sessions where expires_at <= now();
+  get diagnostics deleted_count = row_count;
+  return deleted_count;
+end;
+$$;
+
+alter table public.chat_sessions enable row level security;
+alter table public.chat_messages enable row level security;
+
+revoke all on table public.chat_sessions, public.chat_messages from anon, authenticated;
+grant all on table public.chat_sessions, public.chat_messages to service_role;
+revoke all on function public.delete_expired_chat_sessions() from public, anon, authenticated;
+grant execute on function public.delete_expired_chat_sessions() to service_role;

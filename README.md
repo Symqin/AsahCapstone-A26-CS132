@@ -1,33 +1,39 @@
 # Dee Kitchen
 
-Website katalog dan asisten pelanggan untuk Dee Kitchen. Proyek ini disusun menjadi frontend React, backend Express, layanan klasifikasi intent, dan area data science.
+Website katalog dan asisten pelanggan untuk Dee Kitchen. Repository disiapkan untuk frontend React, backend Express, layanan AI FastAPI, data science, dan dokumentasi tim A26-CS132.
 
-## Struktur repository
+## Struktur
 
 ```text
-frontend/       React + Vite
-backend/        REST API Express
-ml-service/     Layanan klasifikasi intent (FastAPI)
-data/           Data mentah dan hasil olahan
-notebooks/      Analisis data science
-docs/           Dokumentasi pengguna dan hasil uji
-openapi.yaml    Kontrak REST API
+frontend/       Aplikasi React + Vite
+backend/        REST API Express dan integrasi Supabase
+ml-service/     FastAPI internal untuk intent dan jawaban chatbot
+data/           Dataset mentah dan hasil olah
+notebooks/      Eksplorasi dan evaluasi data science
+docs/           Kontrak API, panduan struktur, dan catatan proyek
 ```
+
+## Status saat ini
+
+Scaffold backend tersedia dan endpoint katalog terhubung ke Supabase setelah environment serta tabel disiapkan. Route pesanan dan chat masih scaffold; frontend dan layanan FastAPI belum diimplementasikan. Dokumen kontrak mendefinisikan target, bukan jaminan endpoint sudah berjalan.
+
+Rancangan chat menyimpan pesan di tabel Supabase privat selama maksimal 30 hari setelah pesan terakhir. Express mengelola sesi dan memanggil FastAPI yang stateless dengan hingga 10 pesan konteks. Image menu disimpan di bucket Supabase Storage `menu-images`; database hanya menyimpan URL-nya.
 
 ## Menjalankan backend
 
-```bash
+```powershell
 cd backend
 npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Backend berjalan di `http://localhost:3000`. Endpoint dasar menggunakan prefix `/api/v1`.
-
-> Katalog menu memakai Supabase setelah konfigurasi environment dan tabel `menus` tersedia. Endpoint health tetap merespons walau database belum terhubung; pemesanan dan chat masih mengembalikan `503 SERVICE_UNAVAILABLE` sampai implementasinya dibuat.
+Backend berjalan di `http://localhost:3000`; endpoint API memakai prefix `/api/v1`. Lihat [panduan backend](backend/README.md) untuk konfigurasi Supabase.
 
 ## Dokumen
 
-- [Kontrak API](../Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md)
-- [Project plan](../%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf)
-- [OpenAPI](../openapi.yaml)
+- [Kontrak API publik](docs/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md)
+- [OpenAPI YAML](docs/openapi.yaml)
+- [Kontrak API chat internal](docs/kontrak-api-chat.md)
+- [Panduan struktur template](docs/PANDUAN_STRUKTUR_TEMPLATE.md)
+- [Project plan](docs/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf)
