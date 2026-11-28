@@ -1,6 +1,6 @@
 # CLAUDE.md – Dee Kitchen (Capstone Asah 2026 · Tim A26-CS132)
 
-Panduan untuk Claude (dan anggota tim) saat mengerjakan repo ini. Baca sampai habis sebelum menulis kode.
+Panduan untuk Claude (dan anggota tim) saat mengerjakan repo ini. Baca `docs/PROJECT_CONTEXT.md` dan panduan ini sebelum setiap tugas, perintah teknis, atau perubahan kode; baca sampai habis sebelum menulis kode.
 Untuk tampilan dan alur pengguna, ikuti Figma dan project plan. Untuk API serta penyimpanan chat, ikuti keputusan terbaru di `docs/api/openapi.yaml`, `docs/api/kontrak-api-chat.md`, dan `backend/supabase/schema.sql`. Jika sumber-sumber itu bertentangan, klarifikasi ke tim sebelum mengubah kontrak.
 
 ---

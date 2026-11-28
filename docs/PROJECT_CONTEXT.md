@@ -1,0 +1,173 @@
+# Dee Kitchen - Project Context
+
+Ringkasan operasional untuk anggota tim dan asisten coding. Baca file ini sebelum
+menjalankan perintah proyek atau mengubah kode. Setelah itu, baca sumber detail
+yang relevan dengan tugas; ringkasan ini tidak menggantikan kontrak dan skema.
+
+## Aturan Memulai Tugas
+
+Sebelum setiap implementasi, perbaikan, atau eksekusi teknis:
+
+1. Baca `docs/PROJECT_CONTEXT.md` dan `docs/CLAUDE.md`.
+2. Periksa status Git dan perubahan lokal; jangan menimpa atau membuang perubahan
+   yang bukan pekerjaan sendiri.
+3. Baca dokumen sumber kebenaran yang relevan. Untuk API publik gunakan
+   `docs/api/openapi.yaml`; untuk integrasi chat gunakan `docs/api/kontrak-api-chat.md`;
+   untuk database gunakan `backend/supabase/schema.sql`; untuk UI/alur pengguna
+   gunakan Figma dan project plan.
+4. Jika dokumen atau kebutuhan bertentangan, jangan menebak atau mengubah kontrak;
+   minta klarifikasi tim.
+5. Sesudah perubahan, jalankan pemeriksaan/test relevan dan jelaskan statusnya.
+
+## Tujuan dan Cakupan
+
+Dee Kitchen adalah website katalog katering keluarga untuk nasi box, tumpeng
+mini, nasi liwet, dan rice bowl. Produk inti: katalog, keranjang, formulir detail
+acara, pengiriman ringkasan pesanan ke WhatsApp pemilik, serta Dee Bot untuk
+pertanyaan dan rekomendasi pelanggan.
+
+Alur utama yang disepakati:
+
+```text
+Beranda -> Dee Bot / Cek Rekomendasi -> Katalog -> Keranjang
+-> Detail Acara -> Cek & Kirim -> WhatsApp Pemilik -> Terkirim
+```
+
+Jangan menambahkan pembayaran online, tracking pengiriman, WhatsApp Business
+API, posting Instagram otomatis, pengelolaan keuangan/stok, akun pelanggan,
+atau panel admin lengkap. Admin sederhana untuk pemilik hanya tambahan setelah
+alur inti stabil.
+
+## Arsitektur
+
+- `frontend/`: React + Vite SPA. Browser hanya memanggil API publik Express.
+- `backend/`: Node.js + Express; validasi, API publik, katalog, order, sesi dan
+  histori chat, rate limit, serta integrasi layanan internal.
+- Supabase Postgres: tabel menu publik dan tabel chat privat. Supabase Storage
+  menyimpan foto pada bucket `menu-images`; tabel hanya menyimpan URL.
+- `ml-service/`: FastAPI internal, stateless, untuk klasifikasi intent dan
+  orkestrasi template/rule/LLM. Browser tidak memanggilnya langsung.
+- `data/` dan `notebooks/`: dataset intent yang diizinkan, pemrosesan, analisis,
+  pelatihan, dan evaluasi.
+
+```text
+Browser -> Express -> Supabase (menus, chat_sessions, chat_messages)
+                    -> FastAPI dengan X-Internal-Key -> classifier / rules / LLM
+Browser -> public URL Supabase Storage untuk gambar
+Browser -> wa.me untuk mengirim pesanan ke pemilik
+```
+
+## Kontrak API dan Data
+
+- Prefix API publik: `/api/v1`; JSON memakai `camelCase`; nilai uang integer
+  rupiah; tanggal `YYYY-MM-DD`, jam WIB `HH:mm`, timestamp ISO 8601 ber-offset.
+- Sukses umumnya dibungkus `{ "data": ... }`; error memakai
+  `{ "error": { "code", "message", "details?" } }`.
+- `docs/api/openapi.yaml` (OpenAPI 3.1) adalah sumber kebenaran kontrak publik.
+- Kontrak target publik mencakup health, katalog, generator tautan WhatsApp,
+  chat, pemulihan histori chat, dan endpoint admin tambahan.
+- Harga pesanan/rekomendasi harus dihitung server dari katalog; abaikan harga
+  yang dikirim klien. Form pesanan tidak disimpan dan pembayaran tidak diproses.
+- Menu memakai slug unik. Kategori: `box`, `tumpeng`, `liwet`, `bowl`, `lain`;
+  satuan: `porsi` atau `pcs`.
+- Pesanan target: 1-20 item tanpa slug duplikat; menu harus tersedia; jumlah
+  memenuhi minimum dan kelipatan 5 jika minimum >= 20; tanggal minimal H+2 WIB
+  atau mengikuti lead time; alamat wajib untuk delivery.
+
+## Dee Bot
+
+Tujuh intent yang disepakati:
+`sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`,
+`di_luar_konteks`.
+
+- React mengirim `message` dan `sessionId` opsional ke Express; frontend tidak
+  mengirim history.
+- Express membuat/memvalidasi sesi, membaca hingga 10 pesan terdahulu serta
+  konteks menu, memanggil FastAPI dengan `X-Internal-Key`, menyimpan pesan user
+  dan assistant di Supabase, lalu mengembalikan respons.
+- FastAPI tidak menyimpan sesi atau pesan. Internal API dan payload ada di
+  `docs/api/kontrak-api-chat.md`.
+- Simpan `sessionId` acak di `localStorage`; histori dipulihkan melalui Express.
+- Histori berlaku 30 hari sejak pesan terakhir. Cleanup fisik memerlukan
+  scheduler harian yang menjalankan fungsi SQL; skema saja tidak menjadwalkannya.
+- Jangan menyimpan data nama, telepon, alamat form pesanan, kredensial, atau data
+  sensitif dalam chat. Siapa pun dengan session UUID dapat membaca sesi, jadi
+  jangan menaruh ID sesi di log atau membagikannya.
+- Sapaan dan luar konteks memakai template; pemesanan memberi action
+  `open_order_form`; keluhan memberi `contact_owner`.
+- Rekomendasi dan angka dihitung deterministik oleh kode. LLM hanya boleh memakai
+  fakta dari konteks, tidak boleh mengarang harga, menu, promo, ketersediaan,
+  atau ongkir.
+- LLM gagal/timeout sekitar 10 detik: fallback aman dengan HTTP 200,
+  `route: fallback`, `degraded: true`. FastAPI/classifier atau penyimpanan DB
+  yang wajib tidak tersedia: 503. Batas target chat 20 request/menit/IP.
+- Ambang confidence awal 0.6 perlu dievaluasi dengan validation set.
+
+## Supabase dan Secrets
+
+- Katalog: backend memakai `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY`;
+  Row Level Security mengizinkan pembacaan publik.
+- Tabel chat privat: hanya backend, memakai `SUPABASE_SECRET_KEY`; key ini,
+  `INTERNAL_API_KEY`, dan kredensial LLM tidak boleh berada di frontend, Git,
+  atau log.
+- Jangan memberi prefix `VITE_` pada secret. Frontend hanya boleh menerima
+  konfigurasi publik seperti `VITE_API_BASE_URL` dan `VITE_WA_NUMBER`.
+- Terapkan schema dari `backend/supabase/schema.sql`. Periksa isinya sebelum
+  menjalankan SQL; jangan berasumsi schema lokal sama dengan rancangan lama.
+
+## Frontend dan UX
+
+- Ikuti Figma yang dirujuk `docs/CLAUDE.md`, termasuk layout desktop/mobile dan
+  komponen yang telah ditentukan; jangan mengganti foto menu dengan foto stok.
+- Pertahankan design tokens yang ditetapkan. Hindari gradien, glassmorphism,
+  emoji pada UI, dan warna di luar palet.
+- Keranjang disimpan sebagai `dk_cart_v1`; tambah langsung sejumlah minimum,
+  step 5 untuk minimum >= 20 dan step 1 untuk item satuan. Turun di bawah minimum
+  menghapus item. Validasi ulang ketersediaan saat data katalog dimuat.
+- Validasi pesanan mencakup nama, nomor WhatsApp, tanggal H+2 WIB, jam, dan alamat
+  bila delivery. Hindari `toISOString()` untuk menentukan tanggal lokal WIB.
+- Aksesibilitas: elemen semantik, label form terhubung, pesan error diumumkan,
+  tombol minimal 44px. Uji lebar 360, 390, 768, 1280, dan 1440 px.
+- Format mata uang melalui helper `formatRupiah`; format `Rp25.000`.
+
+## Data Science
+
+- Target dataset `data/processed/intents.csv` berkolom `id,text,intent,source,created_by`.
+- Jangan commit credential atau data pribadi. Jangan gunakan percakapan pelanggan
+  mentah tanpa izin dan anonimisasi yang disetujui.
+- Label harus jelas; cek data kosong, label tidak valid, duplikat dan near-duplicate.
+- Dedup sebelum stratified split 80/20 dengan seed tetap. Bandingkan TF-IDF +
+  Logistic Regression dan TF-IDF + Linear SVM; laporkan accuracy, macro F1,
+  confusion matrix dan performa per kelas. Tandai keterbatasan data kecil.
+- Target sekitar 100 contoh per intent hanya heuristik, bukan jaminan mutu.
+
+## Status Implementasi yang Diketahui
+
+Status berikut adalah snapshot dokumentasi dan harus diverifikasi di repo sebelum
+mengambil keputusan implementasi:
+
+- Backend Express tersedia; `GET /api/v1/health` dan GET katalog menu aktif bila
+  environment serta tabel Supabase siap.
+- Koneksi Supabase lokal sebelumnya telah diuji berhasil (`db: ok`). Periksa
+  environment lokal aktual, jangan meminta atau menampilkan secret.
+- `POST /api/v1/orders/whatsapp-link` dan `POST /api/v1/chat` masih stub 503.
+- Endpoint pemulihan histori chat belum tersedia.
+- Frontend React, FastAPI, classifier, dataset, dan otomatisasi cleanup belum
+  diimplementasikan menurut README komponen terakhir yang dibaca.
+- Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
+  hanya karena ada di OpenAPI.
+
+## Referensi Otoritatif
+
+- `docs/CLAUDE.md`: keputusan tim, Figma, alur pengguna, aturan implementasi.
+- `docs/api/openapi.yaml`: kontrak mesin API publik; sumber kebenaran publik.
+- `docs/api/Kontrak API - Dee Kitchen (A26-CS132).md`: penjelasan kontrak publik.
+- `docs/api/kontrak-api-chat.md`: kontrak Express ke FastAPI.
+- `backend/supabase/schema.sql`: skema aktual yang dijalankan.
+- `backend/README.md`, `frontend/README.md`, `ml-service/README.md`,
+  `data/README.md`: setup dan status tiap komponen.
+- `docs/guides/PANDUAN_STRUKTUR_TEMPLATE.md`: peta scaffold dan status implementasi.
+- Project plan dan Figma: acuan produk/desain; PDF merupakan referensi.
+
+Jika ringkasan ini berbeda dari sumber yang lebih otoritatif atau perubahan kode
+terbaru, ikuti sumber otoritatif dan perbarui ringkasan ini bila relevan.

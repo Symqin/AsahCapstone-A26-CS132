@@ -14,6 +14,7 @@ Dokumen dikelompokkan menurut kegunaannya agar kontrak API, panduan, dan arsip r
 
 | Dokumen | Kegunaan |
 |---|---|
+| [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | Ringkasan operasional proyek dan checklist konteks wajib sebelum tugas/eksekusi. |
 | [Panduan struktur — Markdown](guides/PANDUAN_STRUKTUR_TEMPLATE.md) · [PDF](guides/PANDUAN_STRUKTUR_TEMPLATE.pdf) | Fungsi file/folder scaffold dan status implementasinya. |
 | [`CLAUDE.md`](CLAUDE.md) | Konteks proyek dan aturan teknis untuk tim/asisten coding. |
 
