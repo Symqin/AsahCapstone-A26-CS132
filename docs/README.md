@@ -17,6 +17,12 @@ Dokumen dikelompokkan menurut kegunaannya agar kontrak API, panduan, dan arsip r
 | [Panduan struktur — Markdown](guides/PANDUAN_STRUKTUR_TEMPLATE.md) · [PDF](guides/PANDUAN_STRUKTUR_TEMPLATE.pdf) | Fungsi file/folder scaffold dan status implementasinya. |
 | [`CLAUDE.md`](CLAUDE.md) | Konteks proyek dan aturan teknis untuk tim/asisten coding. |
 
+## Dokumen Gen AI
+
+| Dokumen | Kegunaan |
+|---|---|
+| [`../ml-service/README.md`](../ml-service/README.md) | Rumusan masalah chatbot, batasan, privasi, intent, alur FastAPI, dan rencana evaluasi model. |
+
 ## Arsip proyek
 
 | Dokumen | Kegunaan |

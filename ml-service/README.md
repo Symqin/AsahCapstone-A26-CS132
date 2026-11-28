@@ -1,6 +1,40 @@
-# Layanan AI Dee Kitchen
+# Chatbot Asisten Pelanggan Dee Kitchen (Gen AI, A26-CS132)
 
-Folder ini menjadi layanan FastAPI internal untuk klasifikasi intent dan orkestrasi jawaban Dee Bot. Browser hanya berbicara ke Express. FastAPI bersifat stateless dan tidak menyimpan sesi atau pesan.
+> Revisi draf W1 AE, 28 November 2026. Dokumen ini menggabungkan rumusan masalah chatbot dengan rancangan layanan AI terkini. Endpoint dan model masih berupa target, belum seluruhnya diimplementasikan.
+
+## Latar belakang dan masalah
+
+Dee Kitchen adalah katering keluarga yang memasarkan nasi box, tumpeng, nasi liwet, dan rice bowl. Informasi menu selama ini dibagikan secara manual, sementara calon pelanggan harus menghubungi pemilik untuk menanyakan menu, harga, aturan pre-order, dan pengantaran. Chatbot dirancang untuk membantu menjawab pertanyaan dasar tersebut dan mengarahkan calon pelanggan ke proses pemesanan.
+
+Hal yang ingin dijawab:
+
+1. Bagaimana pelanggan mendapat informasi menu dan pemesanan secara mandiri?
+2. Bagaimana jawaban tetap berdasarkan data menu dan ketentuan dari pemilik?
+3. Bagaimana pesan pelanggan diarahkan sesuai maksudnya, termasuk permintaan rekomendasi, pemesanan, dan keluhan?
+
+## Solusi, tujuan, dan batasan
+
+Solusinya menggabungkan classifier intent yang dilatih tim Data Science dengan LLM server-side. Classifier menentukan jalur respons; LLM merangkai jawaban hanya dari konteks menu dan aturan yang dikirim Express. Rekomendasi serta nilai harga dihitung oleh kode dari katalog. Browser hanya mengakses Express, bukan FastAPI atau provider LLM.
+
+Tujuannya adalah membantu pelanggan memahami pilihan menu dan cara pemesanan, menjaga jawaban tetap bersumber dari data usaha, serta tetap memberi jawaban fallback saat LLM lambat atau gagal.
+
+Chatbot hanya menangani informasi menu, paket, harga katalog, dan ketentuan pemesanan. Pembayaran, checkout online, pelacakan pesanan, WhatsApp Business, pencatatan keuangan/stok, HPP, dan pengelolaan sertifikasi usaha tetap di luar cakupan.
+
+## Riwayat chat dan privasi
+
+Berbeda dari draf README AE yang menyatakan penyimpanan data pribadi pelanggan di luar cakupan, rancangan terbaru menyimpan teks percakapan di Supabase selama 30 hari sejak pesan terakhir agar sesi dapat dipulihkan. Express mengelola sesi; FastAPI tetap stateless. Data nama, telepon, dan alamat dari formulir pesanan tidak disimpan ke tabel chat, tetapi pengguna tetap dapat mengetik informasi pribadi ke dalam pesan.
+
+Sesi ditolak API setelah masa 30 hari; pembersihan fisik berjalan setelah scheduler harian dikonfigurasi di Supabase. Karena itu, retensi 30 hari dan penyimpanan isi pesan perlu dikonfirmasi tim AE/FS/DS sebelum dianggap keputusan final. Jangan memakai riwayat percakapan produksi sebagai dataset training tanpa izin, anonimisasi, dan persetujuan tim.
+
+## Asumsi proyek
+
+- Pemilik menyediakan dan memperbarui katalog serta ketentuan usaha.
+- Dataset classifier berisi contoh sintetis, sumber publik yang boleh digunakan, atau contoh primer yang disetujui dan tidak mengidentifikasi pelanggan.
+- Ini prototipe capstone; dampak bisnis belum diukur dan tidak diklaim.
+
+## Penggunaan AI dalam pengerjaan
+
+Draf rumusan masalah, system prompt awal, dan lembar uji sebelumnya disusun dengan bantuan Claude dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI.
 
 ## Tanggung jawab layanan
 
@@ -34,6 +68,7 @@ Label lama `menu`, `harga`, `minimal_order`, dan `pengantaran` tidak dipakai lag
 - Confidence di bawah `0.6` adalah ambang awal untuk jawaban LLM ber-guardrail atau klarifikasi. Tim perlu meninjau ambang memakai validation set.
 - Timeout LLM sekitar 10 detik atau kegagalan provider menghasilkan fallback aman, `route: fallback`, `degraded: true`, dan jawaban sukses.
 - Classifier yang tidak siap atau FastAPI yang tidak dapat dihubungi menghasilkan 503 dari API publik.
+- Express menerapkan rate limit awal 20 request chat per menit per IP.
 
 ## Endpoint yang direncanakan
 
@@ -44,6 +79,8 @@ Label lama `menu`, `harga`, `minimal_order`, dan `pengantaran` tidak dipakai lag
 | `GET` | `/health` | Pemeriksaan layanan | Status service dan kesiapan model. |
 
 Semua endpoint menerima JSON. FastAPI memetakan error validasi Pydantic 422 menjadi 400 sesuai draf kontrak internal. Express menerjemahkan error ke kode uppercase API publik.
+
+Kontrak request/response internal ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md); kontrak publik dan endpoint pemulihan riwayat ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml).
 
 ## Rencana data dan evaluasi model
 

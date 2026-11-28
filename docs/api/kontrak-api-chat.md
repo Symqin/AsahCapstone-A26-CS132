@@ -4,6 +4,15 @@
 **Pemanggil:** backend Express. FastAPI tidak dipanggil langsung oleh browser.  
 **Sumber kebenaran API publik:** [`openapi.yaml`](openapi.yaml) dan [Kontrak API](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md).
 
+### Perubahan dari draf AE dan keputusan yang perlu dikonfirmasi
+
+- Daftar intent menjadi tujuh dengan tambahan `rekomendasi`.
+- `session_id` dihilangkan dari request FastAPI. Express saja yang memiliki dan mengelola sesi; FastAPI tetap stateless.
+- Riwayat chat disimpan Express di Supabase selama 30 hari sejak pesan terakhir agar bisa dipulihkan.
+- Request/response publik memakai camelCase dan envelope `data` sesuai kontrak API Dee Kitchen; error publik mengikuti kode uppercase yang sudah digunakan OpenAPI. Error internal FastAPI tetap dapat lowercase.
+
+> Mohon konfirmasi tim AE/FS/DS untuk intent `rekomendasi`, retensi 30 hari, dan keputusan bahwa `session_id` hanya dikelola Express. Retensi berarti teks chat disimpan; pengguna dapat saja mengetik informasi pribadi walaupun data formulir pesanan tidak disimpan.
+
 ## Arsitektur dan batas tanggung jawab
 
 - React mengirim pesan ke Express melalui `POST /api/v1/chat`.
