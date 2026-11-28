@@ -21,7 +21,7 @@ Dokumen dikelompokkan menurut kegunaannya agar kontrak API, panduan, dan arsip r
 
 | Dokumen | Kegunaan |
 |---|---|
-| [`../ml-service/README.md`](../ml-service/README.md) | Rumusan masalah chatbot, batasan, privasi, intent, alur FastAPI, dan rencana evaluasi model. |
+| [`../ml-service/README.md`](../ml-service/README.md) | Rumusan masalah chatbot, tujuan, batasan, privasi, intent, dan alur FastAPI; bagian data/model/cara menjalankan dilengkapi menyusul. |
 
 ## Arsip proyek
 

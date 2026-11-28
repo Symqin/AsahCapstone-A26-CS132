@@ -71,7 +71,7 @@ Rancangan layanan FastAPI internal untuk klasifikasi tujuh intent dan menghasilk
 
 | Bagian | Fungsi |
 |---|---|
-| [`ml-service/README.md`](../../ml-service/README.md) | Intent, alur routing, target endpoint, evaluasi, guardrail, dan status implementasi. |
+| [`ml-service/README.md`](../../ml-service/README.md) | Rumusan masalah chatbot, solusi Gen AI, batasan, intent, dan privasi riwayat; bagian data/model/cara menjalankan menyusul. |
 | `ml-service/app/` | Tempat FastAPI dan route `/v1/chat`, `/v1/intent`, `/health`. |
 | `ml-service/models/` | Artefak classifier terpilih. |
 | `ml-service/training/` | Skrip pelatihan serta evaluasi model. |

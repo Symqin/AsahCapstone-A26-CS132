@@ -1,101 +1,52 @@
 # Chatbot Asisten Pelanggan Dee Kitchen (Gen AI, A26-CS132)
 
-> Revisi draf W1 AE, 28 November 2026. Dokumen ini menggabungkan rumusan masalah chatbot dengan rancangan layanan AI terkini. Endpoint dan model masih berupa target, belum seluruhnya diimplementasikan.
+> Status: draf W1 (2026-11-28), diselaraskan dengan rancangan terbaru pada 2026-11-29. Bagian data, model, dan cara menjalankan tetap dilengkapi sesuai timeline.
 
-## Latar belakang dan masalah
+## Rumusan Masalah
 
-Dee Kitchen adalah katering keluarga yang memasarkan nasi box, tumpeng, nasi liwet, dan rice bowl. Informasi menu selama ini dibagikan secara manual, sementara calon pelanggan harus menghubungi pemilik untuk menanyakan menu, harga, aturan pre-order, dan pengantaran. Chatbot dirancang untuk membantu menjawab pertanyaan dasar tersebut dan mengarahkan calon pelanggan ke proses pemesanan.
+### Latar belakang
+Dee Kitchen adalah usaha katering rumahan yang dikelola satu keluarga sejak 2020. Produknya nasi box (paket rutin Jum'at berkah dan pesanan acara), nasi tumpeng, dan nasi liwet. Volume rutinnya sekitar 40–50 pax per minggu dan pernah mencapai sekitar 200 pax untuk satu pesanan. Semua pesanan bersistem pre-order (paling lambat H-2), diterima lewat WhatsApp pribadi, dan diantar sendiri untuk jarak dekat atau lewat kurir online untuk jarak jauh.
 
-Hal yang ingin dijawab:
+### Masalah utama
+Promosi masih manual dan tidak konsisten. Informasi menu hanya dibagikan lewat status WhatsApp saat pemilik sempat, akun Instagram belum aktif, dan belum ada katalog yang bisa dibuka calon pelanggan kapan saja. Akibatnya:
+- Jangkauan terbatas pada lingkungan sekitar dan pelanggan lama.
+- Pesanan di luar paket Jum'at berkah tidak menentu.
+- Segmen baru yang diincar (sekolah, acara pernikahan, perusahaan, warga di luar perumahan) sulit dijangkau.
 
-1. Bagaimana pelanggan mendapat informasi menu dan pemesanan secara mandiri?
-2. Bagaimana jawaban tetap berdasarkan data menu dan ketentuan dari pemilik?
-3. Bagaimana pesan pelanggan diarahkan sesuai maksudnya, termasuk permintaan rekomendasi, pemesanan, dan keluhan?
+### Masalah turunan yang disasar chatbot
+Calon pelanggan baru tidak punya tempat untuk bertanya hal dasar (menu apa saja, kisaran harga, aturan H-2, cara pengantaran) selain langsung chat pemilik. Pemilik menjawab pertanyaan itu satu per satu di sela memasak dan mengurus rumah tangga. Calon pelanggan yang hanya ingin "lihat-lihat dulu" tidak terlayani, padahal mereka justru segmen yang sedang dicari.
 
-## Solusi, tujuan, dan batasan
+### Pertanyaan yang ingin dijawab
+1. Bagaimana calon pelanggan bisa mendapat jawaban atas pertanyaan umum tentang menu dan pemesanan secara mandiri, kapan saja, tanpa menyita waktu pemilik?
+2. Bagaimana memastikan jawaban chatbot hanya berasal dari data menu dan ketentuan yang diberikan pemilik, tidak mengarang menu atau harga?
+3. Bagaimana pesan pelanggan dikenali maksudnya (bertanya menu, meminta rekomendasi, siap memesan, atau menyampaikan keluhan) supaya diarahkan ke jalur yang tepat?
 
-Solusinya menggabungkan classifier intent yang dilatih tim Data Science dengan LLM server-side. Classifier menentukan jalur respons; LLM merangkai jawaban hanya dari konteks menu dan aturan yang dikirim Express. Rekomendasi serta nilai harga dihitung oleh kode dari katalog. Browser hanya mengakses Express, bukan FastAPI atau provider LLM.
+### Solusi yang dibangun (bagian Gen AI)
+- **Intent classifier** (machine learning klasik, dilatih tim): mengenali 7 maksud pesan, yaitu `sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`, `di_luar_konteks`. Hasilnya dipakai untuk routing: pertanyaan menu dan informasi pemesanan dijawab dengan konteks menu/aturan, permintaan rekomendasi dihitung oleh kode dari katalog, pesan siap pesan diarahkan ke form (`action: open_order_form`), keluhan diarahkan ke pemilik (`action: contact_owner`), dan pertanyaan di luar konteks ditolak sopan tanpa memanggil LLM.
+- **Model generatif** (API LLM proprietary): menyusun jawaban dengan gaya bahasa usaha, memakai prompt terstruktur dan daftar menu terkini dari database sebagai satu-satunya sumber fakta.
+- **Serving**: FastAPI internal dipanggil backend Express. Express mengelola sesi dan menyimpan riwayat di Supabase; FastAPI tetap stateless dan tidak menyimpan pesan. Frontend tidak memanggil FastAPI atau LLM langsung.
 
-Tujuannya adalah membantu pelanggan memahami pilihan menu dan cara pemesanan, menjaga jawaban tetap bersumber dari data usaha, serta tetap memberi jawaban fallback saat LLM lambat atau gagal.
+Alur singkat: widget chat (React) → Express `/api/v1/chat` (buat/validasi sesi, muat maksimal 10 pesan terakhir dan menu dari Supabase) → FastAPI `/v1/chat` (classifier → template/aturan/LLM) → Express menyimpan pesan user dan assistant → jawaban. Riwayat dapat dipulihkan lewat `GET /api/v1/chat/{sessionId}/messages`. Detail di [`kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md).
 
-Chatbot hanya menangani informasi menu, paket, harga katalog, dan ketentuan pemesanan. Pembayaran, checkout online, pelacakan pesanan, WhatsApp Business, pencatatan keuangan/stok, HPP, dan pengelolaan sertifikasi usaha tetap di luar cakupan.
+### Tujuan
+- Calon pelanggan bisa mengenal menu, mendapat rekomendasi dan jawaban pertanyaan umum, lalu lanjut memesan ke WhatsApp pemilik secara mandiri.
+- Jawaban chatbot konsisten dengan data menu milik pemilik dan menolak pertanyaan di luar konteks dengan sopan.
+- Chatbot tetap memberi respons yang jelas saat LLM lambat, gagal, atau kuota habis (fallback FAQ).
 
-## Riwayat chat dan privasi
+### Batasan
+- Chatbot hanya menjawab soal menu, paket, kisaran harga, dan ketentuan pemesanan berdasarkan data dari pemilik.
+- Harga yang disebut adalah kisaran. Harga akhir dan konfirmasi pesanan tetap dilakukan pemilik lewat WhatsApp.
+- Jawaban LLM bisa keliru, jadi informasi penting (harga, tanggal, pengantaran) selalu diarahkan untuk dikonfirmasi ke pemilik.
 
-Berbeda dari draf README AE yang menyatakan penyimpanan data pribadi pelanggan di luar cakupan, rancangan terbaru menyimpan teks percakapan di Supabase selama 30 hari sejak pesan terakhir agar sesi dapat dipulihkan. Express mengelola sesi; FastAPI tetap stateless. Data nama, telepon, dan alamat dari formulir pesanan tidak disimpan ke tabel chat, tetapi pengguna tetap dapat mengetik informasi pribadi ke dalam pesan.
+### Di luar scope
+Pembayaran dan checkout online, pelacakan pesanan, WhatsApp Business atau auto-reply WhatsApp, pencatatan keuangan, HPP, dan stok, serta pengurusan NIB atau sertifikasi halal. Data identitas dari formulir pesanan tidak disimpan. Berbeda dari draf awal, isi chat disimpan di Supabase maksimal 30 hari sejak pesan terakhir agar riwayat dapat dipulihkan; pengguna tetap mungkin mengetik informasi pribadi di chat, sehingga retensi dan privasi ini perlu dikonfirmasi tim AE/FS/DS.
 
-Sesi ditolak API setelah masa 30 hari; pembersihan fisik berjalan setelah scheduler harian dikonfigurasi di Supabase. Karena itu, retensi 30 hari dan penyimpanan isi pesan perlu dikonfirmasi tim AE/FS/DS sebelum dianggap keputusan final. Jangan memakai riwayat percakapan produksi sebagai dataset training tanpa izin, anonimisasi, dan persetujuan tim.
-
-## Asumsi proyek
-
-- Pemilik menyediakan dan memperbarui katalog serta ketentuan usaha.
-- Dataset classifier berisi contoh sintetis, sumber publik yang boleh digunakan, atau contoh primer yang disetujui dan tidak mengidentifikasi pelanggan.
-- Ini prototipe capstone; dampak bisnis belum diukur dan tidak diklaim.
+### Asumsi
+- Pemilik menyediakan daftar paket beserta kisaran harga, dan memperbaruinya lewat halaman admin website.
+- Data latih intent classifier berupa kalimat sintetis, sumber publik yang boleh digunakan, atau sumber primer yang disetujui; asal setiap baris dicatat. Tidak memakai chat asli pelanggan tanpa izin dan anonimisasi.
+- Proyek ini prototype capstone. Dampak bisnis (kenaikan pesanan, jangkauan) belum diukur dan tidak diklaim di README ini.
 
 ## Penggunaan AI dalam pengerjaan
+Draf rumusan masalah, system prompt v0, dan lembar uji disusun dengan bantuan Claude (Anthropic) dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI.
 
-Draf rumusan masalah, system prompt awal, dan lembar uji sebelumnya disusun dengan bantuan Claude dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI.
-
-## Tanggung jawab layanan
-
-1. Memprediksi intent pesan pelanggan memakai classifier yang dilatih tim Data Science.
-2. Mengarahkan intent ke jawaban template, aturan rekomendasi, atau LLM.
-3. Menghasilkan fallback aman jika LLM gagal atau melewati batas waktu.
-4. Menyediakan endpoint health untuk memeriksa kesiapan classifier.
-
-Express menangani autentikasi internal, sesi chat, pembacaan konteks menu, pemuatan history, rate limit publik, serta penyimpanan pesan. Kontrak lengkap tersedia di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md).
-
-## Intent yang diklasifikasikan
-
-| Label | Maksud |
-|---|---|
-| `sapaan` | Sapaan atau pembuka percakapan. |
-| `tanya_menu` | Pertanyaan katalog, pilihan paket, komposisi, dan harga. |
-| `info_pemesanan` | PO, minimum order, waktu persiapan, pengambilan, dan pengantaran. |
-| `pemesanan` | Pelanggan bermaksud mulai membuat pesanan. |
-| `keluhan` | Keluhan atau masalah pelanggan yang perlu perhatian pemilik. |
-| `rekomendasi` | Meminta pilihan menu berdasarkan jumlah tamu, acara, atau budget. |
-| `di_luar_konteks` | Pesan di luar layanan Dee Kitchen. |
-
-Label lama `menu`, `harga`, `minimal_order`, dan `pengantaran` tidak dipakai lagi sebagai kelas terpisah. Topiknya masuk ke `tanya_menu` atau `info_pemesanan`.
-
-## Aturan respons
-
-- `sapaan` dan `di_luar_konteks` memakai template. Pertanyaan di luar konteks tidak diteruskan ke LLM.
-- `tanya_menu` dan `info_pemesanan` dapat memakai LLM dengan menu dan aturan yang disediakan Express sebagai satu-satunya sumber fakta.
-- `pemesanan` menghasilkan action `open_order_form`; `keluhan` menghasilkan action `contact_owner`.
-- `rekomendasi` memakai kode deterministik untuk memilih menu dan menghitung harga. Angka tidak boleh dihasilkan bebas oleh LLM.
-- Confidence di bawah `0.6` adalah ambang awal untuk jawaban LLM ber-guardrail atau klarifikasi. Tim perlu meninjau ambang memakai validation set.
-- Timeout LLM sekitar 10 detik atau kegagalan provider menghasilkan fallback aman, `route: fallback`, `degraded: true`, dan jawaban sukses.
-- Classifier yang tidak siap atau FastAPI yang tidak dapat dihubungi menghasilkan 503 dari API publik.
-- Express menerapkan rate limit awal 20 request chat per menit per IP.
-
-## Endpoint yang direncanakan
-
-| Method | Path | Akses | Fungsi |
-|---|---|---|---|
-| `POST` | `/v1/chat` | Internal, `X-Internal-Key` | Klasifikasi dan susun jawaban dari pesan, history, serta konteks menu. Tidak menerima atau menyimpan session ID. |
-| `POST` | `/v1/intent` | Internal, `X-Internal-Key` | Prediksi intent dan skor kelas untuk evaluasi/integrasi. |
-| `GET` | `/health` | Pemeriksaan layanan | Status service dan kesiapan model. |
-
-Semua endpoint menerima JSON. FastAPI memetakan error validasi Pydantic 422 menjadi 400 sesuai draf kontrak internal. Express menerjemahkan error ke kode uppercase API publik.
-
-Kontrak request/response internal ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md); kontrak publik dan endpoint pemulihan riwayat ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml).
-
-## Rencana data dan evaluasi model
-
-- Dataset utama: `../data/processed/intents.csv`, dengan label sesuai tujuh intent di atas.
-- Sumber data ditandai per baris sebagai sintetis, publik, atau primer; sumber primer hanya dipakai jika memang dikumpulkan/ditinjau tim dan tidak memuat identitas pelanggan.
-- Target awal sekitar 100 contoh per intent adalah heuristik untuk memulai, bukan jaminan kualitas. Usahakan seimbang dan bervariasi, termasuk bahasa informal dan typo yang wajar.
-- Hapus duplikat persis dan near-duplicate sebelum pembagian data agar contoh serupa tidak bocor dari train ke test.
-- Gunakan split stratified 80/20 dan seed tetap. Bandingkan sekurangnya TF-IDF + Logistic Regression dan TF-IDF + Linear SVM memakai accuracy serta macro F1; laporkan confusion matrix dan skor per kelas.
-- Pilih model berdasarkan hasil validasi, performa kelas minoritas, ukuran artefak, dan kemampuan deployment. IndoBERT hanya dipertimbangkan jika sumber daya hosting mendukung.
-- Jangan memakai percakapan pelanggan mentah tanpa persetujuan dan proses anonimisasi yang disepakati.
-
-## Environment
-
-Layanan membutuhkan nilai `INTERNAL_API_KEY` yang sama dengan backend. Salin `.env.example` untuk menyiapkan environment lokal, lalu isi key provider/model LLM dan timeout di lingkungan FastAPI. Jangan menaruh credential dalam source control.
-
-## Status
-
-README ini mendokumentasikan rancangan. Aplikasi FastAPI, model terlatih, requirements, dan endpoint belum tersedia di scaffold saat ini. Jangan menjalankan contoh endpoint sebelum implementasi dibuat.
+<!-- Bagian berikutnya (diisi W2–W4): Sumber Data & Dataset, Preprocessing, Perbandingan Model, Hasil Uji di Luar Konteks, Cara Menjalankan, Library & Versi -->

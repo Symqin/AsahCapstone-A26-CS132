@@ -1,207 +1,91 @@
-# Kontrak API Chat Internal — Dee Kitchen
+## Kontrak API: Chatbot Dee Kitchen
+Status: DISETUJUI Brian (2026-11-28); butir yang menyentuh FS dan DS masih perlu disepakati dengan tim | Pemakai: widget chat (FE) lewat Express | Jenis: baru
 
-**Status:** rancangan teknis; belum seluruh endpoint diimplementasikan.  
-**Pemanggil:** backend Express. FastAPI tidak dipanggil langsung oleh browser.  
-**Sumber kebenaran API publik:** [`openapi.yaml`](openapi.yaml) dan [Kontrak API](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md).
-
-### Perubahan dari draf AE dan keputusan yang perlu dikonfirmasi
-
-- Daftar intent menjadi tujuh dengan tambahan `rekomendasi`.
-- `session_id` dihilangkan dari request FastAPI. Express saja yang memiliki dan mengelola sesi; FastAPI tetap stateless.
-- Riwayat chat disimpan Express di Supabase selama 30 hari sejak pesan terakhir agar bisa dipulihkan.
-- Request/response publik memakai camelCase dan envelope `data` sesuai kontrak API Dee Kitchen; error publik mengikuti kode uppercase yang sudah digunakan OpenAPI. Error internal FastAPI tetap dapat lowercase.
-
-> Mohon konfirmasi tim AE/FS/DS untuk intent `rekomendasi`, retensi 30 hari, dan keputusan bahwa `session_id` hanya dikelola Express. Retensi berarti teks chat disimpan; pengguna dapat saja mengetik informasi pribadi walaupun data formulir pesanan tidak disimpan.
-
-## Arsitektur dan batas tanggung jawab
-
-- React mengirim pesan ke Express melalui `POST /api/v1/chat`.
-- Express membuat atau memvalidasi sesi, membaca maksimal 10 pesan sebelumnya dan menu yang tersedia dari Supabase, lalu memanggil FastAPI.
-- FastAPI menerima konteks untuk satu jawaban dan bersifat stateless: ia tidak menyimpan sesi atau mengakses database.
-- Express menyimpan pesan pelanggan dan jawaban assistant di Supabase, lalu mengembalikan response publik.
-- React menyimpan `sessionId` acak di `localStorage` dan meminta riwayat melalui Express ketika chat dibuka kembali.
-- Model klasifikasi mengenali intent. FastAPI menerapkan template, aturan rekomendasi, atau LLM sesuai intent dan confidence.
-
-```text
-React ── POST /api/v1/chat ──▶ Express ── baca/tulis ──▶ Supabase
-                                  │                         chat_sessions
-                                  └── X-Internal-Key ──▶ FastAPI  chat_messages
-                                                           ├─ classifier
-                                                           └─ LLM (untuk intent yang sesuai)
-```
-
-## Daftar intent
-
-| Intent | Respons yang diharapkan |
+### Intent (7)
+| Intent | Cara menjawab |
 |---|---|
-| `sapaan` | Template sapaan. |
-| `tanya_menu` | Jawaban tentang katalog memakai menu aktual dari database. |
-| `info_pemesanan` | Informasi PO, minimum, waktu persiapan, dan pengantaran. |
-| `pemesanan` | Arahkan ke formulir pesanan (`open_order_form`). |
-| `keluhan` | Tanggapi sopan dan arahkan ke pemilik (`contact_owner`). |
-| `rekomendasi` | Pilih menu dan hitung harga secara deterministik dari katalog. |
-| `di_luar_konteks` | Template penolakan tanpa memanggil LLM. |
+| `sapaan` | Template |
+| `tanya_menu` | LLM + daftar menu dari DB |
+| `info_pemesanan` (PO H-2, pengantaran) | LLM |
+| `pemesanan` | Arahkan ke form atau WA (`action: open_order_form`) |
+| `keluhan` | Balasan sopan + kontak pemilik (`action: contact_owner`) |
+| `rekomendasi` | Aturan kode menghitung pilihan dan total dari katalog. |
+| `di_luar_konteks` | Template penolakan, tanpa memanggil LLM |
 
-Confidence di bawah `0.6` adalah ambang awal untuk memakai LLM dengan guardrail atau meminta klarifikasi. Angka ini perlu ditinjau memakai data validasi. Intent dan confidence disimpan bersama pesan assistant.
+Confidence < 0.6 (angka awal, di-tune dengan data validasi) → LLM dengan prompt guardrail.
 
-## Autentikasi layanan
+Dataset (DS): CSV `id,text,intent,source(sintetis|publik|primer),created_by`; target awal ±≥100 per intent (heuristik, bukan standar), seimbang, variasi informal dan typo; split stratified 80/20, dedup near-duplicate sebelum split.
 
-Semua endpoint internal selain health memerlukan `X-Internal-Key`. Nilai harus sama dengan `INTERNAL_API_KEY` pada environment backend dan FastAPI. FastAPI membandingkannya dengan constant-time comparison. Jangan menaruh key ini pada frontend, repository, atau log request.
+### Endpoint
+| Method | Path | Siapa boleh | Sukses | Gagal |
+|---|---|---|---|---|
+| POST | `/v1/chat` (FastAPI, internal) | Express (`X-Internal-Key`) | 200 | 400, 401, 503 |
+| POST | `/v1/intent` (FastAPI, internal) | Express (`X-Internal-Key`) | 200 | 400, 401, 503 |
+| GET | `/health` (FastAPI) | publik | 200 | 503 |
+| POST | `/api/v1/chat` (Express, publik) | pengunjung | 200 | 400, 404, 429, 503 |
+| GET | `/api/v1/chat/{sessionId}/messages` (Express) | pengunjung dengan ID sesi anonim | 200 | 400, 404, 429, 503 |
 
-## `POST /v1/chat`
+### Schema (sumber tunggal internal: Pydantic di FastAPI; Express mencerminkan dengan zod + contract test)
+`POST /v1/chat`
+- Request: `{ message: string(1..500), history: [{role: "user"|"assistant", content: string}] (maks 10), menu_context: [{slug, name, price, price_unit, minimum_order, description?, available}] }`. Express mengirim hingga 10 pesan terbaru dari database; `session_id` tidak dikirim ke FastAPI.
+- Response: `{ reply: string(1..500), intent: Intent, confidence: number(0..1), route: "llm"|"template"|"rule"|"fallback", action: Action|null, recommendation: Recommendation|null, degraded: boolean, latency_ms: number }`. `recommendation` memuat `guests`, `budget`, `currency: "IDR"`, `estimatedTotal`, dan `items` jika intent rekomendasi; harga dihitung oleh kode.
 
-Dipanggil Express ke FastAPI. FastAPI tidak menerima `session_id`; identitas sesi hanya dikelola Express.
+`POST /v1/intent`
+- Request: `{ text: string(1..500) }`
+- Response: `{ intent: Intent, confidence: number, scores: Record<Intent, number> }`
 
-Header:
+`GET /health` → `{ status: "ok", model_loaded: boolean, model_version: string }`
 
-```http
-Content-Type: application/json
-X-Internal-Key: <INTERNAL_API_KEY>
-```
+`POST /api/v1/chat`
+- Request: `{ sessionId?: uuid, message: string(1..500) }`. Tanpa `sessionId`, Express membuat sesi anonim baru.
+- Response: `{ data: { sessionId: uuid, messageId: uuid, reply: string(1..500), intent: Intent, confidence: number(0..1), route: Route, action: Action|null, recommendation: Recommendation|null, degraded: boolean, createdAt: datetime } }`.
+- `messageId` adalah ID baris jawaban assistant yang tersimpan. Route publik: `llm`, `template`, `rule`, atau `fallback`.
+- `GET /api/v1/chat/{sessionId}/messages?limit=20` -> `{ data: { sessionId, messages: [{ messageId, role, content, createdAt, intent?, confidence?, route?, action?, recommendation?, degraded? }], count } }`. `limit` default 20, maksimum 50; pesan terlama dikembalikan lebih dulu setelah server memilih pesan terbaru.
 
-Request:
+### Error
+Format: `{ error: { code, message, fields? } }`. Handler 422 FastAPI dioverride menjadi 400 `validation_error`.
 
-```json
-{
-  "message": "Ada menu untuk 50 orang?",
-  "history": [
-    { "role": "user", "content": "Halo" },
-    { "role": "assistant", "content": "Halo, Kak. Ada yang ingin ditanyakan?" }
-  ],
-  "menu_context": [
-    {
-      "slug": "nasi-liwet-solo",
-      "name": "Paket Nasi Liwet Solo",
-      "price": 25000,
-      "price_unit": "porsi",
-      "minimum_order": 20,
-      "description": "Nasi liwet gurih untuk acara keluarga.",
-      "available": true
-    }
-  ]
-}
-```
+| code | status | kapan |
+|---|---|---|
+| `validation_error` | 400 | input tidak valid |
+| `unauthorized` | 401 | `X-Internal-Key` tidak ada atau salah |
+| `SESSION_NOT_FOUND` | 404 | ID sesi publik tidak dikenal atau kedaluwarsa |
+| `RATE_LIMITED` | 429 | > 20 request/menit per IP |
+| `AI_UNAVAILABLE` | 503 | classifier tidak termuat atau FastAPI tidak bisa dihubungi |
 
-| Field | Aturan |
-|---|---|
-| `message` | Wajib, string 1–500 karakter. |
-| `history` | Opsional; Express mengirim paling banyak 10 pesan terbaru, urut terlama ke terbaru. |
-| `history[].role` | `user` atau `assistant`. |
-| `history[].content` | Isi pesan sebelumnya, maksimal 500 karakter. |
-| `menu_context` | Array menu terkini yang diperlukan untuk menjawab; kirim array kosong jika tidak ada data menu yang relevan. Harga satuan adalah rupiah integer. |
+Kode validasi internal `validation_error` dipetakan Express ke `BAD_REQUEST`; error internal tetap memakai format lowercase. API publik memakai envelope `{error:{code,message,details?}}` dan kode uppercase (`SESSION_NOT_FOUND`, `RATE_LIMITED`, `AI_UNAVAILABLE`, atau `SERVICE_UNAVAILABLE`).
 
-Setiap objek `menu_context` memakai `slug`, `name`, `price`, `price_unit`, `minimum_order`, `description`, dan `available`. Express mengirim harga dari katalog; jangan kirim harga dari input pengguna.
+### Otorisasi
+- FastAPI: satu dependency `verify_internal_key` membandingkan header dengan env `INTERNAL_API_KEY` (constant-time compare).
+- Express publik: tanpa akun/login; dilindungi rate limit 20 request per menit per IP. `sessionId` adalah UUID anonim untuk satu percakapan, disimpan FE di `localStorage`; ID itu diperlukan untuk membaca riwayat dan harus diperlakukan sebagai rahasia.
 
-Respons `200`:
+### Perilaku tepi
+- LLM gagal/timeout (~10 detik) → 200, jawaban FAQ statis, `route: "fallback"`, `degraded: true`.
+- Timeout Express → FastAPI ~15 detik, lalu 503 `ai_unavailable`.
+- Menu dan hingga 10 pesan riwayat diambil oleh Express dari DB per request; FastAPI stateless dan tidak menerima `session_id`.
+- `history` > 10 pesan dipotong Express (yang terbaru dipertahankan).
+- Rekomendasi menggunakan `route: "rule"`; pilihan menu dan total selalu dihitung dari katalog oleh kode, bukan LLM.
+- Out-of-context diuji dengan ≥10 pertanyaan.
 
-```json
-{
-  "reply": "Untuk 50 orang, Paket Nasi Liwet Solo bisa menjadi pilihan.",
-  "intent": "rekomendasi",
-  "confidence": 0.88,
-  "route": "rule",
-  "action": null,
-  "recommendation": {
-    "guests": 50,
-    "budget": null,
-    "currency": "IDR",
-    "estimatedTotal": 1250000,
-    "items": [
-      {
-        "slug": "nasi-liwet-solo",
-        "name": "Paket Nasi Liwet Solo",
-        "quantity": 50,
-        "unitPrice": 25000,
-        "subtotal": 1250000
-      }
-    ]
-  },
-  "degraded": false,
-  "latency_ms": 124
-}
-```
+Sesi anonim tidak terkait akun. Express membuat UUID saat `sessionId` belum dikirim; FE menyimpannya di `localStorage`. Sesi tidak berganti setiap pesan: masa berlakunya 30 hari sejak pesan terakhir dan diperpanjang saat ada pesan baru. Endpoint menolak sesi setelah expiry.
 
-`reply` harus 1–500 karakter agar sesuai batas penyimpanan. `recommendation` bernilai `null` jika bukan rekomendasi. `action` bernilai `null`, `{ "type": "open_order_form" }`, atau `{ "type": "contact_owner" }`. Route yang sah adalah `llm`, `template`, `rule`, dan `fallback`. `degraded` menjadi `true` jika LLM gagal dan jawaban fallback digunakan. Nilai harga dan total rekomendasi wajib berasal dari aturan kode, bukan keluaran bebas LLM.
+### Skema DB terkait (milik FS)
+`chat_sessions(id uuid pk, created_at, last_message_at, expires_at)`, `chat_messages(id uuid pk, session_id fk, role, content, intent, confidence, route, action, recommendation, degraded, created_at)`. Sesi aktif 30 hari sejak pesan terakhir; trigger memperpanjang expiry pada setiap pesan baru. Tabel chat privat dengan RLS; Express memakai `SUPABASE_SECRET_KEY`. Fungsi `delete_expired_chat_sessions()` perlu dijadwalkan harian; jadwal tidak dibuat otomatis oleh schema. Migrasi direview dengan `db-migration-review`.
 
-## `POST /v1/intent`
+### Dampak ke section lain
+| Area | Perubahan | Pemilik |
+|---|---|---|
+| Express | route `/api/v1/chat`, rate limit, ambil menu, proxy ke FastAPI, simpan pesan | FS |
+| FE | widget chat; tangani `action` dan `degraded` | FS |
+| Dataset | CSV sesuai spek | DS (Fathir) |
 
-Endpoint internal untuk klasifikasi langsung dan evaluasi model.
+### Kompatibilitas dan urutan rilis
+Semua endpoint baru. Deploy: FastAPI → Express → FE.
 
-Request:
-
-```json
-{ "text": "Bisa pesan nasi box untuk Jumat?" }
-```
-
-Respons `200`:
-
-```json
-{
-  "intent": "pemesanan",
-  "confidence": 0.91,
-  "scores": {
-    "sapaan": 0.01,
-    "tanya_menu": 0.02,
-    "info_pemesanan": 0.05,
-    "pemesanan": 0.91,
-    "keluhan": 0.0,
-    "rekomendasi": 0.01,
-    "di_luar_konteks": 0.0
-  }
-}
-```
-
-`text` wajib 1–500 karakter. `scores` berisi skor untuk semua intent yang ditetapkan.
-
-## `GET /health`
-
-Endpoint pemeriksaan layanan; tidak memerlukan `X-Internal-Key`.
-
-```json
-{
-  "status": "ok",
-  "model_loaded": true,
-  "model_version": "intent-v1"
-}
-```
-
-Health mengembalikan `200` saat layanan hidup dan `503` jika proses belum siap. `model_loaded: false` berarti classifier belum siap; backend menandai dependensi ML down dan request chat yang memerlukan classifier tidak boleh berpura-pura berhasil.
-
-## Error internal
-
-Bentuk respons:
-
-```json
-{
-  "error": {
-    "code": "validation_error",
-    "message": "Input tidak valid.",
-    "fields": [{ "field": "message", "message": "Pesan wajib diisi." }]
-  }
-}
-```
-
-| HTTP | Kode | Arti |
-|---:|---|---|
-| 400 | `validation_error` | Payload tidak valid; error validasi FastAPI dipetakan dari 422 menjadi 400. |
-| 401 | `unauthorized` | `X-Internal-Key` tidak ada atau salah. |
-| 503 | `ai_unavailable` | Model classifier belum dimuat atau layanan AI internal tidak siap. |
-
-FastAPI dapat memakai kode lowercase internal. Express memetakan error ke konvensi API publik Dee Kitchen, misalnya `AI_UNAVAILABLE` untuk 503. Timeout Express ke FastAPI sekitar 15 detik menghasilkan 503; timeout LLM sekitar 10 detik ditangani fallback di FastAPI dan tetap menghasilkan jawaban 200 internal.
-
-## Perilaku fallback dan guardrail
-
-- Sapaan dan pertanyaan di luar konteks dijawab dengan template.
-- Pertanyaan menu dan ketentuan dijawab dari konteks menu/aturan yang diberikan Express. LLM dilarang mengarang harga, ketersediaan, ongkir, dan promo.
-- Rekomendasi dan total dihitung oleh kode dari katalog; LLM boleh menyusun kalimat penjelas, bukan menentukan angka.
-- Intent pemesanan dan keluhan mengembalikan action yang dapat dipakai frontend.
-- Jika LLM gagal atau melewati timeout, balas dengan fallback statis yang sesuai intent, tandai `route: fallback` dan `degraded: true`.
-- Jika classifier tidak tersedia, FastAPI tidak dapat memenuhi kontrak klasifikasi; backend menampilkan error layanan tidak tersedia.
-
-## Penyimpanan dan retensi (tanggung jawab Express)
-
-FastAPI tidak menyimpan payload, pesan, maupun session. Express menyimpan user dan assistant messages pada tabel privat `chat_messages`; detail skema dan masa retensi 30 hari ada di [`../../backend/supabase/schema.sql`](../../backend/supabase/schema.sql). Express mengirim hanya 10 pesan terakhir kepada FastAPI. Endpoint publik untuk membaca sesi dijelaskan di [kontrak API publik](Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md).
-
-## Status implementasi
-
-Dokumen ini mendefinisikan target integrasi. Route `POST /api/v1/chat` pada Express masih stub 503; aplikasi FastAPI, classifier, LLM adapter, dan endpoint internal belum tersedia. Jangan menganggap contoh payload sebagai endpoint yang sudah aktif.
+### Keputusan
+1. 7 intent: enam intent draf AE ditambah `rekomendasi`; penambahan ini perlu dikonfirmasi AE/DS.
+2. Express mengelola sesi, mengirim history dan konteks menu; FastAPI stateless tanpa `session_id`: rancangan ini perlu dikonfirmasi FS.
+3. LLM gagal → 200 fallback: disetujui (perlu persetujuan FS).
+4. Model: TF-IDF+LogReg vs TF-IDF+LinearSVC; IndoBERT jika hosting kuat: disetujui.
+5. Format error internal `{error:{code,message,fields?}}`: tetap lowercase di FastAPI; Express memetakan ke envelope publik `{error:{code,message,details?}}` dengan kode uppercase OpenAPI.
+6. Riwayat chat disimpan 30 hari: keputusan ini perlu dikonfirmasi AE/FS/DS karena teks percakapan dapat berisi informasi pribadi.
