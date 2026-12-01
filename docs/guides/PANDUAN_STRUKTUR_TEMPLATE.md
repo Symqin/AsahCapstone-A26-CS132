@@ -22,7 +22,6 @@ Pembagian folder mengikuti project plan: FS (AI Full-Stack Developer) membangun 
 |---|---|
 | [`.gitignore`](../../.gitignore) | Mengabaikan `.env`, dependency, hasil build, cache, dan file lokal yang tidak perlu masuk Git. |
 | [`README.md`](../../README.md) | Pengenalan, status implementasi, struktur, petunjuk menjalankan backend, dan tautan dokumen. |
-| [`CLAUDE.md`](../../CLAUDE.md) | Penunjuk di root agar Claude Code otomatis memuat `docs/PROJECT_CONTEXT.md` dan `docs/CLAUDE.md`. |
 ## `frontend/`
 
 Folder aplikasi React + Vite. UI belum diimplementasikan. Rancangan integrasi Dee Bot, session ID browser, dan Storage ada di [`frontend/README.md`](../../frontend/README.md).
