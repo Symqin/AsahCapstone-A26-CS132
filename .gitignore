@@ -17,6 +17,7 @@ venv/
 
 # Pengaturan lokal Claude Code (pribadi per anggota)
 .claude/settings.local.json
+.mcp.json
 # Hanya CLAUDE.md di root; docs/CLAUDE.md tetap di-commit.
 /CLAUDE.md
 
