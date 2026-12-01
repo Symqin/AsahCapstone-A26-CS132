@@ -6,13 +6,15 @@
 
 ```text
 deeKitchen/
-├── frontend/       React + Vite (scaffold)
-├── backend/        Express API dan integrasi Supabase
-├── ml-service/     FastAPI internal (rancangan)
-├── data/           dataset intent dan hasil olah (scaffold)
-├── notebooks/      analisis data science (scaffold)
-└── docs/           kontrak, panduan, dan project plan
+├── frontend/       React + Vite (scaffold)                       FS
+├── backend/        Express API dan integrasi Supabase            FS
+├── ml-service/     FastAPI internal (rancangan)                  AE
+├── data/           dataset intent dan hasil olah (scaffold)      DS
+├── notebooks/      data wrangling dan analisis (scaffold)        DS
+└── docs/           kontrak, panduan, dan project plan            bersama
 ```
+
+Pembagian folder mengikuti project plan: FS (AI Full-Stack Developer) membangun frontend dan backend, AE (Next-Gen AI Engineer) membangun chatbot dan model di `ml-service/`, DS (Data Science Specialist) mengolah data dan menganalisis pertanyaan bisnis.
 
 ## Folder utama proyek
 
@@ -21,7 +23,6 @@ deeKitchen/
 | [`.gitignore`](../../.gitignore) | Mengabaikan `.env`, dependency, hasil build, cache, dan file lokal yang tidak perlu masuk Git. |
 | [`README.md`](../../README.md) | Pengenalan, status implementasi, struktur, petunjuk menjalankan backend, dan tautan dokumen. |
 | [`CLAUDE.md`](../../CLAUDE.md) | Penunjuk di root agar Claude Code otomatis memuat `docs/PROJECT_CONTEXT.md` dan `docs/CLAUDE.md`. |
-
 ## `frontend/`
 
 Folder aplikasi React + Vite. UI belum diimplementasikan. Rancangan integrasi Dee Bot, session ID browser, dan Storage ada di [`frontend/README.md`](../../frontend/README.md).
@@ -51,6 +52,7 @@ Backend Node.js + Express. Katalog sudah memakai Supabase jika environment terse
 | [`backend/src/routes/menus.js`](../../backend/src/routes/menus.js) | `GET /api/v1/menus` dan detail menu; membaca tabel `menus`. |
 | [`backend/src/routes/orders.js`](../../backend/src/routes/orders.js) | Kerangka endpoint tautan WhatsApp; validasi dan generator belum selesai. |
 | [`backend/src/routes/chat.js`](../../backend/src/routes/chat.js) | Kerangka `POST /api/v1/chat`; saat ini menjawab 503. Targetnya mengelola sesi, menyimpan pesan, dan memanggil FastAPI. |
+| `backend/src/chat/` | Milik FS. Rencana isi: klien pemanggil FastAPI (dengan `X-Internal-Key` dan timeout) serta penyimpanan sesi/riwayat chat di Supabase. Prompt, LLM, dan guardrail tidak ditaruh di sini, tetapi di `ml-service/`. |
 | [`backend/src/db/supabase.js`](../../backend/src/db/supabase.js) | Membuat klien Supabase terpisah: publishable key untuk akses katalog dan secret key server untuk tabel privat. |
 | `backend/src/lib/ApiError.js` | Struktur error terkontrol untuk middleware. |
 | `backend/src/middleware/notFound.js` | Respons JSON 404 untuk route tak dikenal. |
@@ -75,9 +77,9 @@ Rancangan layanan FastAPI internal untuk klasifikasi tujuh intent dan menghasilk
 |---|---|
 | [`ml-service/.env.example`](../../ml-service/.env.example) | Template environment FastAPI, termasuk internal key dan konfigurasi provider LLM. Rahasia hanya di `.env` lokal/deployment. |
 | [`ml-service/README.md`](../../ml-service/README.md) | Rumusan masalah chatbot, solusi Gen AI, batasan, intent, dan privasi riwayat; bagian data/model/cara menjalankan menyusul. |
-| `ml-service/app/` | Tempat FastAPI dan route `/v1/chat`, `/v1/intent`, `/health`. |
+| `ml-service/app/` | Tempat FastAPI dan route `/v1/chat`, `/v1/intent`, `/health`, termasuk prompt, pemanggilan LLM, guardrail, dan fallback FAQ. |
 | `ml-service/models/` | Artefak classifier terpilih. |
-| `ml-service/training/` | Skrip pelatihan serta evaluasi model. |
+| `ml-service/training/` | Preprocessing data untuk model, pelatihan, perbandingan minimal dua model, dan evaluasi. Dikerjakan AE dari `data/processed/intents.csv`. |
 
 Express mengirim header `X-Internal-Key`. FastAPI tidak menyimpan data dan menerima menu context serta hingga 10 chat messages untuk satu permintaan.
 
@@ -89,13 +91,14 @@ Area Data Science untuk menyiapkan contoh intent chatbot dan artefak hasil pengo
 |---|---|
 | [`data/README.md`](../../data/README.md) | Skema CSV, aturan sumber/privasi, deduplikasi, dan evaluasi dataset. |
 | `data/raw/` | Salinan sumber data yang diizinkan sebelum pembersihan. |
-| `data/processed/` | Dataset bersih `intents.csv` dan hasil olah lainnya. |
+| `data/processed/` | Data bersih yang diserahkan: `intents.csv` ke AE dan `menus_clean.csv` ke FS. |
+| `data/DATA_CARD.md` | Kamus data: isi kolom, sumber, cara pembuatan, dan keterbatasan. Dibuat saat data tersedia. |
 
 Target label: `sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`, `di_luar_konteks`. Jangan memakai chat pribadi pelanggan tanpa izin dan anonimisasi.
 
 ## `notebooks/`
 
-Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dapat dipakai mengeksplorasi, membersihkan, memvisualisasikan, menganalisis keseimbangan label, melatih model, dan membandingkan hasil. Jangan menaruh credential atau data identitas di notebook. Saat ini folder masih scaffold.
+Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dipakai DS untuk data wrangling (gathering, assessing, cleaning), memvisualisasikan, memeriksa keseimbangan label, dan menjawab pertanyaan bisnis. Pelatihan dan perbandingan model classifier berada di `ml-service/training/` milik AE. Jangan menaruh credential atau data identitas di notebook. Saat ini folder masih scaffold.
 
 ## `docs/`
 
@@ -107,6 +110,8 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dap
 | [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) | Ringkasan operasional dan checklist sebelum tugas. |
 | [`CLAUDE.md`](../CLAUDE.md) | Konteks proyek dan aturan teknis tim/asisten coding. |
 | [`README.md`](../README.md) | Indeks dokumentasi. |
+| `hasil-uji.md` | Rencana Minggu 4: catatan hasil uji, hasil akhir wajib project plan. |
+| `panduan-pengguna.md` | Rencana Minggu 4: panduan singkat untuk pemilik dan calon pelanggan, hasil akhir wajib project plan. |
 | [`[Asah 2026] Project Plan - A26-CS132.pdf`](../project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf) | Rencana awal tim, disimpan sebagai dokumen referensi. |
 | [`[Asah 2026] Worksheet Capstone - A26-CS132.xlsx`](../project/%5BAsah%202026%5D%20Worksheet%20Capstone%20-%20A26-CS132.xlsx) | Worksheet capstone tim. |
 

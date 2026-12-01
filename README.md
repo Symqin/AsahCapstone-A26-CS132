@@ -5,13 +5,15 @@ Website katalog dan asisten pelanggan untuk Dee Kitchen. Repository disiapkan un
 ## Struktur
 
 ```text
-frontend/       Aplikasi React + Vite
-backend/        REST API Express dan integrasi Supabase
-ml-service/     FastAPI internal untuk intent dan jawaban chatbot
-data/           Dataset mentah dan hasil olah
-notebooks/      Eksplorasi dan evaluasi data science
-docs/           Kontrak API, panduan struktur, dan catatan proyek
+frontend/       Aplikasi React + Vite                              FS
+backend/        REST API Express dan integrasi Supabase            FS
+ml-service/     FastAPI internal: intent, jawaban chatbot, model   AE
+data/           Dataset mentah dan data bersih                     DS
+notebooks/      Data wrangling dan analisis pertanyaan bisnis      DS
+docs/           Kontrak API, panduan, dan dokumen proyek
 ```
+
+FS = AI Full-Stack Developer, AE = Next-Gen AI Engineer, DS = Data Science Specialist.
 
 ## Status saat ini
 
@@ -26,6 +28,7 @@ cd backend
 npm install
 Copy-Item .env.example .env
 npm run dev
+npm test
 ```
 
 Backend berjalan di `http://localhost:3000`; endpoint API memakai prefix `/api/v1`. Lihat [panduan backend](backend/README.md) untuk konfigurasi Supabase.
@@ -37,3 +40,4 @@ Backend berjalan di `http://localhost:3000`; endpoint API memakai prefix `/api/v
 - [Kontrak API chat internal](docs/api/kontrak-api-chat.md)
 - [Panduan struktur template](docs/guides/PANDUAN_STRUKTUR_TEMPLATE.md)
 - [Project plan](docs/project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf)
+- [Worksheet capstone](docs/project/%5BAsah%202026%5D%20Worksheet%20Capstone%20-%20A26-CS132.xlsx)
