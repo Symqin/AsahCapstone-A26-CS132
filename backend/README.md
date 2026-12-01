@@ -28,7 +28,7 @@ Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test
 
 1. Isi URL dan key pada `.env` sesuai environment yang dipakai.
 2. Jalankan `supabase/schema.sql` melalui SQL Editor Supabase. Script membuat tabel `menus`, `chat_sessions`, `chat_messages`, RLS, indeks, trigger expiry, dan fungsi pembersihan. Script aman dijalankan ulang; jalankan ulang setelah file ini berubah.
-3. Jalankan `supabase/seed.sql` untuk mengisi sembilan menu awal. Menu yang slug-nya sudah ada tidak ditimpa. Deskripsi di seed masih placeholder dan `image_url` masih kosong.
+3. Jalankan `supabase/seed.sql` untuk mengisi sembilan menu awal. Menu yang slug-nya sudah ada tidak ditimpa. Seed sengaja tidak mengisi `image_url`; unggah foto ke bucket `menu-images` lalu isi kolom itu dengan public URL-nya.
 4. Tabel menu dapat dibaca dengan publishable key melalui policy RLS. Tabel chat tidak memiliki akses untuk `anon` atau `authenticated`; backend memakai secret key melalui klien admin terpisah.
 5. Konfigurasikan jadwal pembersihan harian di Supabase Cron/penjadwal yang tersedia untuk menjalankan `select public.delete_expired_chat_sessions();`. Fungsi sudah dibuat oleh schema, tetapi jadwal tidak aktif hanya dengan menjalankan file SQL. Setiap sesi kedaluwarsa 30 hari setelah pesan terakhir; penghapusan sesi menghapus pesan terkait. Trigger menolak insert pesan ke sesi yang sudah kedaluwarsa, tetapi route chat tetap harus mengecek `expires_at` lebih dulu dan menjawab `404 SESSION_NOT_FOUND`.
 
