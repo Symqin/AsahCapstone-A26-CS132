@@ -39,7 +39,7 @@ Alur singkat: widget chat (React) → Express `/api/v1/chat` (buat/validasi sesi
 - Jawaban LLM bisa keliru, jadi informasi penting (harga, tanggal, pengantaran) selalu diarahkan untuk dikonfirmasi ke pemilik.
 
 ### Di luar scope
-Pembayaran dan checkout online, pelacakan pesanan, WhatsApp Business atau auto-reply WhatsApp, pencatatan keuangan, HPP, dan stok, serta pengurusan NIB atau sertifikasi halal. Data identitas dari formulir pesanan tidak disimpan. Berbeda dari draf awal, isi chat disimpan di Supabase maksimal 30 hari sejak pesan terakhir agar riwayat dapat dipulihkan; pengguna tetap mungkin mengetik informasi pribadi di chat, sehingga retensi dan privasi ini perlu dikonfirmasi tim AE/FS/DS.
+Pembayaran dan checkout online, pelacakan pesanan, WhatsApp Business atau auto-reply WhatsApp, pencatatan keuangan, HPP, dan stok, serta pengurusan NIB atau sertifikasi halal, serta penyimpanan data pribadi pelanggan.
 
 ### Asumsi
 - Pemilik menyediakan daftar paket beserta kisaran harga, dan memperbaruinya lewat halaman admin website.
