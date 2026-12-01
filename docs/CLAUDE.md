@@ -58,7 +58,7 @@ Kalau implementasi berbeda dari Figma, **ikuti Figma**, kecuali bertentangan den
 ```
 dee-kitchen/
 ├── frontend/          React 19 + Vite 7 (SPA)
-│   ├── public/images/ foto menu asli + logo (jangan diganti foto stok)
+│   ├── public/images/ logo dan aset statis; foto menu asli ada di Supabase Storage `menu-images` (jangan diganti foto stok)
 │   └── src/
 │       ├── components/  Button, Stepper, MenuCard, CartRow, Field, ChatPanel, StepBar, CartBar
 │       ├── pages/       Beranda, Katalog, Keranjang, DetailAcara, CekKirim, Terkirim, Admin (tambahan)
@@ -105,7 +105,7 @@ npm run build && npm run preview
 
 # backend
 cd backend && npm install && npm run dev         # http://localhost:3000
-npm test
+npm test                                          # node --test, tanpa butuh Supabase
 
 # ml-service
 cd ml-service && pip install -r requirements.txt
@@ -158,7 +158,7 @@ Foto asli menu di bucket Storage `menu-images`; kolom `menus.image_url` hanya me
 - Tabel chat privat dengan RLS aktif tanpa policy publik. Express mengaksesnya menggunakan `SUPABASE_SECRET_KEY`; key itu tidak boleh masuk frontend.
 - Hanya Express menyimpan/membaca riwayat. FastAPI stateless dan menerima konteks sampai 10 pesan untuk satu jawaban.
 
-Sumber skema yang dapat dijalankan adalah `backend/supabase/schema.sql`. Publishable key hanya dipakai untuk pembacaan menu publik melalui policy RLS; server memakai klien admin terpisah untuk chat.
+Sumber skema yang dapat dijalankan adalah `backend/supabase/schema.sql`; data awal sembilan menu di atas ada di `backend/supabase/seed.sql`. Trigger chat menolak pesan baru untuk sesi yang sudah kedaluwarsa, tetapi Express tetap harus mengecek `expires_at` lebih dulu dan menjawab `404 SESSION_NOT_FOUND`. Publishable key hanya dipakai untuk pembacaan menu publik melalui policy RLS; server memakai klien admin terpisah untuk chat.
 
 ---
 
@@ -338,7 +338,7 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 |---|---|---|
 | Tampilan & akses online | browser ponsel + desktop, 5 lebar layar di 7.5 | Fayaz |
 | Keranjang & pesan WA | isi benar, input kosong, kurangi di bawah minimum | Rizqi, Syahril |
-| Dee Bot | 8.4 | Danuardi, Fransiskus |
+| Dee Bot | 8.5 | Danuardi, Fransiskus |
 | Model & REST API | data uji + panggil API normal/gagal | Danuardi, Syahril |
 | Data | kosong, duplikat, format | Fathir |
 | Admin (tambahan) | login, ubah harga, akses tanpa login ditolak | Fayaz |

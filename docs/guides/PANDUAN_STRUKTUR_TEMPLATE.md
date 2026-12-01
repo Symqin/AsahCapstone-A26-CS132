@@ -20,6 +20,7 @@ deeKitchen/
 |---|---|
 | [`.gitignore`](../../.gitignore) | Mengabaikan `.env`, dependency, hasil build, cache, dan file lokal yang tidak perlu masuk Git. |
 | [`README.md`](../../README.md) | Pengenalan, status implementasi, struktur, petunjuk menjalankan backend, dan tautan dokumen. |
+| [`CLAUDE.md`](../../CLAUDE.md) | Penunjuk di root agar Claude Code otomatis memuat `docs/PROJECT_CONTEXT.md` dan `docs/CLAUDE.md`. |
 
 ## `frontend/`
 
@@ -42,7 +43,6 @@ Backend Node.js + Express. Katalog sudah memakai Supabase jika environment terse
 |---|---|
 | [`backend/package.json`](../../backend/package.json) | Dependency Node dan perintah menjalankan server. |
 | [`backend/.env.example`](../../backend/.env.example) | Template environment untuk database, FastAPI, internal key, timeout layanan, dan nomor WhatsApp. File `.env` aktual jangan di-commit. |
-| [`ml-service/.env.example`](../../ml-service/.env.example) | Template environment FastAPI, termasuk internal key dan konfigurasi provider LLM. Rahasia hanya di `.env` lokal/deployment. |
 | [`backend/README.md`](../../backend/README.md) | Cara menjalankan, setup database/Storage, retensi chat, endpoint dan status fitur. |
 | [`backend/src/server.js`](../../backend/src/server.js) | Memuat konfigurasi lalu menjalankan HTTP server. |
 | [`backend/src/app.js`](../../backend/src/app.js) | Menyiapkan Express, CORS, parser JSON, routes, 404, dan error handler. |
@@ -56,6 +56,8 @@ Backend Node.js + Express. Katalog sudah memakai Supabase jika environment terse
 | `backend/src/middleware/notFound.js` | Respons JSON 404 untuk route tak dikenal. |
 | `backend/src/middleware/errorHandler.js` | Mengubah error request dan server ke bentuk error API seragam. |
 | [`backend/supabase/schema.sql`](../../backend/supabase/schema.sql) | Skema tabel menu dan tabel chat privat, policy RLS, trigger masa berlaku, indeks, serta fungsi pembersihan sesi kedaluwarsa. Fungsi cleanup perlu dijadwalkan harian di Supabase. |
+| [`backend/supabase/seed.sql`](../../backend/supabase/seed.sql) | Data awal sembilan menu katalog; dijalankan setelah schema dan tidak menimpa menu yang sudah ada. |
+| [`backend/test/`](../../backend/test/) | Test otomatis `node --test` untuk health, validasi query menu, dan bentuk error. Jalankan dengan `npm test`. |
 
 ### Rancangan penyimpanan chat
 
@@ -71,6 +73,7 @@ Rancangan layanan FastAPI internal untuk klasifikasi tujuh intent dan menghasilk
 
 | Bagian | Fungsi |
 |---|---|
+| [`ml-service/.env.example`](../../ml-service/.env.example) | Template environment FastAPI, termasuk internal key dan konfigurasi provider LLM. Rahasia hanya di `.env` lokal/deployment. |
 | [`ml-service/README.md`](../../ml-service/README.md) | Rumusan masalah chatbot, solusi Gen AI, batasan, intent, dan privasi riwayat; bagian data/model/cara menjalankan menyusul. |
 | `ml-service/app/` | Tempat FastAPI dan route `/v1/chat`, `/v1/intent`, `/health`. |
 | `ml-service/models/` | Artefak classifier terpilih. |
@@ -101,9 +104,11 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dap
 | [`openapi.yaml`](../api/openapi.yaml) | Kontrak mesin untuk REST API publik Express. |
 | [`Kontrak API – Dee Kitchen (A26-CS132).md`](../api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md) | Penjelasan manusia atas API publik, termasuk pemulihan riwayat chat. |
 | [`kontrak-api-chat.md`](../api/kontrak-api-chat.md) | Kontrak internal Express ke FastAPI. |
+| [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) | Ringkasan operasional dan checklist sebelum tugas. |
 | [`CLAUDE.md`](../CLAUDE.md) | Konteks proyek dan aturan teknis tim/asisten coding. |
 | [`README.md`](../README.md) | Indeks dokumentasi. |
 | [`[Asah 2026] Project Plan - A26-CS132.pdf`](../project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf) | Rencana awal tim, disimpan sebagai dokumen referensi. |
+| [`[Asah 2026] Worksheet Capstone - A26-CS132.xlsx`](../project/%5BAsah%202026%5D%20Worksheet%20Capstone%20-%20A26-CS132.xlsx) | Worksheet capstone tim. |
 
 ## Status scaffold
 

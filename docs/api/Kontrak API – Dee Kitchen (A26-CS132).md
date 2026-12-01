@@ -48,7 +48,7 @@ Kode sukses dan error berikut mengikuti `openapi.yaml`:
 | `GET /api/v1/health` | `200` | — |
 | `GET /api/v1/menus` | `200` | `400`, `429`, `500`, `503` |
 | `POST /api/v1/menus` (admin) | `201` | `401`, `409`, `422`, `500` |
-| `GET /api/v1/menus/{slug}` | `200` | `404`, `500` |
+| `GET /api/v1/menus/{slug}` | `200` | `404`, `500`, `503` |
 | `PATCH /api/v1/menus/{slug}` (admin) | `200` | `401`, `404`, `422`, `500` |
 | `DELETE /api/v1/menus/{slug}` (admin) | `204` | `401`, `404`, `500` |
 | `POST /api/v1/orders/whatsapp-link` | `200` | `400`, `404`, `409`, `422`, `429`, `500` |
@@ -529,7 +529,7 @@ Sukses membuat menu mengembalikan `201` dengan `{ "data": <Menu> }`. Slug duplik
 
 | HTTP | Kode / kondisi |
 |---|---|
-| 400 | Body atau query tidak valid (`BAD_REQUEST`, `INVALID_CATEGORY`). |
+| 400 | Body atau query tidak valid, termasuk body JSON lebih dari 32 KB (`BAD_REQUEST`, `INVALID_CATEGORY`). |
 | 401 | Token admin tidak valid atau kredensial login salah. |
 | 404 | Slug menu tidak ditemukan (`MENU_NOT_FOUND`). |
 | 409 | Menu tidak tersedia (`MENU_UNAVAILABLE`) atau slug sudah digunakan (`SLUG_TAKEN`). |
