@@ -154,7 +154,7 @@ mengambil keputusan implementasi:
   environment serta tabel Supabase siap.
 - Koneksi Supabase lokal sebelumnya telah diuji berhasil (`db: ok`). Periksa
   environment lokal aktual, jangan meminta atau menampilkan secret.
-- `backend/supabase/seed.sql` berisi sembilan menu awal (deskripsi placeholder).
+- `backend/supabase/seed.sql` berisi sembilan menu awal dengan deskripsi dari aset tim; foto sudah di bucket `menu-images`.
   Test backend (`npm test`) berjalan tanpa Supabase.
 - `POST /api/v1/orders/whatsapp-link` dan `POST /api/v1/chat` masih stub 503.
 - Endpoint pemulihan histori chat belum tersedia.

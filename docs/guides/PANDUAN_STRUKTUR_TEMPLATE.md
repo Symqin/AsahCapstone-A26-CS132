@@ -22,6 +22,7 @@ Pembagian folder mengikuti project plan: FS (AI Full-Stack Developer) membangun 
 |---|---|
 | [`.gitignore`](../../.gitignore) | Mengabaikan `.env`, dependency, hasil build, cache, dan file lokal yang tidak perlu masuk Git. |
 | [`README.md`](../../README.md) | Pengenalan, status implementasi, struktur, petunjuk menjalankan backend, dan tautan dokumen. |
+
 ## `frontend/`
 
 Folder aplikasi React + Vite. UI belum diimplementasikan. Rancangan integrasi Dee Bot, session ID browser, dan Storage ada di [`frontend/README.md`](../../frontend/README.md).
@@ -66,7 +67,7 @@ Express menyimpan pasangan pesan user/assistant pada `chat_messages` di bawah `c
 
 ### Gambar menu
 
-File gambar direncanakan di bucket Supabase Storage publik `menu-images`, sedangkan `menus.image_url` hanya menyimpan public URL. Bucket dan alur upload belum dibuat otomatis oleh schema. Upload sementara dapat dilakukan lewat Dashboard; upload aplikasi nantinya harus memakai backend berautentikasi.
+File gambar disimpan di bucket Supabase Storage publik `menu-images`, sedangkan `menus.image_url` hanya menyimpan public URL. Bucket sudah dibuat dan sembilan foto awal sudah diunggah, tetapi bucket tidak dibuat otomatis oleh schema. Upload sementara dilakukan lewat Dashboard atau script dengan secret key; upload aplikasi nantinya harus memakai backend berautentikasi.
 
 ## `ml-service/`
 
