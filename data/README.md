@@ -2,6 +2,17 @@
 
 Folder `raw/` menyimpan sumber data mentah yang disetujui untuk dipakai tim. Folder `processed/` berisi data yang telah dibersihkan dan siap untuk evaluasi atau pemodelan. Jangan commit data rahasia, credential, atau data pribadi pelanggan.
 
+## Pembagian kerja
+
+Sesuai project plan, DS mengerjakan data wrangling di `notebooks/` dan menyerahkan data bersih ke `processed/`:
+
+| File | Penerima | Kegunaan |
+|---|---|---|
+| `processed/intents.csv` | AE | Bahan preprocessing, pelatihan, dan perbandingan model classifier di `ml-service/training/`. |
+| `processed/menus_clean.csv` | FS | Sumber data menu. Setelah diserahkan, `backend/supabase/seed.sql` diperbarui dari file ini. |
+
+Kamus data (kolom, sumber, cara pembuatan, keterbatasan) ditulis di `DATA_CARD.md`. DS juga menjawab pertanyaan bisnis melalui analisis di `notebooks/`.
+
 ## Dataset intent chatbot
 
 Target file hasil olah adalah `processed/intents.csv` dengan kolom:
@@ -34,4 +45,4 @@ Jangan memasukkan chat pribadi pelanggan secara mentah. Data primer hanya boleh 
 
 ## Status
 
-Saat ini folder masih scaffold. Belum ada dataset `intents.csv`, data hasil olah, atau laporan evaluasi.
+Saat ini folder masih scaffold. Belum ada `intents.csv`, `menus_clean.csv`, `DATA_CARD.md`, atau hasil analisis.

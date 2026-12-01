@@ -24,9 +24,11 @@ Beranda → (Dee Bot / Cek Rekomendasi) → Katalog → Keranjang → Detail aca
 
 | Peran | Anggota | Area di repo |
 |---|---|---|
-| AI Full-Stack Developer | Muhamad Rizqi Aditiyo, Syahril Mutaqin, Muhammad Fayaz Irham | `frontend/`, `backend/` |
-| Next-Gen AI Engineer | Danuardi Saputro, Fransiskus Asisi Brian Nugrah Mariarvin | `ml-service/`, logika chatbot di `backend/src/chat/` |
-| Data Science Specialist | Muhammad Fathir Rizki | `data/`, `notebooks/` |
+| AI Full-Stack Developer (FS) | Muhamad Rizqi Aditiyo, Syahril Mutaqin, Muhammad Fayaz Irham | `frontend/`, `backend/` (termasuk `backend/src/chat/`: klien FastAPI dan riwayat chat) |
+| Next-Gen AI Engineer (AE) | Danuardi Saputro, Fransiskus Asisi Brian Nugrah Mariarvin | `ml-service/`: classifier, prompt, LLM, fallback, serving, serta preprocessing, pelatihan, dan perbandingan model |
+| Data Science Specialist (DS) | Muhammad Fathir Rizki | `data/`, `notebooks/`: data wrangling, serah data bersih, dan analisis pertanyaan bisnis |
+
+Pembagian ini mengikuti project plan: DS menyerahkan data bersih, AE melakukan preprocessing untuk model, melatih, dan membandingkan model. Semua logika AI (prompt, LLM, guardrail, fallback) berada di `ml-service/`; Express tidak memanggil LLM langsung.
 
 ### Jadwal (Minggu 1 = 23 Nov 2026)
 
@@ -65,19 +67,22 @@ dee-kitchen/
 │       ├── store/       cart (Context + useReducer, disimpan di localStorage)
 │       ├── lib/         api.js, format.js (rupiah, tanggal), whatsapp.js, validation.js
 │       └── styles/      tokens.css (dari Figma), global.css
-├── backend/           Node.js + Express (REST API)
-│   └── src/
-│       ├── routes/      menus.js, orders.js, chat.js, admin.js (tambahan)
-│       ├── chat/        prompt.js, llm.js, faq-fallback.js, guard.js
-│       ├── db/          supabase.js
-│       └── middleware/  rateLimit.js, validate.js, auth.js (admin)
-├── ml-service/        Python FastAPI – serving model klasifikasi intent
-│   ├── app/main.py
+├── backend/           Node.js + Express (REST API) – FS
+│   ├── src/
+│   │   ├── routes/      menus.js, orders.js, chat.js, admin.js (tambahan)
+│   │   ├── chat/        mlClient.js (panggil FastAPI + timeout), history.js (sesi & riwayat Supabase)
+│   │   ├── db/          supabase.js
+│   │   ├── lib/         ApiError.js
+│   │   └── middleware/  errorHandler.js, notFound.js, rateLimit.js, validate.js, auth.js (admin)
+│   ├── supabase/        schema.sql, seed.sql
+│   └── test/            test otomatis (`npm test`)
+├── ml-service/        Python FastAPI – AE
+│   ├── app/             main.py, route /v1/chat, /v1/intent, /health; prompt, LLM, guardrail, fallback FAQ
 │   ├── models/          model terpilih (+ label encoder / vectorizer)
-│   └── training/        notebook & skrip pelatihan + evaluasi
-├── data/              raw/ (dummy berlabel jelas), processed/, DATA_CARD.md
-├── notebooks/         analisis Data Science
-└── docs/              panduan pengguna, catatan hasil uji
+│   └── training/        preprocessing, pelatihan, perbandingan model, evaluasi
+├── data/              DS – raw/ (dummy berlabel jelas), processed/ (intents.csv, menus_clean.csv), DATA_CARD.md
+├── notebooks/         DS – data wrangling dan analisis pertanyaan bisnis
+└── docs/              kontrak API, panduan, hasil-uji.md dan panduan-pengguna.md (Minggu 4)
 ```
 
 Aliran data:
@@ -307,7 +312,8 @@ Confidence di bawah `0.6` adalah ambang awal untuk memakai LLM dengan guardrail 
 ### 8.4 Model classifier
 
 - Serving yang direncanakan: FastAPI `POST /v1/chat`, `POST /v1/intent`, dan `GET /health`.
-- Data: `data/processed/intents.csv`; sumber dan `created_by` dicatat. Jangan memakai percakapan pelanggan mentah tanpa izin dan anonimisasi.
+- Data: `data/processed/intents.csv` dari DS; sumber dan `created_by` dicatat. Jangan memakai percakapan pelanggan mentah tanpa izin dan anonimisasi.
+- AE mengerjakan preprocessing model (tokenisasi, vektorisasi, penanganan ketidakseimbangan kelas), pelatihan, dan perbandingan di `ml-service/training/`, lalu menulis tabel perbandingan dan alasan pemilihan di `ml-service/README.md`.
 - Bandingkan setidaknya TF-IDF + Logistic Regression dan TF-IDF + Linear SVM memakai stratified split 80/20, seed tetap, accuracy, macro F1, dan confusion matrix.
 - Target sekitar 100 sampel per intent hanya heuristik. Tetapkan model dari hasil evaluasi dan kemampuan hosting.
 
@@ -326,9 +332,12 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 ## 9. Data Science (`data/`, `notebooks/`)
 
 - Rumuskan pertanyaan bisnis bersama tim (contoh: menu apa yang paling cocok per jenis acara, sebaran harga per porsi).
-- Data wrangling lengkap: gathering → assessing (kosong, duplikat, format, relevansi) → cleaning. Dokumentasikan di `data/DATA_CARD.md`.
+- Data wrangling lengkap: gathering → assessing (kosong, duplikat, format, relevansi) → cleaning, dikerjakan di `notebooks/`. Dokumentasikan kamus data di `data/DATA_CARD.md`.
 - Semua temuan dari data sintetis **ditandai ilustratif**, bukan klaim tentang bisnis nyata.
-- Serahkan: `menus_clean.csv` (ke Full-Stack) dan `intents.csv` (ke Gen AI) + cara pakainya.
+- Serahkan ke `data/processed/` beserta cara pakainya:
+  - `intents.csv` ke AE (format di `data/README.md`). Pelatihan dan perbandingan model dikerjakan AE, bukan DS.
+  - `menus_clean.csv` ke FS. Sementara data menu awal berada di `backend/supabase/seed.sql`; setelah `menus_clean.csv` diserahkan, `seed.sql` diperbarui dari file itu agar hanya ada satu sumber data menu.
+- Analisis pertanyaan bisnis disertai penjelasan proses dan temuan, lalu disajikan dalam bentuk yang mudah dipahami pemilik.
 
 ---
 
@@ -344,6 +353,7 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 | Admin (tambahan) | login, ubah harga, akses tanpa login ditolak | Fayaz |
 
 - Unit test untuk: `formatRupiah`, `localISODate`, aturan keranjang (7.3), penyusun pesan WA, `orders/whatsapp-link`.
+- Jalankan `npm test` di `backend/` sebelum membuka PR yang mengubah backend.
 - Bug dicatat di spreadsheet tim + GitHub Projects, diperbaiki lalu diuji ulang.
 
 ### Definition of Done (per fitur)
@@ -361,7 +371,7 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 - Commit: bahasa Indonesia singkat, mis. `feat(keranjang): stepper kelipatan 5`.
 - JavaScript: ESM, fungsi kecil, tanpa TypeScript kecuali tim sepakat. Python: format dengan `black`, tipe di signature FastAPI.
 - Teks UI dalam bahasa Indonesia sehari-hari; istilah teknis yang lazim tetap bahasa Inggris.
-- Jangan menambah library besar (UI kit, state manager) tanpa diskusi; tokens + komponen sendiri sudah cukup.
+- Jangan menambah library besar (UI kit, state manager) tanpa diskusi; tokens + komponen sendiri sudah cukup. Catatan: side quest worksheet memberi nilai tambah untuk CSS framework/UI component, Axios, dan schema validation (mis. Joi/zod). Keputusan mengambilnya dibahas tim dulu.
 - Jangan pernah menaruh API key di frontend.
 
 ## 12. Saat Claude mengerjakan repo ini

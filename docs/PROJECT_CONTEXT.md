@@ -40,15 +40,17 @@ alur inti stabil.
 
 ## Arsitektur
 
-- `frontend/`: React + Vite SPA. Browser hanya memanggil API publik Express.
-- `backend/`: Node.js + Express; validasi, API publik, katalog, order, sesi dan
-  histori chat, rate limit, serta integrasi layanan internal.
+- `frontend/` (FS): React + Vite SPA. Browser hanya memanggil API publik Express.
+- `backend/` (FS): Node.js + Express; validasi, API publik, katalog, order, sesi dan
+  histori chat, rate limit, serta integrasi layanan internal. `backend/src/chat/`
+  hanya berisi klien FastAPI dan penyimpanan riwayat; Express tidak memanggil LLM.
 - Supabase Postgres: tabel menu publik dan tabel chat privat. Supabase Storage
   menyimpan foto pada bucket `menu-images`; tabel hanya menyimpan URL.
-- `ml-service/`: FastAPI internal, stateless, untuk klasifikasi intent dan
+- `ml-service/` (AE): FastAPI internal, stateless, untuk klasifikasi intent dan
   orkestrasi template/rule/LLM. Browser tidak memanggilnya langsung.
-- `data/` dan `notebooks/`: dataset intent yang diizinkan, pemrosesan, analisis,
-  pelatihan, dan evaluasi.
+  `ml-service/training/` berisi preprocessing model, pelatihan, dan perbandingan model.
+- `data/` dan `notebooks/` (DS): data wrangling, data bersih untuk tim lain
+  (`intents.csv` ke AE, `menus_clean.csv` ke FS), dan analisis pertanyaan bisnis.
 
 ```text
 Browser -> Express -> Supabase (menus, chat_sessions, chat_messages)
@@ -136,9 +138,11 @@ Tujuh intent yang disepakati:
 - Jangan commit credential atau data pribadi. Jangan gunakan percakapan pelanggan
   mentah tanpa izin dan anonimisasi yang disetujui.
 - Label harus jelas; cek data kosong, label tidak valid, duplikat dan near-duplicate.
-- Dedup sebelum stratified split 80/20 dengan seed tetap. Bandingkan TF-IDF +
+- Dedup sebelum stratified split 80/20 dengan seed tetap. AE membandingkan TF-IDF +
   Logistic Regression dan TF-IDF + Linear SVM; laporkan accuracy, macro F1,
   confusion matrix dan performa per kelas. Tandai keterbatasan data kecil.
+- Data menu awal sementara ada di `backend/supabase/seed.sql`; setelah DS
+  menyerahkan `menus_clean.csv`, seed diperbarui dari file itu.
 - Target sekitar 100 contoh per intent hanya heuristik, bukan jaminan mutu.
 
 ## Status Implementasi yang Diketahui
@@ -150,12 +154,25 @@ mengambil keputusan implementasi:
   environment serta tabel Supabase siap.
 - Koneksi Supabase lokal sebelumnya telah diuji berhasil (`db: ok`). Periksa
   environment lokal aktual, jangan meminta atau menampilkan secret.
+- `backend/supabase/seed.sql` berisi sembilan menu awal (deskripsi placeholder).
+  Test backend (`npm test`) berjalan tanpa Supabase.
 - `POST /api/v1/orders/whatsapp-link` dan `POST /api/v1/chat` masih stub 503.
 - Endpoint pemulihan histori chat belum tersedia.
 - Frontend React, FastAPI, classifier, dataset, dan otomatisasi cleanup belum
   diimplementasikan menurut README komponen terakhir yang dibaca.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
+
+## Hasil Akhir yang Wajib (Project Plan)
+
+1. Aplikasi web dan chatbot yang dapat diakses online.
+2. Repositori GitHub dengan README: cara instalasi, perbandingan model, sumber data.
+3. Panduan penggunaan singkat untuk pemilik dan calon pelanggan
+   (rencana: `docs/panduan-pengguna.md`).
+4. Catatan hasil uji (rencana: `docs/hasil-uji.md`).
+
+Fitur di luar project plan, misalnya dasbor DS dari side quest worksheet, tidak
+dikerjakan tanpa kesepakatan tim.
 
 ## Referensi Otoritatif
 
@@ -167,7 +184,11 @@ mengambil keputusan implementasi:
 - `backend/README.md`, `frontend/README.md`, `ml-service/README.md`,
   `data/README.md`: setup dan status tiap komponen.
 - `docs/guides/PANDUAN_STRUKTUR_TEMPLATE.md`: peta scaffold dan status implementasi.
-- Project plan dan Figma: acuan produk/desain; PDF merupakan referensi.
+- `docs/project/[Asah 2026] Project Plan - A26-CS132.pdf`: cakupan, pembagian tugas
+  per role, jadwal, dan hasil akhir wajib.
+- `docs/project/[Asah 2026] Worksheet Capstone - A26-CS132.xlsx`: deadline program
+  dan checklist main/side quest per role.
+- Figma: acuan desain.
 
 Jika ringkasan ini berbeda dari sumber yang lebih otoritatif atau perubahan kode
 terbaru, ikuti sumber otoritatif dan perbarui ringkasan ini bila relevan.
