@@ -88,10 +88,20 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Sesi yang sudah kedaluwarsa tidak boleh dihidupkan lagi oleh pesan baru.
+  -- Exception ini membatalkan insert pesan; Express tetap wajib mengecek
+  -- expires_at lebih dulu dan menjawab 404 SESSION_NOT_FOUND.
   update public.chat_sessions
   set last_message_at = new.created_at,
       expires_at = new.created_at + interval '30 days'
-  where id = new.session_id;
+  where id = new.session_id
+    and expires_at > now();
+
+  if not found then
+    raise exception 'chat session % is expired', new.session_id
+      using errcode = 'P0001';
+  end if;
+
   return new;
 end;
 $$;

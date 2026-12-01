@@ -29,5 +29,6 @@ Dokumen dikelompokkan menurut kegunaannya agar kontrak API, panduan, dan arsip r
 | Dokumen | Kegunaan |
 |---|---|
 | [`project/[Asah 2026] Project Plan - A26-CS132.pdf`](project/%5BAsah%202026%5D%20Project%20Plan%20-%20A26-CS132.pdf) | Project plan awal sebagai referensi tujuan dan ruang lingkup. |
+| [`project/[Asah 2026] Worksheet Capstone - A26-CS132.xlsx`](project/%5BAsah%202026%5D%20Worksheet%20Capstone%20-%20A26-CS132.xlsx) | Worksheet capstone tim. |
 
 PDF kontrak dan panduan berada berdampingan dengan file Markdown sumbernya. Untuk status implementasi terkini, lihat README komponen terkait.

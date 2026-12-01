@@ -61,13 +61,13 @@ Kode validasi internal `validation_error` dipetakan Express ke `BAD_REQUEST`; er
 
 ### Perilaku tepi
 - LLM gagal/timeout (~10 detik) → 200, jawaban FAQ statis, `route: "fallback"`, `degraded: true`.
-- Timeout Express → FastAPI ~15 detik, lalu 503 `ai_unavailable`.
+- Timeout Express → FastAPI ~15 detik, lalu 503 `AI_UNAVAILABLE` (API publik).
 - Menu dan hingga 10 pesan riwayat diambil oleh Express dari DB per request; FastAPI stateless dan tidak menerima `session_id`.
 - `history` > 10 pesan dipotong Express (yang terbaru dipertahankan).
 - Rekomendasi menggunakan `route: "rule"`; pilihan menu dan total selalu dihitung dari katalog oleh kode, bukan LLM.
 - Out-of-context diuji dengan ≥10 pertanyaan.
 
-Sesi anonim tidak terkait akun. Express membuat UUID saat `sessionId` belum dikirim; FE menyimpannya di `localStorage`. Sesi tidak berganti setiap pesan: masa berlakunya 30 hari sejak pesan terakhir dan diperpanjang saat ada pesan baru. Endpoint menolak sesi setelah expiry.
+Sesi anonim tidak terkait akun. Express membuat UUID saat `sessionId` belum dikirim; FE menyimpannya di `localStorage`. Sesi tidak berganti setiap pesan: masa berlakunya 30 hari sejak pesan terakhir dan diperpanjang saat ada pesan baru. Endpoint menolak sesi setelah expiry; trigger database juga menolak insert pesan ke sesi kedaluwarsa agar sesi tidak hidup kembali.
 
 ### Skema DB terkait (milik FS)
 `chat_sessions(id uuid pk, created_at, last_message_at, expires_at)`, `chat_messages(id uuid pk, session_id fk, role, content, intent, confidence, route, action, recommendation, degraded, created_at)`. Sesi aktif 30 hari sejak pesan terakhir; trigger memperpanjang expiry pada setiap pesan baru. Tabel chat privat dengan RLS; Express memakai `SUPABASE_SECRET_KEY`. Fungsi `delete_expired_chat_sessions()` perlu dijadwalkan harian; jadwal tidak dibuat otomatis oleh schema. Migrasi direview dengan `db-migration-review`.
