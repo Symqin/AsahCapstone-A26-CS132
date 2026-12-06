@@ -4,6 +4,9 @@ dist/
 coverage/
 npm-debug.log*
 
+# Local design reference files
+frontend/mockup/
+
 # Environment secrets
 .env
 .env.*
