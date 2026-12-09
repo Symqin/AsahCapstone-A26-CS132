@@ -47,6 +47,37 @@ Pembayaran dan checkout online, pelacakan pesanan, WhatsApp Business atau auto-r
 - Data latih intent classifier berupa kalimat sintetis, sumber publik yang boleh digunakan, atau sumber primer yang disetujui; asal setiap baris dicatat. Tidak memakai chat asli pelanggan tanpa izin dan anonimisasi.
 - Proyek ini prototype capstone. Dampak bisnis (kenaikan pesanan, jangkauan) belum diukur dan tidak diklaim di README ini.
 
+## Training intent classifier
+
+Pipeline ada di `training/`. Data: `training/seed_intents.csv` (105 kalimat sintetis buatan Claude, 15 per label) dan dataset tim DS (700 kalimat sintetis, 100 per label, kolom `id,text,intent`). File DS belum masuk repo; sementara dipanggil lewat `--input`:
+
+```powershell
+.venv\Scripts\python training/preprocess.py --input training/seed_intents.csv "<path>\intent.csv" --default-created-by ds
+```
+
+```powershell
+cd ml-service
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-training.txt
+.venv\Scripts\python training/preprocess.py
+.venv\Scripts\python training/train.py
+```
+
+- `preprocess.py`: menggabungkan file input, wajib kolom `id,text,intent` (kolom `source`/`created_by` diisi default kalau tidak ada), cek label hanya 7 intent, huruf kecil dan rapikan spasi, tolak teks sama dengan label berbeda, buang duplikat. Kalimat yang hampir kembar (cosine char 2–5 gram >= 0.9, mis. "hallo kak" dan "kak hallo") digabung jadi satu kelompok, lalu split 80/20 stratified per kelompok (`StratifiedGroupKFold`, seed 42) supaya kembarannya tidak ada di train dan test sekaligus. Kalimat yang perlu dicek manusia (pasang mirip beda label >= 0.7, sufiks setelah tanda tanya seperti "brp kak? min") ditulis ke `training/out/review.csv`.
+- `train.py`: membandingkan TF-IDF + LogisticRegression dan TF-IDF + LinearSVC (dikalibrasi supaya punya probabilitas untuk ambang 0.6). Fitur gabungan word 1–2 gram dan char 2–5 gram (tahan typo seperti "brp", "pesen"). Model yang disimpan **LogisticRegression** (default `--select tfidf_logreg`): selisih CV dengan LinearSVC hanya ~0.002, probabilitasnya keluar langsung tanpa kalibrasi tambahan, dan lebih mudah dijelaskan. `--select best` memilih dari macro-F1 5-fold CV (per kelompok kalau ada kolom `group`). Output: `models/intent_clf.joblib` (tidak di-commit) dan `models/metrics.json`.
+
+Hasil (2026-12-08):
+
+| Skenario | Train | Test | Macro-F1 | Di bawah ambang 0.6 | Akurasi di atas ambang |
+|---|---|---|---|---|---|
+| Seed saja (2026-12-04) | 84 | 21 | 0.55 (LogReg) | 90% | n/a |
+| DS + seed, split per kelompok | 640 | 160 | 0.99 (LogReg, CV 0.94 +/- 0.02) | 8% | 1.00 |
+| Latih DS, uji seed (lintas sumber) | 700 | 100 | 0.87 (LogReg) | 26% | 0.99 |
+
+Pembanding LinearSVC di skenario yang sama: CV 0.942, test 0.99, 5% di bawah ambang (DS + seed); 0.87 dan 19% (lintas sumber).
+
+Angka 0.99 terlalu optimis karena train dan test berasal dari generator yang sama. Angka lintas sumber (0.87) lebih dekat ke kondisi chat asli: sebagian besar salah prediksi punya confidence di bawah 0.6, jadi diteruskan ke LLM, bukan dijawab template. Untuk pengujian yang benar perlu kalimat asli pelanggan atau set uji yang ditulis orang lain.
+
 ## Penggunaan AI dalam pengerjaan
 Draf rumusan masalah, system prompt v0, dan lembar uji disusun dengan bantuan Claude (Anthropic) dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI.
 
