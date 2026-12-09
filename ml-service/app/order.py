@@ -42,6 +42,12 @@ _NOT_QTY_AFTER = {
 }
 
 
+# Kata pengisi yang dilompati saat mencari angka di dekat nama menu ("tumpeng dong 90").
+# Sengaja sempit: kata bermakna ("untuk", "rt") tetap memutus supaya angka lain tidak salah baca.
+_FILLER = {"dong", "deh", "ya", "yaa", "yah", "kak", "ka", "min", "sis", "gan", "aja", "saja",
+           "sih", "nih", "lah", "yg", "yang", "sebanyak", "sejumlah"}
+
+
 def _clean_name(name: str) -> str:
     return re.sub(r"\[[^\]]*\]\s*", "", str(name)).strip()
 
@@ -100,7 +106,9 @@ def _requested_qty(message: str, msg: list[str], start: int, end: int,
                    used: set[int]) -> tuple[int | None, int | None]:
     """Angka tepat sebelum nama menu ("50 nasi box") atau tepat sesudahnya ("tumpeng 3").
     Kembalikan (jumlah, posisi token angka) agar angka yang sama tidak dipakai menu lain."""
-    for i in (start - 1, end):
+    for i, step in ((start - 1, -1), (end, 1)):
+        while 0 <= i < len(msg) and msg[i] in _FILLER:
+            i += step
         n = _qty_at(msg, i, used)
         if n is not None:
             return n, i
