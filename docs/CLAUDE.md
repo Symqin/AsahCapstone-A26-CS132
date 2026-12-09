@@ -13,8 +13,10 @@ Kami membangun **website katalog + keranjang + chatbot asisten pelanggan (Dee Bo
 Alur utama (jangan diubah tanpa persetujuan tim):
 
 ```
-Beranda → (Dee Bot / Cek Rekomendasi) → Katalog → Keranjang → Detail acara → Cek & kirim → WhatsApp pemilik → Terkirim
+Beranda → (Dee Bot / Cek Rekomendasi) → Katalog (+ keranjang melayang) → Detail acara & ringkasan → WhatsApp pemilik → Terkirim
 ```
+
+Keputusan revisi desain (Desember 2026): halaman Katalog hanya berisi menu; keranjang menjadi panel melayang yang dibuka dari `CartBar`; langkah Cek & kirim dihapus karena redundant, sehingga ringkasan pesanan dan tombol kirim ke WhatsApp berada di halaman Detail acara.
 
 **Di luar cakupan (jangan dibuat):** pembayaran online, pelacakan pengiriman, WhatsApp Business API, posting otomatis ke Instagram, pencatatan keuangan/stok, panel admin lengkap (kelola pesanan, laporan, banyak akun), akun/login pelanggan.
 
@@ -43,11 +45,13 @@ Pembagian ini mengikuti project plan: DS menyerahkan data bersih, AE melakukan p
 
 ## 2. Sumber kebenaran desain
 
-- **Figma (utama):** https://www.figma.com/design/xln9kvIZU30ujpWhfJfHjl
-  - Baris desktop: Beranda, Dee Bot, Katalog + keranjang, Detail acara, Cek & kirim, Pesanan terkirim
-  - Baris mobile: Beranda, Katalog, Keranjang, Detail acara, Cek & kirim, Terkirim, Dee Bot
+- **Figma (utama):** https://www.figma.com/design/S3F7Q6BfT1KhQ6xdVPJKnI/Dee-Kitchen_-A26-CS132-
+  - Baris desktop: Beranda, Dee Bot, Katalog, Keranjang (panel melayang), Detail acara, Pesanan terkirim
+  - Baris mobile: Beranda, Katalog, Keranjang (panel melayang), Detail acara, Terkirim, Dee Bot
+  - Frame Cek & kirim lama dipindah ke page `Arsip` dan tidak diimplementasikan
   - Frame `State – …` = kondisi error validasi (nomor WhatsApp kosong)
   - Frame `Components` = Button, Stepper, MenuCard, CartRow, Field + variable warna
+  - Frame `Admin – …` / `Mobile – Admin …` = fitur tambahan (masuk, kelola menu, ubah menu, konfirmasi hapus); dikerjakan hanya jika alur utama sudah stabil
 - **Prototipe interaktif (Claude Design):** https://claude.ai/artifact/2J5LLj9qhpp3J4VgLyzBkr – acuan perilaku (keranjang, validasi, Dee Bot).
 - **MenuCard (keputusan final):** harga + minimum di atas, tombol `+ Tambah` / stepper **selebar kartu** di bawahnya, dipisah garis putus-putus. Semua kartu dalam satu baris sama tinggi. (Komponen Figma sedang dirapikan ke bentuk ini.)
 
@@ -62,8 +66,8 @@ dee-kitchen/
 ├── frontend/          React 19 + Vite 7 (SPA)
 │   ├── public/images/ logo dan aset statis; foto menu asli ada di Supabase Storage `menu-images` (jangan diganti foto stok)
 │   └── src/
-│       ├── components/  Button, Stepper, MenuCard, CartRow, Field, ChatPanel, StepBar, CartBar
-│       ├── pages/       Beranda, Katalog, Keranjang, DetailAcara, CekKirim, Terkirim, Admin (tambahan)
+│       ├── components/  Button, Stepper, MenuCard, CartRow, CartPanel, Field, ChatPanel, StepBar, CartBar
+│       ├── pages/       Beranda, Katalog, DetailAcara, Terkirim, Admin (tambahan)
 │       ├── store/       cart (Context + useReducer, disimpan di localStorage)
 │       ├── lib/         api.js, format.js (rupiah, tanggal), whatsapp.js, validation.js
 │       └── styles/      tokens.css (dari Figma), global.css
@@ -225,8 +229,9 @@ Aturan visual:
 | `MenuCard` | `menu`, `qty` | qty 0 → `+ Tambah`; qty > 0 → Stepper dark + border hijau |
 | `CartRow` | `item` | foto 56px, nama, subtotal, stepper light, link Hapus |
 | `Field` | `label`, `error`, `hint` | error: border oranye-tua + pesan di bawah, `aria-describedby` |
-| `StepBar` | `current: 0..2` | Keranjang · Detail acara · Kirim |
-| `CartBar` | mobile saja | menempel di bawah, muncul jika keranjang tidak kosong |
+| `StepBar` | `current: 0..1` | Keranjang · Detail acara |
+| `CartBar` | desktop + mobile | bar melayang di bawah (jumlah item + estimasi total), muncul jika keranjang tidak kosong; membuka `CartPanel`; tidak menutupi tombol Dee Bot |
+| `CartPanel` | Keranjang | panel melayang kanan (desktop), bottom sheet / layar penuh (mobile); isi `CartRow` + tombol "Lanjut: detail acara" |
 | `ChatPanel` | Dee Bot | panel kanan bawah (desktop), layar penuh (mobile) |
 
 ### 7.3 Aturan keranjang (wajib persis)
@@ -243,7 +248,8 @@ Aturan visual:
 - Wajib: nama, nomor WhatsApp (≥ 9 digit setelah buang non-angka), tanggal acara, jam acara.
 - Tanggal minimal **H-2 berdasarkan tanggal lokal (WIB)**. Jangan pakai `toISOString()` untuk menghitung tanggal (bug UTC setelah 17.00 WIB). Pakai helper `localISODate()`.
 - Alamat wajib jika `fulfillment = delivery` (di UI: "Diantar").
-- Tombol "Lanjut: cek & kirim →" nonaktif sampai valid; saat ditekan dalam kondisi tidak valid, tandai field yang salah.
+- Halaman Detail acara memuat form, ringkasan pesanan (item, subtotal, estimasi total), dan pratinjau pesan WhatsApp. Tidak ada halaman Cek & kirim terpisah.
+- Tombol "Kirim ke WhatsApp" nonaktif sampai valid; saat ditekan dalam kondisi tidak valid, tandai field yang salah. Saat valid, frontend memanggil `POST /api/v1/orders/whatsapp-link`, menampilkan error per field dari `details` bila gagal, lalu membuka `whatsappUrl` bila berhasil.
 
 ### 7.5 Aksesibilitas
 
@@ -252,7 +258,7 @@ Aturan visual:
 - Form: `<label>` terhubung, pesan error dengan `role="alert"`.
 - Responsif: diuji di 360px, 390px, 768px, 1280px, 1440px.
 
-### 7.6 Format pesan WhatsApp (disusun server di field `message`, ditampilkan di Cek & kirim)
+### 7.6 Format pesan WhatsApp (disusun server di field `message`, ditampilkan sebagai pratinjau di Detail acara)
 
 ```
 Halo Dee Kitchen, saya mau pesan:

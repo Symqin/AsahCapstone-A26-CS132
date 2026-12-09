@@ -29,9 +29,12 @@ pertanyaan dan rekomendasi pelanggan.
 Alur utama yang disepakati:
 
 ```text
-Beranda -> Dee Bot / Cek Rekomendasi -> Katalog -> Keranjang
--> Detail Acara -> Cek & Kirim -> WhatsApp Pemilik -> Terkirim
+Beranda -> Dee Bot / Cek Rekomendasi -> Katalog (+ keranjang melayang)
+-> Detail Acara & ringkasan -> WhatsApp Pemilik -> Terkirim
 ```
+
+Katalog hanya berisi menu; keranjang adalah panel melayang. Langkah Cek & Kirim
+dihapus karena redundant: ringkasan dan tombol kirim ada di Detail Acara.
 
 Jangan menambahkan pembayaran online, tracking pengiriman, WhatsApp Business
 API, posting Instagram otomatis, pengelolaan keuangan/stok, akun pelanggan,

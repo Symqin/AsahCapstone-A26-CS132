@@ -1,6 +1,30 @@
 # Frontend Dee Kitchen
 
-Folder ini menjadi aplikasi React + Vite untuk katalog menu, keranjang, formulir pesanan, dan widget Dee Bot. Implementasi antarmuka belum tersedia di scaffold saat ini.
+Aplikasi React + Vite untuk Beranda, Katalog, keranjang melayang, Detail acara (ringkasan + kirim ke WhatsApp), halaman Terkirim, dan Dee Bot sebagai popup. Tampilan mengikuti Figma (page "Desain").
+
+## Menjalankan
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev      # http://localhost:5173, backend harus jalan di :3000
+npm test         # aturan keranjang, format rupiah/tanggal WIB, validasi, pesan WA
+npm run build
+```
+
+## Struktur
+
+| Folder | Isi |
+|---|---|
+| `src/pages/` | Beranda, Katalog, DetailAcara, Terkirim |
+| `src/components/` | Button, Stepper, MenuCard, CartRow, CartPanel, CartBar, ChatPanel (popup Dee Bot), Field, StepBar, Header, Footer, DeeBotButton |
+| `src/store/` | `menus.jsx` (katalog dari API), `cart.jsx` (keranjang `dk_cart_v1`), `chat.jsx` (popup dan riwayat Dee Bot) |
+| `src/lib/` | `api.js`, `format.js`, `validation.js`, `whatsapp.js`, `cart.js` (aturan keranjang), `router.jsx` |
+| `src/styles/` | `tokens.css` (token Figma), `global.css` |
+| `public/images`, `public/icons` | Logo, foto dekoratif beranda, dan ikon dari Figma. Foto menu katalog tetap dari Supabase Storage. |
+
+Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara memakai pesan yang disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim. Begitu endpoint aktif, pesan dan tautan dari server yang dipakai.
 
 ## Integrasi chat yang direncanakan
 
