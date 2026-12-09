@@ -22,12 +22,30 @@ Calon pelanggan baru tidak punya tempat untuk bertanya hal dasar (menu apa saja,
 3. Bagaimana pesan pelanggan dikenali maksudnya (bertanya menu, meminta rekomendasi, siap memesan, atau menyampaikan keluhan) supaya diarahkan ke jalur yang tepat?
 
 ### Solusi yang dibangun (bagian Gen AI)
-- **Intent classifier** (machine learning klasik, dilatih tim): mengenali 7 maksud pesan, yaitu `sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`, `di_luar_konteks`. Hasilnya dipakai untuk routing: pertanyaan menu dan informasi pemesanan dijawab dengan konteks menu/aturan, permintaan rekomendasi dihitung oleh kode dari katalog, pesan siap pesan diarahkan ke form (`action: open_order_form`), keluhan diarahkan ke pemilik (`action: contact_owner`), dan pertanyaan di luar konteks ditolak sopan tanpa memanggil LLM.
+- **Intent classifier** (machine learning klasik, dilatih tim): mengenali 7 maksud pesan, yaitu `sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`, `di_luar_konteks`. Hasilnya dipakai untuk routing: pertanyaan menu dan informasi pemesanan dijawab dengan konteks menu/aturan, permintaan rekomendasi dihitung oleh kode dari katalog, pesan siap pesan dicocokkan ke menu katalog lalu diusulkan ke keranjang (`action: add_to_cart`, lihat [Pemesanan lewat chat](#pemesanan-lewat-chat)), keluhan diarahkan ke pemilik (`action: contact_owner`), dan pertanyaan di luar konteks ditolak sopan tanpa memanggil LLM.
 - **Model generatif** (API LLM proprietary): menyusun jawaban dengan gaya bahasa usaha, memakai prompt terstruktur dan daftar menu terkini dari database sebagai satu-satunya sumber fakta.
 - **Pelatihan model**: tim Gen AI melakukan preprocessing, pelatihan, dan perbandingan minimal dua model di `ml-service/training/` memakai `data/processed/intents.csv` yang diserahkan tim Data Science.
 - **Serving**: FastAPI internal dipanggil backend Express. Prompt, pemanggilan LLM, guardrail, dan fallback FAQ seluruhnya berada di layanan ini. Express mengelola sesi dan menyimpan riwayat di Supabase; FastAPI tetap stateless dan tidak menyimpan pesan. Frontend tidak memanggil FastAPI atau LLM langsung.
 
 Alur singkat: widget chat (React) → Express `/api/v1/chat` (buat/validasi sesi, muat maksimal 10 pesan terakhir dan menu dari Supabase) → FastAPI `/v1/chat` (classifier → template/aturan/LLM) → Express menyimpan pesan user dan assistant → jawaban. Riwayat dapat dipulihkan lewat `GET /api/v1/chat/{sessionId}/messages`. Detail di [`kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md).
+
+### Pemesanan lewat chat
+
+> Status: usulan kontrak, menunggu persetujuan FS ([usulan](../docs/project/usulan-kontrak-chat-add-to-cart-2026-12-09.md)). Branch `feat/chat-add-to-cart`.
+
+Intent `pemesanan` (confidence >= 0.6) memakai rule di `app/order.py`, tanpa LLM:
+
+| Kasus | Contoh | Hasil |
+|---|---|---|
+| exact | "pesan 30 nasi box katsu" | 1 menu, qty 30 |
+| partial | "saya mau pesen 50 nasi box" | semua menu dengan kecocokan nama terpanjang (maks 6), qty 50 |
+| unavailable | menu yang cocok `available=false` | saran menu lain yang tersedia |
+| none | "mau pesan dong" | saran menu tersedia sesuai urutan katalog (maks 6) |
+
+- Jumlah awal: angka tepat sebelum/sesudah nama menu ("50 nasi box", "tumpeng 3"), pola "30 orang/porsi/box", atau minimum order. Lalu disesuaikan ke aturan keranjang (`docs/CLAUDE.md` 7.3): tidak di bawah minimum, kelipatan 5 untuk menu minimum >= 20. Kalau disesuaikan, balasan memberi tahu.
+- Response: `route: "rule"`, `action: "add_to_cart"`, `cartSuggestions: [{ "slug", "qty" }]`. Nama dan harga diambil FE dari katalog. Katalog kosong: `action` dan `cartSuggestions` bernilai `null`.
+- FE menampilkan kartu menu dengan stepper di chat; item masuk keranjang hanya setelah pelanggan menekan tombol. Dee Bot tidak menanyakan detail acara; itu tetap diisi di halaman Detail acara.
+- Batasan: salah ketik ("nasi bok") belum dikenali; satu pesan berisi dua menu dengan jumlah berbeda belum dipisah per menu.
 
 ### Tujuan
 - Calon pelanggan bisa mengenal menu, mendapat rekomendasi dan jawaban pertanyaan umum, lalu lanjut memesan ke WhatsApp pemilik secara mandiri.
