@@ -49,6 +49,17 @@ Intent `pemesanan` (confidence >= 0.6) memakai rule di `app/order.py`, tanpa LLM
 - FE menampilkan kartu menu dengan stepper di chat; item masuk keranjang hanya setelah pelanggan menekan tombol. Dee Bot tidak menanyakan detail acara; itu tetap diisi di halaman Detail acara.
 - Batasan: salah ketik ("nasi bok") belum dikenali; dua menu hanya dipisah kalau keduanya disebut dengan nama lengkap ("50 nasi box dan 3 tumpeng" masih dibaca sebagai pencarian "nasi box"); angka di nama menu ("Paket 1", "Paket 2") diabaikan saat mencocokkan.
 
+### Rekomendasi lewat chat
+
+> Status: usulan kontrak, menunggu persetujuan FS ([usulan](../docs/project/usulan-kontrak-chat-rekomendasi-kombinasi-2026-12-09.md)). Branch `feat/chat-recommend-combo`. Mengikuti frame Figma "Desktop – Dee Bot".
+
+Intent `rekomendasi` (confidence >= 0.6) memakai rule di `app/recommend.py`, tanpa LLM. Contoh "Arisan 40 orang" menghasilkan Paket Nasi Liwet Solo 40 porsi + Tumpeng Mini 2 pcs, estimasi Rp1.080.000.
+
+- Menu utama (kategori `box`, `liwet`, `bowl`): jumlah = tamu, dirapikan dengan aturan keranjang 7.3. Tanpa budget dipilih total termurah; dengan budget dipilih yang termahal dan masih muat bersama pelengkap.
+- Pelengkap (kategori `tumpeng`): 1 pcs per 20 tamu, dibulatkan ke atas. **Asumsi tim AE, belum dikonfirmasi pemilik** (`GUESTS_PER_SIDE`). Kalau budget tidak cukup untuk kombinasi, pelengkap dilepas.
+- Kategori `lain` tidak direkomendasikan. Menu tanpa `category` di `menu_context` dianggap menu utama tanpa pelengkap.
+- Response: `action: "add_to_cart"`, `cartSuggestions` sama dengan `recommendation.items`, `estimatedTotal` = total semua item. Bot masih bertanya jumlah tamu atau tidak ada yang muat: `action` dan `cartSuggestions` `null`.
+
 ### Tujuan
 - Calon pelanggan bisa mengenal menu, mendapat rekomendasi dan jawaban pertanyaan umum, lalu lanjut memesan ke WhatsApp pemilik secara mandiri.
 - Jawaban chatbot konsisten dengan data menu milik pemilik dan menolak pertanyaan di luar konteks dengan sopan.

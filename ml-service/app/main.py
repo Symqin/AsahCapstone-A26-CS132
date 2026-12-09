@@ -66,6 +66,8 @@ class MenuItem(Strict):
     minimum_order: int = Field(ge=1)
     description: str | None = None
     available: bool
+    # Sama dengan check constraint menus.category di backend/supabase/schema.sql.
+    category: Literal["box", "tumpeng", "liwet", "bowl", "lain"] | None = None
 
 
 class ChatRequest(Strict):
