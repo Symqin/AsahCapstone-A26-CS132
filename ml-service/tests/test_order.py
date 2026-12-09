@@ -153,5 +153,30 @@ class BatasAtasTest(unittest.TestCase):
         self.assertFalse(out["capped"])
 
 
+class KataPengisiTest(unittest.TestCase):
+    """Kata pengisi ("dong", "ya", "kak") di antara nama menu dan angka tidak memutus jumlah."""
+
+    def test_angka_setelah_dong(self):
+        out = match_order("saya mau pesan tumpeng dong 90", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 90}])
+
+    def test_angka_sebelum_kata_pengisi(self):
+        out = match_order("pesan 60 ya nasi box ayam bakar", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 60}])
+
+    def test_beberapa_kata_pengisi(self):
+        out = match_order("tumpeng mini kak dong 4", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 4}])
+
+    def test_kata_biasa_tetap_memutus(self):
+        # "untuk" bukan pengisi: angka di belakangnya tidak dianggap jumlah tumpeng.
+        out = match_order("tumpeng mini untuk rt 5", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
+
+    def test_tanggal_setelah_pengisi_tetap_bukan_jumlah(self):
+        out = match_order("tumpeng mini ya 12 desember", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
+
+
 if __name__ == "__main__":
     unittest.main()
