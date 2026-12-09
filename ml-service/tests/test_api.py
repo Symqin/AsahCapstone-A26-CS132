@@ -73,7 +73,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         body = r.json()
         self.assertEqual(set(body), {"reply", "intent", "confidence", "route", "action",
-                                     "recommendation", "degraded", "latency_ms"})
+                                     "recommendation", "cartSuggestions", "degraded", "latency_ms"})
         self.assertIn(body["route"], {"template", "rule", "fallback"})  # LLM tidak dikonfigurasi
         if body["route"] == "fallback":
             self.assertTrue(body["degraded"])
