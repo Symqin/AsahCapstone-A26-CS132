@@ -83,5 +83,75 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(out["items"], [])
 
 
+class QtyBukanJumlahTest(unittest.TestCase):
+    """Celah 1: angka tanggal/waktu di dekat nama menu bukan jumlah pesanan."""
+
+    def test_angka_hari_setelah_nama_menu(self):
+        out = match_order("mau pesen nasi box ayam bakar 2 hari lagi", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 20}])
+        self.assertFalse(out["adjusted"])
+
+    def test_angka_tanggal_sebelum_nama_menu(self):
+        out = match_order("pesan buat tanggal 12 nasi box ikan bakar", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ikan", "qty": 20}])
+        self.assertFalse(out["adjusted"])
+
+    def test_angka_bulan_setelah_nama_menu(self):
+        out = match_order("pesan tumpeng mini 12 desember", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
+
+    def test_jumlah_tetap_terbaca_walau_ada_tanggal(self):
+        out = match_order("pesan 40 nasi box ayam bakar tanggal 12", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 40}])
+
+
+class BanyakMenuTest(unittest.TestCase):
+    """Celah 2: dua menu yang disebut lengkap tidak boleh hilang salah satunya."""
+
+    def test_dua_menu_exact_dengan_jumlah_masing_masing(self):
+        out = match_order("pesan 50 nasi box ayam bakar dan 3 tumpeng mini", MENUS)
+        self.assertEqual(out["match"], "exact")
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 50},
+                                        {"slug": "tumpeng-mini", "qty": 3}])
+
+    def test_angka_tidak_dipakai_dua_menu(self):
+        out = match_order("pesan nasi box ayam bakar 50 tumpeng mini 3", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 50},
+                                        {"slug": "tumpeng-mini", "qty": 3}])
+
+    def test_nama_pendek_di_dalam_nama_panjang_tidak_dihitung(self):
+        menus = MENUS + [M("tumpeng", "Tumpeng", minimum=1)]
+        out = match_order("pesan 2 tumpeng mini", menus)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 2}])
+
+    def test_balasan_menyebut_semua_menu(self):
+        from app.order import order_reply
+        out = match_order("pesan 50 nasi box ayam bakar dan 3 tumpeng mini", MENUS)
+        text = order_reply(out, MENUS)
+        self.assertIn("Nasi Box Ayam Bakar 50", text)
+        self.assertIn("Tumpeng Mini 3", text)
+
+
+class BatasAtasTest(unittest.TestCase):
+    """Celah 3: jumlah tidak masuk akal dipotong ke batas atas sementara."""
+
+    def test_qty_di_atas_batas_dipotong(self):
+        from app.order import MAX_QTY
+        out = match_order("pesan 100000 nasi box ikan bakar", MENUS)
+        qty = out["items"][0]["qty"]
+        self.assertLessEqual(qty, MAX_QTY)
+        self.assertEqual((qty - 20) % 5, 0)  # tetap kelipatan stepper
+        self.assertTrue(out["capped"])
+
+    def test_balasan_arahkan_ke_pemilik_saat_dipotong(self):
+        from app.order import order_reply
+        out = match_order("pesan 100000 nasi box ikan bakar", MENUS)
+        self.assertIn("pemilik", order_reply(out, MENUS))
+
+    def test_qty_wajar_tidak_dipotong(self):
+        out = match_order("pesan 50 nasi box ikan bakar", MENUS)
+        self.assertFalse(out["capped"])
+
+
 if __name__ == "__main__":
     unittest.main()

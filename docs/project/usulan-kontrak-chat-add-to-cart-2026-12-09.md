@@ -13,12 +13,14 @@ Sekarang intent `pemesanan` hanya membalas template dan `action: open_order_form
 User: "saya mau pesen 50 nasi box"
   -> intent pemesanan (confidence >= 0.6)
   -> rule di ml-service (tanpa LLM) mencocokkan pesan dengan nama menu di menu_context
-       exact       : nama lengkap cocok          -> 1 menu
+       exact       : nama lengkap cocok          -> semua menu yang disebut lengkap, masing-masing dengan jumlahnya
        partial     : sebagian nama ("nasi box")  -> semua menu dengan kecocokan terpanjang (maks 6)
        unavailable : yang cocok available=false  -> saran menu tersedia
        none        : tidak ada yang cocok        -> saran menu tersedia (urutan katalog, maks 6)
-  -> jumlah awal: angka sebelum nama menu / "30 orang|porsi|box" / minimum order,
-     disesuaikan ke aturan 7.3 (tidak di bawah minimum, kelipatan 5 untuk minimum >= 20)
+  -> jumlah awal: angka sebelum/sesudah nama menu / "30 orang|porsi|box" / minimum order;
+     angka tanggal/waktu ("tanggal 12", "2 hari lagi") diabaikan;
+     disesuaikan ke aturan 7.3 (tidak di bawah minimum, kelipatan 5 untuk minimum >= 20);
+     dipotong di batas atas sementara 1000 per menu, balasan mengarahkan ke pemilik
   -> FE menampilkan MenuCard + Stepper di ChatPanel, pelanggan mengatur jumlah
   -> tombol "Masukkan ke keranjang" -> dispatch ke cart store -> halaman Keranjang
 ```
@@ -72,10 +74,21 @@ Teruskan `cartSuggestions` apa adanya; `action` jadi `{ "type": "add_to_cart" }`
 
 `open_order_form` dihapus. Konsumen: `backend/src/chat/mlClient.js` dan `ChatPanel` (belum dicek di sesi ini). Urutan rilis usulan: FE dan Express siap menangani `add_to_cart` dulu, baru ml-service di-deploy.
 
+Dokumen yang masih menulis `open_order_form` dan perlu diubah setelah usulan ini disetujui: `docs/api/openapi.yaml` (enum `action`), `docs/api/kontrak-api-chat.md` (tabel routing dan contoh response), `docs/CLAUDE.md` 8.1 poin 6.
+
+## Pertanyaan terbuka untuk FS
+
+1. Apakah Express memvalidasi `action` sebagai enum? Kalau ya, ml-service versi ini membuat chat error sebelum Express diperbarui, jadi urutan rilis di atas wajib.
+2. Feedback setelah klik "Masukkan ke keranjang": toast di chat, tautan "Lihat keranjang", atau langsung pindah ke halaman Keranjang?
+3. Menu bisa jadi `available=false` antara jawaban bot dan klik pelanggan. Usulan: reducer keranjang menolak slug yang tidak tersedia di katalog terbaru, sama seperti validasi ulang di `docs/CLAUDE.md` 7.3.
+4. Confidence < 0.6 untuk niat pesan ("mau pesen nasi box") jatuh ke LLM tanpa kartu. Terima sebagai batas MVP, atau turunkan ambang khusus `pemesanan`? Perlu data uji dulu.
+5. Batas atas jumlah per menu (sementara 1000) perlu angka dari pemilik.
+
 ## Batasan yang diketahui
 
 - Pencocokan berbasis kata persis; salah ketik ("nasi bok") jatuh ke `none` dan tetap dapat saran.
-- Satu pesan menyebut dua menu dengan jumlah berbeda ("20 nasi box ayam dan 10 tumpeng") belum dipisah per jumlah.
+- Dua menu hanya dipisah kalau keduanya disebut dengan nama lengkap. "50 nasi box dan 3 tumpeng" masih dibaca sebagai pencarian "nasi box".
+- Angka di nama menu ("Paket 1", "Paket 2") diabaikan saat mencocokkan, jadi menu yang hanya beda angka tidak bisa dibedakan.
 - Katalog belum punya kategori; "kategori" disimpulkan dari kata di nama menu.
 
 Dokumen dan kode disusun dengan bantuan AI (Claude).
