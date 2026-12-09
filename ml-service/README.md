@@ -38,14 +38,16 @@ Intent `pemesanan` (confidence >= 0.6) memakai rule di `app/order.py`, tanpa LLM
 | Kasus | Contoh | Hasil |
 |---|---|---|
 | exact | "pesan 30 nasi box katsu" | 1 menu, qty 30 |
+| exact (beberapa menu) | "pesan 50 nasi box ayam bakar dan 3 tumpeng mini" | 2 menu, qty masing-masing 50 dan 3 |
 | partial | "saya mau pesen 50 nasi box" | semua menu dengan kecocokan nama terpanjang (maks 6), qty 50 |
 | unavailable | menu yang cocok `available=false` | saran menu lain yang tersedia |
 | none | "mau pesan dong" | saran menu tersedia sesuai urutan katalog (maks 6) |
 
-- Jumlah awal: angka tepat sebelum/sesudah nama menu ("50 nasi box", "tumpeng 3"), pola "30 orang/porsi/box", atau minimum order. Lalu disesuaikan ke aturan keranjang (`docs/CLAUDE.md` 7.3): tidak di bawah minimum, kelipatan 5 untuk menu minimum >= 20. Kalau disesuaikan, balasan memberi tahu.
+- Jumlah awal: angka tepat sebelum/sesudah nama menu ("50 nasi box", "tumpeng 3"), pola "30 orang/porsi/box", atau minimum order. Angka tanggal/waktu ("tanggal 12", "2 hari lagi", "12 desember") tidak dianggap jumlah. Kalau beberapa menu disebut lengkap, satu angka hanya dipakai satu menu. Lalu disesuaikan ke aturan keranjang (`docs/CLAUDE.md` 7.3): tidak di bawah minimum, kelipatan 5 untuk menu minimum >= 20. Kalau disesuaikan, balasan memberi tahu.
+- Batas atas sementara `MAX_QTY = 1000` per menu (asumsi tim ML, belum dikonfirmasi pemilik). Jumlah di atasnya dipotong dan balasan mengarahkan ke pemilik lewat WhatsApp.
 - Response: `route: "rule"`, `action: "add_to_cart"`, `cartSuggestions: [{ "slug", "qty" }]`. Nama dan harga diambil FE dari katalog. Katalog kosong: `action` dan `cartSuggestions` bernilai `null`.
 - FE menampilkan kartu menu dengan stepper di chat; item masuk keranjang hanya setelah pelanggan menekan tombol. Dee Bot tidak menanyakan detail acara; itu tetap diisi di halaman Detail acara.
-- Batasan: salah ketik ("nasi bok") belum dikenali; satu pesan berisi dua menu dengan jumlah berbeda belum dipisah per menu.
+- Batasan: salah ketik ("nasi bok") belum dikenali; dua menu hanya dipisah kalau keduanya disebut dengan nama lengkap ("50 nasi box dan 3 tumpeng" masih dibaca sebagai pencarian "nasi box"); angka di nama menu ("Paket 1", "Paket 2") diabaikan saat mencocokkan.
 
 ### Tujuan
 - Calon pelanggan bisa mengenal menu, mendapat rekomendasi dan jawaban pertanyaan umum, lalu lanjut memesan ke WhatsApp pemilik secara mandiri.
