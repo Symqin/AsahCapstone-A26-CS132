@@ -53,7 +53,9 @@ def _clean_name(name: str) -> str:
 
 
 def _tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+", text.lower())
+    # Angka yang nempel di depan huruf dipisah ("5pcs" -> "5", "pcs"; "12desember" -> "12", "desember"),
+    # tapi kata campuran yang diawali huruf tetap utuh ("l1w3t").
+    return re.findall(r"\d+(?=[a-z])|[a-z0-9]+", text.lower())
 
 
 def _longest_run(msg: list[str], name: list[str]) -> tuple[int, int]:

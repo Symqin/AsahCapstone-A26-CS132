@@ -178,5 +178,19 @@ class KataPengisiTest(unittest.TestCase):
         self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
 
 
+class AngkaNempelSatuanTest(unittest.TestCase):
+    def test_angka_nempel_pcs(self):
+        out = match_order("tumpeng mini 5pcs", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 5}])
+
+    def test_angka_nempel_box_sebelum_nama(self):
+        out = match_order("pesan 40box nasi box ayam bakar", MENUS)
+        self.assertEqual(out["items"], [{"slug": "nb-ayam-bakar", "qty": 40}])
+
+    def test_tanggal_nempel_bulan_bukan_jumlah(self):
+        out = match_order("tumpeng mini 12desember", MENUS)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
+
+
 if __name__ == "__main__":
     unittest.main()
