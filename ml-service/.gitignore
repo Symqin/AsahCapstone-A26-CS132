@@ -1,0 +1,4 @@
+# Hasil generate pipeline training
+training/out/
+models/*.joblib
+eval/out/

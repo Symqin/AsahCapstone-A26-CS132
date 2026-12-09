@@ -1,0 +1,168 @@
+"""Tes routing /v1/chat tanpa FastAPI dan tanpa jaringan.
+
+Jalankan dari folder ml-service:  python -m unittest discover -s tests -t .
+"""
+import unittest
+from datetime import datetime
+
+from app.chat import (ChatService, build_system_prompt, clean_reply, fit_reply,format_menu_context,
+                      to_llm_history, today_wib, WIB)
+from app.classifier import Prediction
+from app.llm import AllProvidersFailed, LLMResult
+
+MENUS = [
+    {"slug": "nasi-box-ayam-bakar", "name": "Nasi Box Ayam Bakar", "price": 30000,
+     "price_unit": "porsi", "minimum_order": 20, "description": "nasi, ayam bakar", "available": True},
+    {"slug": "tumpeng-mini", "name": "[DUMMY] Tumpeng Mini", "price": 40000,
+     "price_unit": "pcs", "minimum_order": 1, "description": None, "available": True},
+    {"slug": "sup-matahari", "name": "Sup Matahari", "price": 20000,
+     "price_unit": "pcs", "minimum_order": 1, "available": False},
+]
+
+
+class FakeClassifier:
+    def __init__(self, intent, conf):
+        self.intent, self.conf = intent, conf
+
+    def predict(self, text):
+        return Prediction(self.intent, self.conf, {self.intent: self.conf})
+
+
+class FakeRouter:
+    def __init__(self, text="Jawaban LLM.", fail=False):
+        self.text, self.fail, self.calls = text, fail, []
+
+    def generate(self, system, user, temperature=None, history=None):
+        self.calls.append({"system": system, "user": user, "history": history})
+        if self.fail:
+            raise AllProvidersFailed([("primary", "daily_quota"), ("backup", "timeout")])
+        return LLMResult(self.text, "primary", 5)
+
+
+def service(intent, conf=0.9, router=None):
+    return ChatService(FakeClassifier(intent, conf), router,
+                       prompt_template="MENU:\n{menu_context}\nHari ini: {tanggal_hari_ini}",
+                       today=lambda: "Selasa, 8 Desember 2026")
+
+
+class RoutingTest(unittest.TestCase):
+    def test_sapaan_template_tanpa_llm(self):
+        r = FakeRouter()
+        out = service("sapaan", router=r).reply("halo", [], MENUS)
+        self.assertEqual(out["route"], "template")
+        self.assertIsNone(out["action"])
+        self.assertFalse(out["degraded"])
+        self.assertEqual(r.calls, [])
+
+    def test_di_luar_konteks_tidak_memanggil_llm(self):
+        r = FakeRouter()
+        out = service("di_luar_konteks", router=r).reply("siapa presiden?", [], MENUS)
+        self.assertEqual(out["route"], "template")
+        self.assertEqual(r.calls, [])
+
+    def test_pemesanan_dan_keluhan_punya_action(self):
+        self.assertEqual(service("pemesanan").reply("mau pesan", [], MENUS)["action"], "open_order_form")
+        self.assertEqual(service("keluhan").reply("makanannya basi", [], MENUS)["action"], "contact_owner")
+
+    def test_rekomendasi_rule_dihitung_dari_katalog(self):
+        out = service("rekomendasi").reply("rekomendasi buat 30 orang budget 1 juta", [], MENUS)
+        self.assertEqual(out["route"], "rule")
+        rec = out["recommendation"]
+        self.assertEqual(rec["guests"], 30)
+        self.assertEqual(rec["budget"], 1_000_000)
+        self.assertEqual(rec["estimatedTotal"], 900_000)  # ayam bakar 30 x 30rb, termahal yang muat
+        self.assertNotIn("sup-matahari", [i["slug"] for i in rec["items"]])
+
+    def test_tanya_menu_lewat_llm(self):
+        r = FakeRouter("Ada nasi box, Kak.")
+        out = service("tanya_menu", router=r).reply("menunya apa aja?", [], MENUS)
+        self.assertEqual((out["route"], out["reply"], out["degraded"]), ("llm", "Ada nasi box, Kak.", False))
+        self.assertIn("Nasi Box Ayam Bakar", r.calls[0]["system"])
+        self.assertIn("Selasa, 8 Desember 2026", r.calls[0]["system"])
+
+    def test_confidence_rendah_ke_llm_walau_intent_template(self):
+        r = FakeRouter()
+        out = service("sapaan", conf=0.4, router=r).reply("hmm", [], MENUS)
+        self.assertEqual(out["route"], "llm")
+        self.assertEqual(out["intent"], "sapaan")
+        self.assertEqual(len(r.calls), 1)
+
+    def test_llm_gagal_jadi_fallback_degraded(self):
+        out = service("tanya_menu", router=FakeRouter(fail=True)).reply("menu?", [], MENUS)
+        self.assertEqual(out["route"], "fallback")
+        self.assertTrue(out["degraded"])
+        self.assertIn("Nasi Box Ayam Bakar", out["reply"])
+        self.assertNotIn("Sup Matahari", out["reply"])  # tidak tersedia
+        self.assertNotIn("[DUMMY]", out["reply"])
+
+    def test_llm_tidak_dikonfigurasi_jadi_fallback(self):
+        out = service("info_pemesanan", router=None).reply("bisa antar?", [], MENUS)
+        self.assertEqual((out["route"], out["degraded"]), ("fallback", True))
+        self.assertIn("H-2", out["reply"])
+
+    def test_pii_dimasking_sebelum_ke_llm(self):
+        r = FakeRouter()
+        hist = [{"role": "user", "content": "email saya a@b.com"},
+                {"role": "assistant", "content": "Baik Kak"}]
+        service("tanya_menu", router=r).reply("hubungi 081234567890 ya", hist, MENUS)
+        call = r.calls[0]
+        self.assertNotIn("081234567890", call["user"])
+        self.assertNotIn("a@b.com", call["history"][0][1])
+
+    def test_reply_panjang_dipotong_500(self):
+        r = FakeRouter("Kalimat panjang sekali. " * 40)
+        out = service("tanya_menu", router=r).reply("menu?", [], MENUS)
+        self.assertLessEqual(len(out["reply"]), 500)
+        self.assertTrue(out["reply"].endswith("."))
+
+    def test_reply_llm_dibersihkan_dari_markdown(self):
+        r = FakeRouter("Untuk **Tumpeng Mini** minimal 1 pcs, Kak.")
+        out = service("tanya_menu", router=r).reply("tumpeng?", [], MENUS)
+        self.assertEqual(out["reply"], "Untuk Tumpeng Mini minimal 1 pcs, Kak.")
+
+
+class HelperTest(unittest.TestCase):
+    def test_menu_context_tanpa_label_teknis(self):
+        ctx = format_menu_context(MENUS)
+        self.assertNotIn("[DUMMY]", ctx)
+        self.assertIn("Rp30.000 per porsi", ctx)
+        self.assertIn("Sup Matahari | mulai dari Rp20.000 per pcs | minimal: 1 pcs | tidak tersedia", ctx)
+
+    def test_prompt_placeholder_terisi(self):
+        p = build_system_prompt("{menu_context} / {tanggal_hari_ini}", MENUS, "X")
+        self.assertNotIn("{", p)
+
+    def test_history_berselang_seling(self):
+        h = [{"role": "assistant", "content": "Halo"},
+             {"role": "user", "content": "a"}, {"role": "user", "content": "b"}]
+        self.assertEqual(to_llm_history(h), [("user", "a\nb"), ("assistant", "(tidak ada balasan)")])
+
+    def test_today_wib_nama_hari(self):
+        # 8 Des 2026 18.00 UTC = 9 Des 01.00 WIB (Rabu)
+        from datetime import timezone
+        d = datetime(2026, 12, 8, 18, 0, tzinfo=timezone.utc)
+        self.assertEqual(today_wib(d), "Rabu, 9 Desember 2026")
+
+    def test_clean_reply_buang_markdown(self):
+        raw = ("## Menu\nUntuk **Nasi Box Ayam Bakar**, harganya *Rp30.000* per porsi.\n\n\n"
+               "* Tumpeng Mini\n*   Rice Bowl Bento\n- Sup __Matahari__  ")
+        self.assertEqual(clean_reply(raw),
+                         "Menu\nUntuk Nasi Box Ayam Bakar, harganya Rp30.000 per porsi.\n\n"
+                         "- Tumpeng Mini\n- Rice Bowl Bento\n- Sup Matahari")
+
+    def test_clean_reply_teks_biasa_tidak_berubah(self):
+        s = "Minimal 20 porsi, Kak. Harga akhir dikonfirmasi pemilik ya 😊"
+        self.assertEqual(clean_reply(s), s)
+
+    def test_fit_reply_pendek_tetap(self):
+        self.assertEqual(fit_reply("  hai  "), "hai")
+
+    def test_prompt_asli_ada_placeholder(self):
+        from app.chat import PROMPT_PATH
+        text = PROMPT_PATH.read_text(encoding="utf-8")
+        self.assertIn("{menu_context}", text)
+        self.assertIn("{tanggal_hari_ini}", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

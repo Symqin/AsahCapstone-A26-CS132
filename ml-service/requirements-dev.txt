@@ -1,0 +1,5 @@
+-r requirements.txt
+# Tes endpoint (fastapi.testclient butuh httpx) dan training
+httpx==0.29.0
+pytest==9.2.0
+pandas==3.1.2
