@@ -1,0 +1,103 @@
+{
+  "rows": {
+    "train": 11000,
+    "valid": 1260,
+    "test": 500
+  },
+  "unknown_labels": [],
+  "empty_text": 0,
+  "label_distribution": {
+    "train": {
+      "positive": {
+        "n": 6416,
+        "pct": 58.3
+      },
+      "neutral": {
+        "n": 1148,
+        "pct": 10.4
+      },
+      "negative": {
+        "n": 3436,
+        "pct": 31.2
+      }
+    },
+    "valid": {
+      "positive": {
+        "n": 735,
+        "pct": 58.3
+      },
+      "neutral": {
+        "n": 131,
+        "pct": 10.4
+      },
+      "negative": {
+        "n": 394,
+        "pct": 31.3
+      }
+    },
+    "test": {
+      "positive": {
+        "n": 208,
+        "pct": 41.6
+      },
+      "neutral": {
+        "n": 88,
+        "pct": 17.6
+      },
+      "negative": {
+        "n": 204,
+        "pct": 40.8
+      }
+    }
+  },
+  "words": {
+    "positive": {
+      "count": 7359.0,
+      "mean": 40.5,
+      "std": 20.2,
+      "min": 1.0,
+      "50%": 38.0,
+      "95%": 73.0,
+      "max": 110.0
+    },
+    "neutral": {
+      "count": 1367.0,
+      "mean": 15.5,
+      "std": 10.4,
+      "min": 2.0,
+      "50%": 12.0,
+      "95%": 38.0,
+      "max": 90.0
+    },
+    "negative": {
+      "count": 4034.0,
+      "mean": 23.9,
+      "std": 17.9,
+      "min": 1.0,
+      "50%": 19.0,
+      "95%": 65.0,
+      "max": 100.0
+    }
+  },
+  "exact_dup_within_split": {
+    "train": 67,
+    "valid": 0,
+    "test": 0
+  },
+  "same_text_different_label": 0,
+  "leak": {
+    "train_valid": 14,
+    "train_test": 0,
+    "valid_test": 0
+  },
+  "food_keyword_share_pct": {
+    "train": 56.3,
+    "valid": 55.0,
+    "test": 28.0
+  },
+  "food_label_distribution_train": {
+    "positive": 5336,
+    "negative": 804,
+    "neutral": 54
+  }
+}
