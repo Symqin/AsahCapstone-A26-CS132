@@ -174,6 +174,9 @@ class ChatService:
         elif conf >= THRESHOLD and intent == "rekomendasi":
             route = "rule"
             text, recommendation = recommend(message, menus)
+            if recommendation:
+                action = "add_to_cart"
+                cart = [{"slug": i["slug"], "qty": i["quantity"]} for i in recommendation["items"]]
         elif conf >= THRESHOLD and intent == "pemesanan":
             route = "rule"
             result = match_order(message, menus)

@@ -22,7 +22,8 @@ import math
 import re
 from typing import Mapping, Sequence
 
-from .recommend import parse_guests
+# Modul, bukan nama: recommend.py juga mengimpor order (impor melingkar).
+from . import recommend
 
 MAX_SUGGESTIONS = 6
 BIG_STEP_MIN = 20  # minimum >= 20 -> stepper kelipatan 5
@@ -103,7 +104,7 @@ def _requested_qty(message: str, msg: list[str], start: int, end: int,
         n = _qty_at(msg, i, used)
         if n is not None:
             return n, i
-    return parse_guests(message), None
+    return recommend.parse_guests(message), None
 
 
 def _drop_nested(exact: list[tuple]) -> list[tuple]:
