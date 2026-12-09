@@ -3,7 +3,8 @@
 Routing (docs/api/kontrak-api-chat.md):
 - confidence < THRESHOLD           -> LLM dengan prompt guardrail
 - sapaan, di_luar_konteks          -> template (di_luar_konteks tidak memanggil LLM)
-- pemesanan, keluhan               -> template + action
+- keluhan                          -> template + action
+- pemesanan                        -> rule: cocokkan menu, usulkan item keranjang (order.py)
 - rekomendasi                      -> rule (dihitung kode dari katalog)
 - tanya_menu, info_pemesanan       -> LLM
 - LLM gagal / tidak dikonfigurasi  -> FAQ statis, route "fallback", degraded true
@@ -23,6 +24,7 @@ from typing import Callable, Mapping, Protocol, Sequence
 from .classifier import THRESHOLD, Prediction
 from .llm import AllProvidersFailed, LLMRouter
 from .privacy import mask_pii
+from .order import match_order, order_reply
 from .recommend import recommend, rupiah
 
 log = logging.getLogger("dee.chat")
@@ -40,12 +42,10 @@ TEMPLATES = {
                "cara pemesanan, atau rekomendasi paket untuk acaramu. Mau tanya apa?"),
     "di_luar_konteks": ("Maaf Kak, aku hanya bisa membantu seputar menu dan pemesanan Dee Kitchen. "
                         "Ada yang ingin Kakak tanyakan tentang nasi box, tumpeng, atau liwet?"),
-    "pemesanan": ("Siap bantu, Kak. Pesanan dibuat lewat formulir pesanan lalu dikirim ke "
-                  "WhatsApp pemilik untuk dikonfirmasi. Pesanan paling lambat H-2 sebelum acara ya."),
     "keluhan": ("Mohon maaf atas ketidaknyamanannya, Kak. Supaya bisa segera ditangani, "
                 "silakan sampaikan langsung ke pemilik Dee Kitchen lewat tombol WhatsApp."),
 }
-ACTIONS = {"pemesanan": "open_order_form", "keluhan": "contact_owner"}
+ACTIONS = {"keluhan": "contact_owner"}
 
 FALLBACK_INFO = ("Maaf Kak, asisten sedang sibuk. Info singkat: pesanan paling lambat H-2 sebelum "
                  "acara, jarak dekat diantar tim Dee Kitchen, jarak jauh lewat kurir online. "
@@ -165,7 +165,7 @@ class ChatService:
         start = self.clock()
         pred = self.classifier.predict(message)
         intent, conf = pred.intent, pred.confidence
-        action = recommendation = None
+        action = recommendation = cart = None
         degraded = False
 
         if conf >= THRESHOLD and intent in TEMPLATES:
@@ -174,6 +174,12 @@ class ChatService:
         elif conf >= THRESHOLD and intent == "rekomendasi":
             route = "rule"
             text, recommendation = recommend(message, menus)
+        elif conf >= THRESHOLD and intent == "pemesanan":
+            route = "rule"
+            result = match_order(message, menus)
+            text = order_reply(result, menus)
+            if result["items"]:
+                action, cart = "add_to_cart", result["items"]
         else:
             route, text, degraded = self._llm(message, history, menus, intent)
 
@@ -184,6 +190,7 @@ class ChatService:
             "route": route,
             "action": action,
             "recommendation": recommendation,
+            "cartSuggestions": cart,
             "degraded": degraded,
             "latency_ms": int((self.clock() - start) * 1000),
         }

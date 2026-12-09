@@ -60,8 +60,20 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(out["route"], "template")
         self.assertEqual(r.calls, [])
 
-    def test_pemesanan_dan_keluhan_punya_action(self):
-        self.assertEqual(service("pemesanan").reply("mau pesan", [], MENUS)["action"], "open_order_form")
+    def test_pemesanan_rule_lempar_ke_keranjang(self):
+        r = FakeRouter()
+        out = service("pemesanan", router=r).reply("mau pesan 50 nasi box ayam bakar", [], MENUS)
+        self.assertEqual(out["route"], "rule")
+        self.assertEqual(out["action"], "add_to_cart")
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 50}])
+        self.assertEqual(r.calls, [])
+
+    def test_pemesanan_katalog_kosong_tanpa_action(self):
+        out = service("pemesanan").reply("mau pesan", [], [])
+        self.assertIsNone(out["action"])
+        self.assertIsNone(out["cartSuggestions"])
+
+    def test_keluhan_punya_action(self):
         self.assertEqual(service("keluhan").reply("makanannya basi", [], MENUS)["action"], "contact_owner")
 
     def test_rekomendasi_rule_dihitung_dari_katalog(self):

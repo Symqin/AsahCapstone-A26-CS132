@@ -91,13 +91,19 @@ class Recommendation(BaseModel):
     items: list[RecommendationItem]
 
 
+class CartSuggestion(BaseModel):
+    slug: str
+    qty: int = Field(ge=1)
+
+
 class ChatResponse(BaseModel):
     reply: str = Field(min_length=1, max_length=500)
     intent: Intent
     confidence: float = Field(ge=0, le=1)
     route: Literal["llm", "template", "rule", "fallback"]
-    action: Literal["open_order_form", "contact_owner"] | None
+    action: Literal["add_to_cart", "contact_owner"] | None
     recommendation: Recommendation | None
+    cartSuggestions: list[CartSuggestion] | None
     degraded: bool
     latency_ms: int
 
