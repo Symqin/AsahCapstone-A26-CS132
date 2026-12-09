@@ -85,6 +85,18 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(rec["estimatedTotal"], 900_000)  # ayam bakar 30 x 30rb, termahal yang muat
         self.assertNotIn("sup-matahari", [i["slug"] for i in rec["items"]])
 
+    def test_rekomendasi_diusulkan_ke_keranjang(self):
+        menus = [{**MENUS[0], "category": "box"}, {**MENUS[1], "category": "tumpeng"}]
+        out = service("rekomendasi").reply("arisan 40 orang", [], menus)
+        self.assertEqual(out["action"], "add_to_cart")
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 40},
+                                                  {"slug": "tumpeng-mini", "qty": 2}])
+
+    def test_rekomendasi_tanpa_jumlah_tamu_tanpa_action(self):
+        out = service("rekomendasi").reply("rekomendasi dong", [], MENUS)
+        self.assertIsNone(out["action"])
+        self.assertIsNone(out["cartSuggestions"])
+
     def test_tanya_menu_lewat_llm(self):
         r = FakeRouter("Ada nasi box, Kak.")
         out = service("tanya_menu", router=r).reply("menunya apa aja?", [], MENUS)

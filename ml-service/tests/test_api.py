@@ -68,6 +68,14 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(len(r.json()["scores"]), 7)
 
+    def test_menu_category_diterima(self):
+        menu = [{**MENU[0], "category": "box"}]
+        self.assertEqual(self.post("/v1/chat", {"message": "halo", "menu_context": menu}).status_code, 200)
+
+    def test_menu_category_tak_dikenal_ditolak(self):
+        menu = [{**MENU[0], "category": "minuman"}]
+        self.assertEqual(self.post("/v1/chat", {"message": "halo", "menu_context": menu}).status_code, 400)
+
     def test_chat_skema_respons(self):
         r = self.post("/v1/chat", {"message": "menu apa aja yang ada?", "menu_context": MENU})
         self.assertEqual(r.status_code, 200)
