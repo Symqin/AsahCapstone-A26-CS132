@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-08T07:42:27+00:00",
+  "trained_at": "2026-12-10T00:58:49+00:00",
   "selected": "tfidf_logreg",
   "threshold": 0.6,
   "labels": [
@@ -11,15 +11,15 @@
     "rekomendasi",
     "di_luar_konteks"
   ],
-  "n_train": 640,
-  "n_test": 160,
+  "n_train": 662,
+  "n_test": 166,
   "sklearn_version": "1.9.1",
   "models": {
     "tfidf_logreg": {
-      "macro_f1": 0.9876,
-      "accuracy": 0.9875,
-      "below_threshold_rate": 0.075,
-      "accuracy_above_threshold": 1.0,
+      "macro_f1": 0.9501,
+      "accuracy": 0.9518,
+      "below_threshold_rate": 0.1145,
+      "accuracy_above_threshold": 0.9796,
       "report": {
         "sapaan": {
           "precision": 1.0,
@@ -28,53 +28,53 @@
           "support": 22.0
         },
         "tanya_menu": {
-          "precision": 0.9583333333333334,
+          "precision": 0.8846153846153846,
           "recall": 1.0,
-          "f1-score": 0.9787234042553191,
+          "f1-score": 0.9387755102040817,
           "support": 23.0
         },
         "info_pemesanan": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
         },
         "pemesanan": {
-          "precision": 1.0,
+          "precision": 0.9230769230769231,
           "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
+          "f1-score": 0.96,
+          "support": 24.0
         },
         "keluhan": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
-        },
-        "rekomendasi": {
           "precision": 0.9565217391304348,
           "recall": 0.9565217391304348,
           "f1-score": 0.9565217391304348,
           "support": 23.0
         },
+        "rekomendasi": {
+          "precision": 0.9642857142857143,
+          "recall": 1.0,
+          "f1-score": 0.9818181818181818,
+          "support": 27.0
+        },
         "di_luar_konteks": {
-          "precision": 1.0,
+          "precision": 0.9565217391304348,
           "recall": 0.9565217391304348,
-          "f1-score": 0.9777777777777777,
+          "f1-score": 0.9565217391304348,
           "support": 23.0
         },
-        "accuracy": 0.9875,
+        "accuracy": 0.9518072289156626,
         "macro avg": {
-          "precision": 0.9878364389233955,
-          "recall": 0.9875776397515528,
-          "f1-score": 0.9875747030233617,
-          "support": 160.0
+          "precision": 0.9550030714626987,
+          "recall": 0.9518633540372671,
+          "f1-score": 0.9501114324894271,
+          "support": 166.0
         },
         "weighted avg": {
-          "precision": 0.9877604166666668,
-          "recall": 0.9875,
-          "f1-score": 0.9874970449172575,
-          "support": 160.0
+          "precision": 0.9550344234079173,
+          "recall": 0.9518072289156626,
+          "f1-score": 0.9500744350314057,
+          "support": 166.0
         }
       },
       "confusion_matrix": [
@@ -98,38 +98,29 @@
         ],
         [
           0,
-          0,
-          23,
-          0,
-          0,
-          0,
-          0
+          1,
+          18,
+          2,
+          1,
+          1,
+          1
         ],
         [
           0,
           0,
           0,
-          23,
+          24,
           0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          23,
           0,
           0
         ],
         [
           0,
           1,
-          0,
           0,
           0,
           22,
+          0,
           0
         ],
         [
@@ -138,18 +129,27 @@
           0,
           0,
           0,
+          27,
+          0
+        ],
+        [
+          0,
           1,
+          0,
+          0,
+          0,
+          0,
           22
         ]
       ],
-      "cv_macro_f1_mean": 0.9404,
-      "cv_macro_f1_std": 0.021
+      "cv_macro_f1_mean": 0.9488,
+      "cv_macro_f1_std": 0.0224
     },
     "tfidf_linearsvc": {
-      "macro_f1": 0.9876,
-      "accuracy": 0.9875,
-      "below_threshold_rate": 0.05,
-      "accuracy_above_threshold": 0.9934,
+      "macro_f1": 0.9498,
+      "accuracy": 0.9518,
+      "below_threshold_rate": 0.0964,
+      "accuracy_above_threshold": 0.98,
       "report": {
         "sapaan": {
           "precision": 1.0,
@@ -158,53 +158,53 @@
           "support": 22.0
         },
         "tanya_menu": {
-          "precision": 0.9583333333333334,
+          "precision": 0.8846153846153846,
           "recall": 1.0,
-          "f1-score": 0.9787234042553191,
+          "f1-score": 0.9387755102040817,
           "support": 23.0
         },
         "info_pemesanan": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 24.0
         },
         "pemesanan": {
-          "precision": 1.0,
+          "precision": 0.9230769230769231,
           "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
+          "f1-score": 0.96,
+          "support": 24.0
         },
         "keluhan": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 23.0
-        },
-        "rekomendasi": {
           "precision": 0.9565217391304348,
           "recall": 0.9565217391304348,
           "f1-score": 0.9565217391304348,
           "support": 23.0
         },
-        "di_luar_konteks": {
+        "rekomendasi": {
           "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 27.0
+        },
+        "di_luar_konteks": {
+          "precision": 0.9166666666666666,
           "recall": 0.9565217391304348,
-          "f1-score": 0.9777777777777777,
+          "f1-score": 0.9361702127659575,
           "support": 23.0
         },
-        "accuracy": 0.9875,
+        "accuracy": 0.9518072289156626,
         "macro avg": {
-          "precision": 0.9878364389233955,
-          "recall": 0.9875776397515528,
-          "f1-score": 0.9875747030233617,
-          "support": 160.0
+          "precision": 0.954411530498487,
+          "recall": 0.9518633540372671,
+          "f1-score": 0.9498014741776187,
+          "support": 166.0
         },
         "weighted avg": {
-          "precision": 0.9877604166666668,
-          "recall": 0.9875,
-          "f1-score": 0.9874970449172575,
-          "support": 160.0
+          "precision": 0.9553212851405624,
+          "recall": 0.9518072289156626,
+          "f1-score": 0.9502119289140931,
+          "support": 166.0
         }
       },
       "confusion_matrix": [
@@ -228,38 +228,29 @@
         ],
         [
           0,
+          1,
+          18,
+          2,
+          1,
           0,
-          23,
-          0,
-          0,
-          0,
-          0
+          2
         ],
         [
           0,
           0,
           0,
-          23,
+          24,
           0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          23,
           0,
           0
         ],
         [
           0,
           1,
-          0,
           0,
           0,
           22,
+          0,
           0
         ],
         [
@@ -268,12 +259,21 @@
           0,
           0,
           0,
+          27,
+          0
+        ],
+        [
+          0,
           1,
+          0,
+          0,
+          0,
+          0,
           22
         ]
       ],
-      "cv_macro_f1_mean": 0.9422,
-      "cv_macro_f1_std": 0.0191
+      "cv_macro_f1_mean": 0.9445,
+      "cv_macro_f1_std": 0.0241
     }
   }
 }
