@@ -104,3 +104,31 @@ id,text,intent,source,created_by
 103,"buatin puisi dong",di_luar_konteks,sintetis,claude-ai
 104,"gimana cara diet yang bener",di_luar_konteks,sintetis,claude-ai
 105,"ceritain sejarah indonesia",di_luar_konteks,sintetis,claude-ai
+106,"buat kondangan dong 50 orang",rekomendasi,sintetis,claude-ai
+107,"arisan ibu2 35 orang hari minggu",rekomendasi,sintetis,claude-ai
+108,"aqiqahan 80 orang tgl 15",rekomendasi,sintetis,claude-ai
+109,"lamaran 40 orang sabtu depan",rekomendasi,sintetis,claude-ai
+110,"tahlilan 100 orang malam jumat",rekomendasi,sintetis,claude-ai
+111,"reuni sma 45 orang akhir bulan",rekomendasi,sintetis,claude-ai
+112,"halal bihalal kantor 70 orang",rekomendasi,sintetis,claude-ai
+113,"ultah anak 25 orang tanggal 3",rekomendasi,sintetis,claude-ai
+114,"acara 7 bulanan 50 orang minggu ini",rekomendasi,sintetis,claude-ai
+115,"khitanan 120 orang bulan depan",rekomendasi,sintetis,claude-ai
+116,"selametan rumah baru 40 orang",rekomendasi,sintetis,claude-ai
+117,"gathering kantor 90 orang jumat",rekomendasi,sintetis,claude-ai
+118,"wisuda 30 orang tgl 18 desember",rekomendasi,sintetis,claude-ai
+119,"ada acara 60 orang sabtu, enaknya gimana",rekomendasi,sintetis,claude-ai
+120,"buat acara keluarga 20 orang",rekomendasi,sintetis,claude-ai
+121,"lusa sunatan anak, masih keburu pesen ga kak",info_pemesanan,sintetis,claude-ai
+122,"buat nikahan bulan depan bisa pesen dari sekarang?",info_pemesanan,sintetis,claude-ai
+123,"arisan nanti sore, bisa dadakan ga",info_pemesanan,sintetis,claude-ai
+124,"jumatan berkah bisa dianter ke masjid ga",info_pemesanan,sintetis,claude-ai
+125,"kalo buat sunatan biasanya pesen berapa hari sebelumnya",info_pemesanan,sintetis,claude-ai
+126,"sunatan 70 orang cocoknya apa",rekomendasi,sintetis,claude-ai
+127,"nikahan 150 orang enaknya menu apa ya",rekomendasi,sintetis,claude-ai
+128,"jumat berkah mau bagi 100 nasi, saranin dong",rekomendasi,sintetis,claude-ai
+129,"arisan rt 25 orang budget 600rb",rekomendasi,sintetis,claude-ai
+130,"pesen nasi box ayam goreng 70 buat sunatan",pemesanan,sintetis,claude-ai
+131,"order liwet solo 150 porsi buat nikahan tgl 21",pemesanan,sintetis,claude-ai
+132,"jumat berkah pesen nasi box 100 ya kak",pemesanan,sintetis,claude-ai
+133,"arisan besok lusa, aku ambil tumpeng mini 3",pemesanan,sintetis,claude-ai
