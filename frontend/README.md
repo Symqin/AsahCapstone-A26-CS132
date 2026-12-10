@@ -26,13 +26,12 @@ npm run build
 
 Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara memakai pesan yang disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim. Begitu endpoint aktif, pesan dan tautan dari server yang dipakai.
 
-## Integrasi chat yang direncanakan
+## Integrasi chat
 
 - Frontend memanggil Express melalui `POST /api/v1/chat` dengan `message` dan `sessionId` opsional. Frontend tidak mengirim history; Express memuat maksimal 10 pesan terakhir dari Supabase.
-- Simpan `sessionId` yang diterima pada `localStorage` agar percakapan bisa dipulihkan setelah halaman dibuka ulang. Hapus ID saat pengguna memilih mulai percakapan baru.
-- Saat widget dibuka, bila ada ID sesi, panggil `GET /api/v1/chat/{sessionId}/messages?limit=20` dan render pesan dari waktu terlama ke terbaru.
-- Tampilkan `reply`; gunakan `action.type` untuk membuka formulir pesanan atau menampilkan kontak pemilik.
-- Tampilkan panel rekomendasi dari `recommendation.items` dan `estimatedTotal` hanya jika objek recommendation tidak `null`.
+- `sessionId` disimpan di `localStorage` (`dk_chat_session_v1`). Saat popup pertama kali dibuka, riwayat dipulihkan dari `GET /api/v1/chat/{sessionId}/messages?limit=20`. Sesi kedaluwarsa (`404 SESSION_NOT_FOUND`) dihapus dan pesan dikirim ulang sebagai sesi baru.
+- `action.type === "add_to_cart"`: `ChatPanel` menampilkan kartu usulan (foto, nama, harga dari katalog, stepper). Satu menu atau rekomendasi langsung terpilih; beberapa menu dari pencarian sebagian ("nasi box") dipilih sendiri lewat checkbox. Tombol "Masukkan N menu ke keranjang" memakai `cart.addMany` (aturan minimum dan kelipatan 5 yang sama), menutup chat, lalu membuka `CartPanel`. Tidak ada yang masuk keranjang tanpa klik pelanggan.
+- `action.type === "contact_owner"`: tombol ke WhatsApp pemilik.
 - `degraded: true` berarti jawaban fallback tetap berhasil. Untuk error 503, tampilkan status layanan sedang tidak tersedia dan pertahankan draft pesan bila memungkinkan.
 - Jangan mengakses tabel chat atau menggunakan `SUPABASE_SECRET_KEY` dari browser. Semua permintaan Supabase sensitif melewati backend.
 

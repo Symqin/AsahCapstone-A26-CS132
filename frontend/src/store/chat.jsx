@@ -1,5 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react';
-import { sendChat } from '../lib/api.js';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getChatHistory, sendChat } from '../lib/api.js';
+import { fromApiMessage } from '../lib/chat.js';
 
 const SESSION_KEY = 'dk_chat_session_v1';
 const SAPAAN = { role: 'assistant', text: 'Halo! Mau siapkan acara apa? Aku bisa bantu pilih menu dan hitung porsi.' };
@@ -16,11 +17,45 @@ function readSession() {
   }
 }
 
+function writeSession(sessionId) {
+  try {
+    if (sessionId) window.localStorage.setItem(SESSION_KEY, sessionId);
+    else window.localStorage.removeItem(SESSION_KEY);
+  } catch {
+  }
+}
+
 export function ChatProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState([SAPAAN]);
   const [sending, setSending] = useState(false);
+  const restored = useRef(false);
+
+  useEffect(() => {
+    if (!open || restored.current) return;
+    restored.current = true;
+    const sessionId = readSession();
+    if (!sessionId) return;
+    getChatHistory(sessionId)
+      .then((data) => {
+        const history = (data?.messages ?? []).map(fromApiMessage);
+        if (history.length) setMessages((prev) => [SAPAAN, ...history, ...prev.slice(1)]);
+      })
+      .catch((error) => {
+        if (error.code === 'SESSION_NOT_FOUND') writeSession(null);
+      });
+  }, [open]);
+
+  async function ask(message) {
+    try {
+      return await sendChat({ message, sessionId: readSession() });
+    } catch (error) {
+      if (error.code !== 'SESSION_NOT_FOUND') throw error;
+      writeSession(null);
+      return sendChat({ message });
+    }
+  }
 
   async function send(text) {
     const message = text.trim();
@@ -29,15 +64,9 @@ export function ChatProvider({ children }) {
     setDraft('');
     setSending(true);
     try {
-      const data = await sendChat({ message, sessionId: readSession() });
-      try {
-        if (data.sessionId) window.localStorage.setItem(SESSION_KEY, data.sessionId);
-      } catch {
-      }
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: data.reply, recommendation: data.recommendation, action: data.action },
-      ]);
+      const data = await ask(message);
+      if (data.sessionId) writeSession(data.sessionId);
+      setMessages((prev) => [...prev, fromApiMessage({ role: 'assistant', ...data })]);
     } catch (error) {
       setMessages((prev) => [
         ...prev,

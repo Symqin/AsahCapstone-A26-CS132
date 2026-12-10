@@ -26,6 +26,17 @@ export function reducer(items, action) {
         const next = item.quantity - stepOf(action.menu);
         return next < action.menu.minimumOrder ? [] : [{ ...item, quantity: next }];
       });
+    case 'addMany': {
+      const next = [...items];
+      for (const { menu, quantity } of action.entries) {
+        if (!menu || menu.available === false) continue;
+        const qty = normalizeQty(quantity, menu);
+        const index = next.findIndex((item) => item.slug === menu.slug);
+        if (index === -1) next.push({ slug: menu.slug, quantity: qty });
+        else next[index] = { ...next[index], quantity: qty };
+      }
+      return next;
+    }
     case 'remove':
       return items.filter((item) => item.slug !== action.slug);
     case 'replace':

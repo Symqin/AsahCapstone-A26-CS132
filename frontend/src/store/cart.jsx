@@ -73,6 +73,7 @@ export function CartProvider({ children }) {
       count: items.length,
       qtyOf,
       add: (menu) => dispatch({ type: 'add', menu }),
+      addMany: (entries) => dispatch({ type: 'addMany', entries }),
       inc: (menu) => dispatch({ type: 'inc', menu }),
       dec: (menu) => dispatch({ type: 'dec', menu }),
       remove: (slug) => dispatch({ type: 'remove', slug }),
