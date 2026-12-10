@@ -1,0 +1,271 @@
+{
+  "trained_at": "2026-12-09T10:29:22+00:00",
+  "dataset": "SmSA (IndoNLU), split resmi",
+  "selected": "tfidf_logreg",
+  "labels": [
+    "positive",
+    "neutral",
+    "negative"
+  ],
+  "n_train_clean": 10919,
+  "n_valid": 1260,
+  "n_test": 500,
+  "removed": {
+    "duplicates": 67,
+    "overlap_with_valid": 14
+  },
+  "sklearn_version": "1.9.1",
+  "length_only_baseline_test": {
+    "macro_f1": 0.3416,
+    "accuracy": 0.344,
+    "f1_per_class": {
+      "positive": 0.3671,
+      "neutral": 0.3361,
+      "negative": 0.3216
+    }
+  },
+  "models": {
+    "tfidf_complementnb": {
+      "best_params": {
+        "alpha": 0.1
+      },
+      "valid_macro_f1": 0.8088,
+      "cv_macro_f1_mean": 0.8021,
+      "cv_macro_f1_std": 0.0084,
+      "test": {
+        "macro_f1": 0.6179,
+        "accuracy": 0.664,
+        "f1_per_class": {
+          "positive": 0.5882,
+          "neutral": 0.5098,
+          "negative": 0.7557
+        }
+      },
+      "test_food_subset": {
+        "n": 140,
+        "macro_f1": 0.6941,
+        "accuracy": 0.75,
+        "f1_per_class": {
+          "positive": 0.75,
+          "neutral": 0.5455,
+          "negative": 0.7869
+        }
+      },
+      "confusion_matrix": [
+        [
+          95,
+          24,
+          89
+        ],
+        [
+          16,
+          39,
+          33
+        ],
+        [
+          4,
+          2,
+          198
+        ]
+      ],
+      "tuning": [
+        {
+          "params": {
+            "alpha": 0.1
+          },
+          "valid_macro_f1": 0.8088
+        },
+        {
+          "params": {
+            "alpha": 0.3
+          },
+          "valid_macro_f1": 0.8023
+        },
+        {
+          "params": {
+            "alpha": 1.0
+          },
+          "valid_macro_f1": 0.7774
+        }
+      ]
+    },
+    "tfidf_logreg": {
+      "best_params": {
+        "C": 20,
+        "class_weight": "balanced"
+      },
+      "valid_macro_f1": 0.8597,
+      "cv_macro_f1_mean": 0.8589,
+      "cv_macro_f1_std": 0.0077,
+      "test": {
+        "macro_f1": 0.7592,
+        "accuracy": 0.798,
+        "f1_per_class": {
+          "positive": 0.8257,
+          "neutral": 0.6154,
+          "negative": 0.8365
+        }
+      },
+      "test_food_subset": {
+        "n": 140,
+        "macro_f1": 0.7838,
+        "accuracy": 0.85,
+        "f1_per_class": {
+          "positive": 0.8732,
+          "neutral": 0.6087,
+          "negative": 0.8696
+        }
+      },
+      "confusion_matrix": [
+        [
+          154,
+          15,
+          39
+        ],
+        [
+          9,
+          48,
+          31
+        ],
+        [
+          2,
+          5,
+          197
+        ]
+      ],
+      "tuning": [
+        {
+          "params": {
+            "C": 1,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.8529
+        },
+        {
+          "params": {
+            "C": 1,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.8379
+        },
+        {
+          "params": {
+            "C": 5,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.8509
+        },
+        {
+          "params": {
+            "C": 5,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.8593
+        },
+        {
+          "params": {
+            "C": 20,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.847
+        },
+        {
+          "params": {
+            "C": 20,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.8597
+        }
+      ]
+    },
+    "tfidf_linearsvc": {
+      "best_params": {
+        "C": 0.5,
+        "class_weight": "balanced"
+      },
+      "valid_macro_f1": 0.8577,
+      "cv_macro_f1_mean": 0.8595,
+      "cv_macro_f1_std": 0.0096,
+      "test": {
+        "macro_f1": 0.7676,
+        "accuracy": 0.808,
+        "f1_per_class": {
+          "positive": 0.8316,
+          "neutral": 0.6225,
+          "negative": 0.8486
+        }
+      },
+      "test_food_subset": {
+        "n": 140,
+        "macro_f1": 0.7726,
+        "accuracy": 0.85,
+        "f1_per_class": {
+          "positive": 0.8671,
+          "neutral": 0.5714,
+          "negative": 0.8793
+        }
+      },
+      "confusion_matrix": [
+        [
+          158,
+          14,
+          36
+        ],
+        [
+          11,
+          47,
+          30
+        ],
+        [
+          3,
+          2,
+          199
+        ]
+      ],
+      "tuning": [
+        {
+          "params": {
+            "C": 0.1,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.8392
+        },
+        {
+          "params": {
+            "C": 0.1,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.8443
+        },
+        {
+          "params": {
+            "C": 0.5,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.8501
+        },
+        {
+          "params": {
+            "C": 0.5,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.8577
+        },
+        {
+          "params": {
+            "C": 1,
+            "class_weight": null
+          },
+          "valid_macro_f1": 0.8513
+        },
+        {
+          "params": {
+            "C": 1,
+            "class_weight": "balanced"
+          },
+          "valid_macro_f1": 0.852
+        }
+      ]
+    }
+  }
+}
