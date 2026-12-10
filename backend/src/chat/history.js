@@ -3,6 +3,11 @@ import { ApiError } from '../lib/ApiError.js';
 
 const MESSAGE_COLUMNS = 'id, role, content, intent, confidence, route, action, recommendation, degraded, created_at';
 const MENU_COLUMNS = 'slug, name, category, description, price, unit, min_qty, is_available, sort_order';
+const DEFAULT_IDLE_HOURS = 24;
+
+export function idleCutoff(now = Date.now(), hours = Number(process.env.CHAT_SESSION_IDLE_HOURS) || DEFAULT_IDLE_HOURS) {
+  return new Date(now - hours * 60 * 60 * 1000).toISOString();
+}
 
 function dbUnavailable() {
   return new ApiError(503, 'SERVICE_UNAVAILABLE', 'Riwayat chat belum dapat diakses.');
@@ -39,6 +44,7 @@ export const supabaseChatStore = {
         .select('id')
         .eq('id', sessionId)
         .gt('expires_at', new Date().toISOString())
+        .gt('last_message_at', idleCutoff())
         .maybeSingle(),
     );
   },

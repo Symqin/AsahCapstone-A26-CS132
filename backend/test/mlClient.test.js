@@ -52,3 +52,12 @@ describe('mlClient', () => {
     assert.equal(await checkMlHealth(async () => { throw new Error('x'); }), 'down');
   });
 });
+
+describe('masa aktif sesi chat', () => {
+  it('sesi dianggap tidak aktif setelah 24 jam tanpa pesan (bisa diatur lewat env)', async () => {
+    const { idleCutoff } = await import('../src/chat/history.js');
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    assert.equal(idleCutoff(now), '2026-12-09T12:00:00.000Z');
+    assert.equal(idleCutoff(now, 2), '2026-12-10T10:00:00.000Z');
+  });
+});

@@ -12,7 +12,7 @@ Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 ve
 - Menu dikenali dengan `slug` yang unik dan permanen.
 - Harga dan nilai uang berupa bilangan bulat rupiah. Harga pesanan dihitung ulang di server dari tabel `menus`.
 - Tanggal menggunakan `YYYY-MM-DD`, jam `HH:mm` menurut WIB, dan timestamp ISO 8601 dengan offset.
-- Data identitas pemesan dari formulir tidak disimpan oleh endpoint pesanan. Pesan chat dapat dipulihkan selama 30 hari sejak pesan terakhir. Setelah itu sesi tidak dapat dipakai lagi; jadwal pembersihan harian menghapus baris kedaluwarsa setelah scheduler dikonfigurasi.
+- Data identitas pemesan dari formulir tidak disimpan oleh endpoint pesanan. Percakapan chat hanya dapat dilanjutkan dan dipulihkan selama **24 jam sejak pesan terakhir**; setelah itu pelanggan memulai sesi baru. Baris chat tetap tersimpan di database sampai 30 hari sejak pesan terakhir (retensi untuk evaluasi), lalu dihapus oleh jadwal pg_cron `dk-cleanup-chat-harian` (03.00 WIB, `backend/supabase/cron.sql`).
 - Endpoint publik tidak memerlukan autentikasi. Endpoint Admin adalah fitur tambahan dan memakai `Authorization: Bearer <token>`.
 
 ### Cara membaca kontrak
@@ -33,7 +33,7 @@ Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 ve
 | `GET` | `/api/v1/menus/{slug}` | Detail menu. |
 | `POST` | `/api/v1/orders/whatsapp-link` | Validasi pesanan dan buat tautan WhatsApp. Pesanan tidak disimpan dan pembayaran tidak diproses. |
 | `POST` | `/api/v1/chat` | Kirim pesan ke Dee Bot; pesan dan jawaban disimpan dalam sesi. |
-| `GET` | `/api/v1/chat/{sessionId}/messages` | Pulihkan riwayat sesi chat yang belum kedaluwarsa. |
+| `GET` | `/api/v1/chat/{sessionId}/messages` | Pulihkan riwayat sesi chat yang masih aktif (≤24 jam sejak pesan terakhir). |
 | `POST` | `/api/v1/admin/session` | Login pemilik (fitur tambahan). |
 | `POST` | `/api/v1/menus` | Tambah menu (fitur tambahan). |
 | `PATCH` | `/api/v1/menus/{slug}` | Ubah sebagian data menu (fitur tambahan). |
@@ -264,11 +264,11 @@ Request:
 }
 ```
 
-`sessionId` opsional. Jika tidak dikirim, server membuat UUID untuk sesi baru. Jika dikirim, sesi harus masih ada dan belum kedaluwarsa. Antarmuka menyimpan UUID tersebut di `localStorage` dan mengirimkannya pada pesan berikutnya. `message` wajib, panjang 1–500 karakter. Frontend tidak mengirim `history`; Express memuat paling banyak 10 pesan terakhir dari database.
+`sessionId` opsional. Jika tidak dikirim, server membuat UUID untuk sesi baru. Jika dikirim, sesi harus masih ada dan aktif, yaitu pesan terakhirnya belum lewat 24 jam. Antarmuka menyimpan UUID tersebut di `localStorage` dan mengirimkannya pada pesan berikutnya. `message` wajib, panjang 1–500 karakter. Frontend tidak mengirim `history`; Express memuat paling banyak 10 pesan terakhir dari database.
 
 | Field request | Wajib | Tipe dan batas | Keterangan |
 |---|---|---|---|
-| `sessionId` | Tidak | UUID | ID sesi sebelumnya. Tanpa field ini, server membuat sesi baru. Sesi tidak dikenal atau kedaluwarsa menghasilkan `404 SESSION_NOT_FOUND`. |
+| `sessionId` | Tidak | UUID | ID sesi sebelumnya. Tanpa field ini, server membuat sesi baru. Sesi tidak dikenal, tidak aktif lebih dari 24 jam, atau kedaluwarsa menghasilkan `404 SESSION_NOT_FOUND`. |
 | `message` | Ya | String, 1–500 karakter | Pesan terbaru dari pelanggan. |
 
 Alur: Express memvalidasi input, membaca sampai 10 pesan sebelumnya dan menu yang tersedia, mengirim konteks ke FastAPI, lalu menyimpan pesan pelanggan dan jawaban Dee Bot di Supabase. Riwayat diurutkan dari yang paling lama ke paling baru saat dikirim ke AI. Data chat tidak menyimpan nama, nomor telepon, atau alamat dari formulir pemesanan.
@@ -358,7 +358,7 @@ Kegagalan LLM atau timeout sekitar 10 detik menghasilkan fallback `200`. FastAPI
 
 Memulihkan pesan yang tersimpan untuk sesi milik browser tersebut. UUID sesi menjadi pengenal akses; siapa pun yang memperoleh ID dapat membaca riwayatnya. Frontend tidak mengirim kredensial pengguna, jadi simpan ID secara lokal dan jangan menaruhnya di log atau membagikannya. Jangan memasukkan informasi pembayaran, kata sandi, atau data sensitif ke chat.
 
-Query `limit` opsional, default `20`, maksimum `50`. Server memilih hingga `limit` pesan terbaru lalu mengurutkannya dari yang terlama ke terbaru agar frontend dapat langsung menggambar percakapan. Hanya pesan dalam sesi yang belum kedaluwarsa yang dapat diambil.
+Query `limit` opsional, default `20`, maksimum `50`. Server memilih hingga `limit` pesan terbaru lalu mengurutkannya dari yang terlama ke terbaru agar frontend dapat langsung menggambar percakapan. Hanya pesan dalam sesi yang masih aktif (≤24 jam sejak pesan terakhir) yang dapat diambil.
 
 ```json
 {
@@ -405,7 +405,7 @@ Query `limit` opsional, default `20`, maksimum `50`. Server memilih hingga `limi
 
 ### Masa simpan riwayat
 
-Pesan disimpan pada tabel privat `chat_messages` yang terhubung ke `chat_sessions`. Sesi hanya dapat dipakai selama 30 hari sejak pesan terakhir; setiap pesan baru memperpanjang masa sesi menjadi 30 hari. Setelah scheduler dikonfigurasi, pembersihan harian menghapus sesi kedaluwarsa; foreign key lalu menghapus seluruh pesannya. Baris expired mungkin tetap tersimpan sampai jadwal cleanup berikutnya, tetapi endpoint harus menolaknya setelah tanggal kedaluwarsa. Tabel chat hanya boleh diakses backend menggunakan `SUPABASE_SECRET_KEY`; key ini tidak boleh dikirim ke frontend. Detail skema ada di [`../../backend/supabase/schema.sql`](../../backend/supabase/schema.sql).
+Pesan disimpan pada tabel privat `chat_messages` yang terhubung ke `chat_sessions`. Ada dua batas waktu. **Masa aktif**: sesi hanya dapat dilanjutkan dan dipulihkan selama 24 jam sejak pesan terakhir (env `CHAT_SESSION_IDLE_HOURS`, default 24); setelah itu endpoint menjawab `404 SESSION_NOT_FOUND` dan frontend memulai sesi baru. **Retensi**: baris tetap tersimpan sampai `expires_at`, yaitu 30 hari sejak pesan terakhir, untuk evaluasi chatbot; jadwal pg_cron `dk-cleanup-chat-harian` (03.00 WIB, `backend/supabase/cron.sql`) menghapus sesi kedaluwarsa dan foreign key menghapus seluruh pesannya. Tabel chat hanya boleh diakses backend menggunakan `SUPABASE_SECRET_KEY`; key ini tidak boleh dikirim ke frontend. Detail skema ada di [`../../backend/supabase/schema.sql`](../../backend/supabase/schema.sql).
 
 ### Layanan AI internal
 
@@ -553,7 +553,7 @@ Sukses membuat menu mengembalikan `201` dengan `{ "data": <Menu> }`. Slug duplik
 | `RATE_LIMITED` | 429 | Klien melewati batas request; periksa `Retry-After` sebelum mencoba lagi. |
 | `INTERNAL_ERROR` | 500 | Terjadi kesalahan tak terduga pada backend. |
 | `SERVICE_UNAVAILABLE` | 503 | Dependensi database yang diperlukan, seperti Supabase, belum tersedia. |
-| `SESSION_NOT_FOUND` | 404 | Sesi chat tidak ditemukan atau sudah kedaluwarsa. |
+| `SESSION_NOT_FOUND` | 404 | Sesi chat tidak ditemukan, tidak aktif lebih dari 24 jam, atau sudah kedaluwarsa. |
 | `AI_UNAVAILABLE` | 503 | FastAPI atau classifier yang diperlukan untuk chat tidak tersedia. |
 | `NOT_FOUND` | — | Kode umum yang disediakan enum skema `Error`; operasi dalam kontrak ini memakai kode lebih spesifik `MENU_NOT_FOUND`. |
 
