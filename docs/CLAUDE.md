@@ -134,7 +134,8 @@ pytest
 | `ML_SERVICE_URL` | backend | URL FastAPI internal |
 | `INTERNAL_API_KEY` | backend + FastAPI | key bersama untuk header `X-Internal-Key`; rahasia server |
 | `ML_SERVICE_TIMEOUT_MS` | backend | batas waktu panggilan FastAPI; default `15000` |
-| `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
+| `TRUST_PROXY` | backend | jumlah proxy di depan Express (default `1`) agar rate limit membaca IP asli |
+| `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL`, `LLM_MODEL_BACKUP` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
 | `LLM_TIMEOUT_MS` | FastAPI | batas waktu LLM; default `10000` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` | backend | hanya untuk halaman admin (tambahan) |
 
@@ -290,7 +291,7 @@ Pakai `\n` sungguhan (bukan `\\n`) lalu `encodeURIComponent` sekali. Buka dengan
 3. Express membaca hingga 10 pesan sebelumnya dan menu tersedia dari Supabase.
 4. Express memanggil FastAPI melalui `POST /v1/chat` dengan `X-Internal-Key`. FastAPI tidak menerima session ID, tidak menyimpan percakapan, dan bekerja hanya dari request tersebut.
 5. Classifier mengenali salah satu dari tujuh intent. `sapaan` dan `di_luar_konteks` memakai template; intent menu/pemesanan memakai konteks dan routing sesuai aturan di bawah.
-6. Rekomendasi dan total dihitung di kode dari data menu, bukan ditebak LLM. Action `open_order_form` membuka alur pemesanan; `contact_owner` mengarahkan keluhan ke pemilik.
+6. Rekomendasi dan total dihitung di kode dari data menu, bukan ditebak LLM. Action `add_to_cart` (pemesanan dan rekomendasi) membawa usulan isi keranjang `[{ slug, quantity }]` yang baru masuk keranjang setelah pelanggan mengeklik; `contact_owner` mengarahkan keluhan ke pemilik.
 7. Express menyimpan pesan user dan jawaban assistant di Supabase, lalu mengembalikan response. Jika database gagal, jangan mengaku pesan tersimpan; kembalikan 503.
 8. React menyimpan session ID di localStorage dan memulihkan riwayat via `GET /api/v1/chat/{sessionId}/messages`.
 

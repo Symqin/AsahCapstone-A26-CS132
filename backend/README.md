@@ -12,7 +12,7 @@ npm run dev
 
 API lokal tersedia di `http://localhost:3000/api/v1`.
 
-Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test tidak membutuhkan Supabase karena environment database dikosongkan saat test berjalan.
+Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test tidak membutuhkan Supabase maupun FastAPI: environment database dikosongkan, dan route chat dites dengan store serta klien ML tiruan.
 
 ## Environment
 
@@ -23,6 +23,7 @@ Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test
 - `SUPABASE_SECRET_KEY` hanya untuk akses server ke tabel chat privat. Jangan kirim ke frontend, jangan beri awalan `VITE_`, dan jangan commit `.env`.
 - `ML_SERVICE_URL` menunjuk FastAPI internal; `INTERNAL_API_KEY` harus sama pada backend dan FastAPI serta dikirim lewat `X-Internal-Key`.
 - `ML_SERVICE_TIMEOUT_MS` membatasi waktu Express menunggu FastAPI. Credential provider LLM berada di environment FastAPI, bukan di Express.
+- `TRUST_PROXY` jumlah proxy di depan Express (default `1`, sesuai hosting seperti Render) supaya rate limit membaca IP asli pengunjung. Isi `0` kalau Express diakses langsung.
 
 ## Menyiapkan Supabase
 
@@ -51,7 +52,21 @@ Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) da
 | `GET` | `/api/v1/menus` | Aktif jika Supabase dan tabel `menus` tersedia. |
 | `GET` | `/api/v1/menus/{slug}` | Aktif jika Supabase dan tabel `menus` tersedia. |
 | `POST` | `/api/v1/orders/whatsapp-link` | Scaffold; belum mengimplementasikan validasi dan generator WhatsApp. |
-| `POST` | `/api/v1/chat` | Scaffold 503; target kontrak menyimpan pesan dan memanggil FastAPI. |
-| `GET` | `/api/v1/chat/{sessionId}/messages` | Belum dibuat; target kontrak memulihkan riwayat sampai 50 pesan. |
+| `POST` | `/api/v1/chat` | Aktif jika Supabase dan FastAPI tersedia. Rate limit 20 request/menit/IP. |
+| `GET` | `/api/v1/chat/{sessionId}/messages` | Aktif; default 20, maksimum 50 pesan. Rate limit 60 request/menit/IP. |
 
-Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), sementara perincian FastAPI ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md). Skema database sudah menyiapkan tabel chat, tetapi route chat, validasi, penyimpanan, dan cleanup scheduler belum berjalan sampai implementasinya dibuat.
+Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), sementara perincian FastAPI ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md). Cleanup scheduler harian belum dijadwalkan.
+
+### Alur chat di Express
+
+| File | Tugas |
+|---|---|
+| `src/routes/chat.js` | Validasi body, cek sesi, susun history dan konteks menu, panggil FastAPI, simpan, balas |
+| `src/chat/mlClient.js` | `POST /v1/chat` ke FastAPI dengan `X-Internal-Key` dan timeout; gagal apa pun menjadi `503 AI_UNAVAILABLE`. Juga dipakai `/health` (`ml: ok` bila model termuat) |
+| `src/chat/history.js` | Akses `chat_sessions` dan `chat_messages` lewat klien admin; sesi baru dihapus lagi bila penyimpanan gagal |
+| `src/chat/mapper.js` | Ubah respons FastAPI ke bentuk publik: `action` string menjadi `{ type: "add_to_cart", items: [{ slug, quantity }] }` (slug tidak dikenal/tidak tersedia dibuang, maks 6) atau `{ type: "contact_owner" }` |
+| `src/middleware/rateLimit.js` | Rate limit per IP di memori (cukup untuk satu instance) |
+
+Usulan keranjang disimpan di kolom `chat_messages.action`, jadi riwayat chat menampilkan kartu yang sama tanpa migrasi database.
+
+Menjalankan bersama FastAPI secara lokal: jalankan `ml-service` di port 8000 dengan `INTERNAL_API_KEY` yang sama, lalu isi `ML_SERVICE_URL=http://localhost:8000` dan `INTERNAL_API_KEY` di `.env` backend. Tanpa key LLM, pertanyaan menu tetap dijawab dengan fallback (`degraded: true`).

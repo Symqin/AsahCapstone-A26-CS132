@@ -1,53 +1,91 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { normalizeQty, stepOf } from '../lib/cart.js';
 import { formatRupiah } from '../lib/format.js';
-import { navigate } from '../lib/router.jsx';
+import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useCart } from '../store/cart.jsx';
 import { useChat } from '../store/chat.jsx';
 import { useMenus } from '../store/menus.jsx';
+import Stepper from './Stepper.jsx';
 
 const SARAN = ['Minimal order', 'Info pengantaran', 'Harga tumpeng'];
 
-function Rekomendasi({ recommendation, onDone }) {
+function usulanDari(msg) {
+  if (msg.action?.type === 'add_to_cart' && msg.action.items?.length) return msg.action.items;
+  return msg.recommendation?.items ?? [];
+}
+
+function UsulanKeranjang({ items, preselect, onDone }) {
   const { bySlug } = useMenus();
   const cart = useCart();
-  const items = recommendation.items ?? [];
+  const rows = items
+    .map((item) => ({ menu: bySlug[item.slug], quantity: item.quantity }))
+    .filter((row) => row.menu && row.menu.available !== false);
+  const [state, setState] = useState(() =>
+    Object.fromEntries(
+      rows.map((row) => [row.menu.slug, { qty: normalizeQty(row.quantity, row.menu), picked: preselect || rows.length === 1 }]),
+    ),
+  );
+  const [done, setDone] = useState(false);
+
+  if (!rows.length) return null;
+
+  const picked = rows.filter((row) => state[row.menu.slug]?.picked);
+  const total = picked.reduce((sum, row) => sum + row.menu.price * state[row.menu.slug].qty, 0);
+  const update = (slug, patch) => setState((prev) => ({ ...prev, [slug]: { ...prev[slug], ...patch } }));
 
   function masukkan() {
-    for (const item of items) {
-      const menu = bySlug[item.slug];
-      if (!menu) continue;
-      cart.add(menu);
-      let qty = Math.max(menu.minimumOrder, cart.qtyOf(item.slug));
-      const step = menu.minimumOrder >= 20 ? 5 : 1;
-      while (qty < item.quantity) {
-        cart.inc(menu);
-        qty += step;
-      }
-    }
+    cart.addMany(picked.map((row) => ({ menu: row.menu, quantity: state[row.menu.slug].qty })));
+    setDone(true);
     onDone();
     cart.openPanel();
   }
 
   return (
     <div className="bot-reco">
-      {items.map((item) => {
-        const menu = bySlug[item.slug];
+      {rows.map(({ menu }) => {
+        const { qty, picked: isPicked } = state[menu.slug];
+        const step = stepOf(menu);
         return (
-          <div key={item.slug} className="bot-reco-item">
-            {menu?.imageUrl ? <img src={menu.imageUrl} alt="" /> : <span className="bot-reco-ph" />}
-            <div>
-              <strong>{item.name ?? menu?.name}</strong>
+          <div key={menu.slug} className={`bot-reco-item${isPicked ? ' is-picked' : ''}`}>
+            {rows.length > 1 ? (
+              <label className="bot-reco-pick">
+                <input
+                  type="checkbox"
+                  className="bot-reco-check"
+                  checked={isPicked}
+                  onChange={(event) => update(menu.slug, { picked: event.target.checked })}
+                  aria-label={`Pilih ${menu.name}`}
+                  disabled={done}
+                />
+              </label>
+            ) : null}
+            {menu.imageUrl ? <img src={menu.imageUrl} alt="" /> : <span className="bot-reco-ph" />}
+            <div className="bot-reco-info">
+              <strong>{menu.name}</strong>
               <span>
-                {item.quantity} {menu?.priceUnit ?? ''} × {formatRupiah(item.unitPrice ?? menu?.price ?? 0)} ={' '}
-                {formatRupiah(item.subtotal ?? (menu?.price ?? 0) * item.quantity)}
+                {qty} {menu.priceUnit} × {formatRupiah(menu.price)} = {formatRupiah(menu.price * qty)}
               </span>
+              {!done ? (
+                <Stepper
+                  variant="light"
+                  value={qty}
+                  label={menu.name}
+                  onInc={() => update(menu.slug, { qty: qty + step, picked: true })}
+                  onDec={() => update(menu.slug, { qty: Math.max(menu.minimumOrder, qty - step) })}
+                />
+              ) : null}
             </div>
           </div>
         );
       })}
-      <p className="bot-reco-note">Estimasi {formatRupiah(recommendation.estimatedTotal ?? 0)}. Harga akhir dikonfirmasi pemilik.</p>
-      <button type="button" className="btn btn-primary" onClick={masukkan}>
-        Masukkan {items.length} menu ke keranjang
+      <p className="bot-reco-note">
+        {picked.length
+          ? `Estimasi ${formatRupiah(total)}. `
+          : 'Pilih menu yang mau dipesan. '}
+        Minimal {rows[0].menu.minimumOrder} porsi per menu. Harga akhir dikonfirmasi pemilik.
+      </p>
+      <button type="button" className="btn btn-primary" onClick={masukkan} disabled={done || picked.length === 0}>
+        {done ? 'Sudah masuk keranjang' : `Masukkan ${picked.length} menu ke keranjang`}
       </button>
     </div>
   );
@@ -91,20 +129,17 @@ export default function ChatPanel() {
           <div key={index} className={`bubble-row ${msg.role === 'user' ? 'from-user' : 'from-bot'}`}>
             <div className={`bubble${msg.isError ? ' is-error' : ''}`}>
               <p>{msg.text}</p>
-              {msg.recommendation?.items?.length ? (
-                <Rekomendasi recommendation={msg.recommendation} onDone={chat.closeChat} />
+              {usulanDari(msg).length ? (
+                <UsulanKeranjang
+                  items={usulanDari(msg)}
+                  preselect={Boolean(msg.recommendation)}
+                  onDone={chat.closeChat}
+                />
               ) : null}
-              {msg.action?.type === 'open_order_form' ? (
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={() => {
-                    chat.closeChat();
-                    navigate('/katalog');
-                  }}
-                >
-                  Buka katalog
-                </button>
+              {msg.action?.type === 'contact_owner' ? (
+                <a className="btn btn-outline btn-sm" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">
+                  Hubungi pemilik di WhatsApp
+                </a>
               ) : null}
             </div>
           </div>

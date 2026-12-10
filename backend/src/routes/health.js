@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { checkMlHealth } from '../chat/mlClient.js';
 import { getSupabaseClient } from '../db/supabase.js';
 
 const router = Router();
@@ -25,10 +26,12 @@ router.get('/', async (_req, res) => {
     db = 'down';
   }
 
+  const ml = await checkMlHealth();
+
   res.json({
     status: 'ok',
     db,
-    ml: 'down',
+    ml,
     time: jakartaTimestamp(),
   });
 });

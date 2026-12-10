@@ -17,7 +17,12 @@ FS = AI Full-Stack Developer, AE = Next-Gen AI Engineer, DS = Data Science Speci
 
 ## Status saat ini
 
-Scaffold backend tersedia dan endpoint katalog terhubung ke Supabase setelah environment serta tabel disiapkan. Route pesanan dan chat masih scaffold; frontend dan layanan FastAPI belum diimplementasikan. Dokumen kontrak mendefinisikan target, bukan jaminan endpoint sudah berjalan.
+- **Frontend** (React + Vite): Beranda, Katalog, keranjang melayang, Detail acara, Terkirim, dan popup Dee Bot dengan kartu usulan keranjang.
+- **Backend** (Express): health, katalog dari Supabase, chat dan riwayat chat (memanggil FastAPI, menyimpan ke Supabase). `POST /api/v1/orders/whatsapp-link` masih stub 503; sementara Detail acara menyusun pesan WhatsApp di browser.
+- **ml-service** (FastAPI): classifier intent TF-IDF + Logistic Regression, routing template/rule/LLM, rekomendasi, pemesanan lewat chat (`add_to_cart`), dan fallback saat LLM gagal.
+- **Belum**: deploy online, endpoint `whatsapp-link`, jadwal cleanup chat 30 hari, halaman admin (tambahan).
+
+Dokumen kontrak mendefinisikan target; cek README tiap komponen untuk status rinci.
 
 Rancangan chat menyimpan pesan di tabel Supabase privat selama maksimal 30 hari setelah pesan terakhir. Express mengelola sesi dan memanggil FastAPI yang stateless dengan hingga 10 pesan konteks. Image menu disimpan di bucket Supabase Storage `menu-images`; database hanya menyimpan URL-nya.
 

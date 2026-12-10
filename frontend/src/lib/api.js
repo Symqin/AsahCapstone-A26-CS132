@@ -48,6 +48,10 @@ export function createWhatsAppLink(order) {
   return request('/orders/whatsapp-link', { method: 'POST', body: order });
 }
 
+export function getChatHistory(sessionId, signal) {
+  return request(`/chat/${encodeURIComponent(sessionId)}/messages?limit=20`, { signal });
+}
+
 export function sendChat({ message, sessionId }) {
   return request('/chat', { method: 'POST', body: sessionId ? { message, sessionId } : { message } });
 }

@@ -93,7 +93,7 @@ describe('error umum', () => {
     assert.equal(body.error.code, 'BAD_REQUEST');
   });
 
-  it('chat dan pesanan masih stub 503', async () => {
+  it('chat 503 tanpa konfigurasi; pesanan masih stub 503', async () => {
     const chat = await postJson('/chat', JSON.stringify({ message: 'halo' }));
     const order = await postJson('/orders/whatsapp-link', '{}');
     assert.equal(chat.status, 503);

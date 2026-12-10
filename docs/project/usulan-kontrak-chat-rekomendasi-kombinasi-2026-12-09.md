@@ -1,6 +1,6 @@
 # Usulan kontrak: rekomendasi Dee Bot berupa kombinasi menu + tombol keranjang
 
-Status: **usulan, menunggu persetujuan FS** (Express + FE). Implementasi sisi ml-service ada di branch `feat/chat-recommend-combo` (dibuat dari `feat/chat-add-to-cart`), belum di-push.
+Status: **diterapkan di Express + FE pada branch `feat/integrasi-chat`, menunggu review PR tim FS**; ml-service sudah di `main`. Bentuk publik di Express: `action: { type: "add_to_cart", items: [{ slug, quantity }] }`, lihat `docs/api/openapi.yaml`.
 Tanggal: 9 Desember 2026.
 Lanjutan dari [usulan add_to_cart](usulan-kontrak-chat-add-to-cart-2026-12-09.md); usulan itu perlu disetujui lebih dulu.
 
