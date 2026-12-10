@@ -45,11 +45,9 @@ export default function DetailAcara() {
     try {
       window.sessionStorage.setItem(FORM_KEY, JSON.stringify(form));
     } catch {
-      // abaikan
     }
   }, [form]);
 
-  // Keranjang kosong (dan katalog sudah dimuat): kembali ke katalog.
   useEffect(() => {
     if (status === 'ready' && cart.count === 0 && !sending) navigate('/katalog', { replace: true });
   }, [status, cart.count, sending]);
@@ -89,8 +87,6 @@ export default function DetailAcara() {
     };
 
     setSending(true);
-    // Buka tab sekarang (masih dalam klik pengguna) supaya tidak diblokir popup blocker,
-    // lalu arahkan ke wa.me setelah server menjawab.
     const waTab = window.open('', '_blank');
     if (waTab) waTab.opener = null;
     const batal = (message) => {
@@ -109,8 +105,6 @@ export default function DetailAcara() {
         return;
       }
       if (error.status === 503 || error.code === 'NETWORK_ERROR') {
-        // Generator di server belum aktif / tidak terjangkau: pakai pesan yang sama
-        // dari harga katalog terbaru supaya pelanggan tetap bisa mengirim pesanan.
         result = { message: pesan, whatsappUrl: waUrl(pesan) };
       } else {
         batal(error.message);
@@ -122,7 +116,6 @@ export default function DetailAcara() {
       window.sessionStorage.setItem(SENT_KEY, JSON.stringify({ message: result.message, whatsappUrl: result.whatsappUrl }));
       window.sessionStorage.removeItem(FORM_KEY);
     } catch {
-      // abaikan
     }
     if (waTab) waTab.location.href = result.whatsappUrl;
     else window.open(result.whatsappUrl, '_blank', 'noopener');

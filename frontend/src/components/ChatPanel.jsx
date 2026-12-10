@@ -17,7 +17,6 @@ function Rekomendasi({ recommendation, onDone }) {
       const menu = bySlug[item.slug];
       if (!menu) continue;
       cart.add(menu);
-      // Naikkan sampai jumlah yang disarankan, mengikuti kelipatan stepper.
       let qty = Math.max(menu.minimumOrder, cart.qtyOf(item.slug));
       const step = menu.minimumOrder >= 20 ? 5 : 1;
       while (qty < item.quantity) {
@@ -54,7 +53,6 @@ function Rekomendasi({ recommendation, onDone }) {
   );
 }
 
-/** Dee Bot sebagai popup: panel kanan bawah (desktop), layar penuh (mobile). */
 export default function ChatPanel() {
   const chat = useChat();
   const listRef = useRef(null);
@@ -68,7 +66,6 @@ export default function ChatPanel() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat.open]);
 
   useEffect(() => {

@@ -15,7 +15,7 @@ const JENIS_ACARA = ['Arisan', 'Syukuran', 'Rapat kantor', "Jum'at berkah", 'Ula
 const LANGKAH = [
   ['01', 'Tambah ke keranjang', 'Pilih beberapa menu sekaligus. Jumlah minimum terisi otomatis.'],
   ['02', 'Isi detail acara', 'Nama, nomor WhatsApp, tanggal, jam, dan alamat. Cukup sekali.'],
-  ['03', 'Cek & kirim WhatsApp', 'Lihat pratinjau pesan, lalu kirim ke nomor Dee Kitchen.'],
+  ['03', 'Kirim ke WhatsApp', 'Pratinjau pesan tampil di detail acara, lalu kirim ke nomor Dee Kitchen.'],
   ['04', 'Tunggu konfirmasi', 'Pemilik membalas harga akhir, ongkir, dan jadwal antar.'],
 ];
 

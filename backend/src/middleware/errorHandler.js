@@ -22,7 +22,6 @@ export function errorHandler(error, req, res, _next) {
   }
 
   if (!(error instanceof ApiError)) {
-    // Jangan log body request: bisa berisi isi chat atau data pemesan.
     console.error(`[${req.method} ${req.path}]`, error);
   }
 

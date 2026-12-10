@@ -1,4 +1,3 @@
-/** Stepper Figma: variant dark (kartu menu) | light (keranjang). */
 export default function Stepper({ variant = 'dark', value, onInc, onDec, label }) {
   return (
     <div className={`stepper stepper-${variant}`} role="group" aria-label={`Jumlah ${label}`}>

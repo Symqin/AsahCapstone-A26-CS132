@@ -1,4 +1,3 @@
-/** Field Figma: label, kotak isian, error (border oranye tua + pesan role="alert"), hint. */
 export default function Field({ id, label, error, hint, as = 'input', className = '', ...props }) {
   const Control = as;
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;

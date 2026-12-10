@@ -16,7 +16,6 @@ function readSession() {
   }
 }
 
-/** State Dee Bot: popup terbuka/tertutup, draf pesan, dan riwayat selama halaman terbuka. */
 export function ChatProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -34,7 +33,6 @@ export function ChatProvider({ children }) {
       try {
         if (data.sessionId) window.localStorage.setItem(SESSION_KEY, data.sessionId);
       } catch {
-        // abaikan
       }
       setMessages((prev) => [
         ...prev,
@@ -65,8 +63,6 @@ export function ChatProvider({ children }) {
       },
       closeChat: () => setOpen(false),
     }),
-    // send memakai state terbaru lewat setter; cukup dihitung ulang saat state berubah.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [open, draft, messages, sending],
   );
 

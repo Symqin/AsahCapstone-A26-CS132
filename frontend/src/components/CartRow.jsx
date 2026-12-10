@@ -2,7 +2,6 @@ import { formatRupiah } from '../lib/format.js';
 import { useCart } from '../store/cart.jsx';
 import Stepper from './Stepper.jsx';
 
-/** CartRow Figma: foto 56px, nama, subtotal, stepper light, link Hapus. */
 export default function CartRow({ line }) {
   const cart = useCart();
   return (

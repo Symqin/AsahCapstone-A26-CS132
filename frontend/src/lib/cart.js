@@ -1,8 +1,13 @@
-// Aturan keranjang (docs/CLAUDE.md §7.3), terpisah dari React supaya bisa dites.
 
-/** Kelipatan stepper: 5 untuk menu minimum >= 20, 1 untuk menu satuan (docs/CLAUDE.md §7.3). */
 export function stepOf(menu) {
   return menu.minimumOrder >= 20 ? 5 : 1;
+}
+
+export function normalizeQty(quantity, menu) {
+  const min = menu.minimumOrder;
+  if (quantity <= min) return min;
+  const step = stepOf(menu);
+  return min + Math.ceil((quantity - min) / step) * step;
 }
 
 export function reducer(items, action) {
@@ -19,7 +24,6 @@ export function reducer(items, action) {
       return items.flatMap((item) => {
         if (item.slug !== action.menu.slug) return [item];
         const next = item.quantity - stepOf(action.menu);
-        // Turun di bawah minimum berarti item dihapus, bukan disimpan di bawah minimum.
         return next < action.menu.minimumOrder ? [] : [{ ...item, quantity: next }];
       });
     case 'remove':

@@ -11,9 +11,7 @@ test('formatRupiah memakai titik ribuan tanpa spasi', () => {
 });
 
 test('localISODate memakai tanggal WIB, bukan UTC', () => {
-  // 18.30 WIB = 11.30 UTC; 23.30 WIB = 16.30 UTC masih tanggal yang sama.
   assert.equal(localISODate(new Date('2026-12-09T16:30:00Z')), '2026-12-09');
-  // 01.00 WIB tanggal 10 = 18.00 UTC tanggal 9.
   assert.equal(localISODate(new Date('2026-12-09T18:00:00Z')), '2026-12-10');
 });
 
@@ -66,18 +64,18 @@ test('errorDariApi memetakan details server ke field form', () => {
 test('susunPesan mengikuti format §7.6', () => {
   const lines = [
     { name: 'Nasi Box Ayam Bakar', quantity: 30, unit: 'porsi', subtotal: 900000 },
-    { name: 'Tumpeng Mini', quantity: 2, unit: 'pcs', subtotal: 80000 },
+    { name: 'Tumpeng Mini', quantity: 20, unit: 'porsi', subtotal: 800000 },
   ];
-  const pesan = susunPesan({ lines, total: 980000, form: { ...formValid, notes: 'sambal dipisah' } });
+  const pesan = susunPesan({ lines, total: 1700000, form: { ...formValid, notes: 'sambal dipisah' } });
   assert.equal(
     pesan,
     [
       'Halo Dee Kitchen, saya mau pesan:',
       '',
       '1. Nasi Box Ayam Bakar × 30 porsi = Rp900.000',
-      '2. Tumpeng Mini × 2 pcs = Rp80.000',
+      '2. Tumpeng Mini × 20 porsi = Rp800.000',
       '',
-      'Estimasi total: Rp980.000',
+      'Estimasi total: Rp1.700.000',
       '',
       'Nama: Ibu Sari',
       'WhatsApp: 6281234567890',
@@ -88,7 +86,7 @@ test('susunPesan mengikuti format §7.6', () => {
       'Mohon konfirmasi ketersediaan, harga akhir, dan ongkos kirimnya. Terima kasih.',
     ].join('\n'),
   );
-  const pickup = susunPesan({ lines, total: 980000, form: { ...formValid, fulfillment: 'pickup' } });
+  const pickup = susunPesan({ lines, total: 1700000, form: { ...formValid, fulfillment: 'pickup' } });
   assert.match(pickup, /Pengambilan: Ambil sendiri\n/);
   assert.doesNotMatch(pickup, /Catatan/);
 });

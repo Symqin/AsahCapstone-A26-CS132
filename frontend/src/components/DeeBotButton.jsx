@@ -1,6 +1,5 @@
 import { useChat } from '../store/chat.jsx';
 
-/** Tombol Dee Bot melayang (kanan bawah); membuka popup, bukan pindah halaman. */
 export default function DeeBotButton() {
   const chat = useChat();
   if (chat.open) return null;

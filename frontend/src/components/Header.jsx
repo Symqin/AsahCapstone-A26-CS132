@@ -26,7 +26,6 @@ function CartButton() {
   );
 }
 
-/** Ikon Dee Bot di header mobile (di desktop memakai tombol melayang). */
 function ChatButton() {
   const chat = useChat();
   return (
@@ -45,7 +44,6 @@ const NAV = [
   { label: 'Kontak', to: '/#kontak' },
 ];
 
-/** Header utama (Beranda, Katalog, Dee Bot). */
 export function SiteHeader({ path, tagline }) {
   return (
     <header className="site-header">
@@ -78,7 +76,6 @@ export function SiteHeader({ path, tagline }) {
   );
 }
 
-/** Header alur pesanan (Detail acara): kembali, brand, langkah. */
 export function FlowHeader({ step }) {
   return (
     <header className="site-header flow-header">
@@ -91,7 +88,6 @@ export function FlowHeader({ step }) {
   );
 }
 
-/** Header sederhana (Terkirim): brand di tengah. */
 export function SimpleHeader() {
   return (
     <header className="site-header simple-header">

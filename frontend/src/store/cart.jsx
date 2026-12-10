@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react';
-import { reducer } from '../lib/cart.js';
+import { normalizeQty, reducer } from '../lib/cart.js';
 import { useMenus } from './menus.jsx';
 
 export { stepOf } from '../lib/cart.js';
@@ -27,12 +27,9 @@ export function CartProvider({ children }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
-      // Penyimpanan diblokir browser; keranjang tetap jalan selama halaman terbuka.
     }
   }, [items]);
 
-  // Validasi ulang dengan katalog terbaru: buang menu yang tidak ada / tidak tersedia,
-  // dan naikkan jumlah yang di bawah minimum.
   useEffect(() => {
     if (status !== 'ready') return;
     const removed = [];
@@ -42,13 +39,11 @@ export function CartProvider({ children }) {
         removed.push(menu?.name ?? item.slug);
         return [];
       }
-      return [{ ...item, quantity: Math.max(item.quantity, menu.minimumOrder) }];
+      return [{ ...item, quantity: normalizeQty(item.quantity, menu) }];
     });
     const changed = valid.length !== items.length || valid.some((item, i) => item.quantity !== items[i].quantity);
     if (changed) dispatch({ type: 'replace', items: valid });
     if (removed.length) setNotice(`${removed.join(', ')} sedang tidak tersedia dan dihapus dari keranjang.`);
-    // Sengaja hanya saat katalog berubah.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, bySlug]);
 
   const value = useMemo(() => {

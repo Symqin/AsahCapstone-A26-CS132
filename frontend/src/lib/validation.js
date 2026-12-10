@@ -4,7 +4,6 @@ export function tanggalMinimal(today = localISODate()) {
   return addDays(today, 2);
 }
 
-/** Validasi detail acara (docs/CLAUDE.md §7.4). Mengembalikan { field: pesan }. */
 export function validasiDetailAcara(form, today = localISODate()) {
   const errors = {};
   const nama = form.customerName?.trim() ?? '';
@@ -25,7 +24,6 @@ export function validasiDetailAcara(form, today = localISODate()) {
   return errors;
 }
 
-/** Ubah details API (field: "customerPhone", "items.0.quantity") ke error per field form. */
 export function errorDariApi(details = []) {
   const errors = {};
   for (const detail of details) {

@@ -24,13 +24,11 @@ function Routes() {
   const Page = route.page;
   const chat = useChat();
 
-  // Tautan lama /dee-bot?pesan=... tetap jalan: buka beranda lalu munculkan popup.
   useEffect(() => {
     if (path !== '/dee-bot') return;
     const pesan = new URLSearchParams(window.location.search).get('pesan') ?? undefined;
     window.history.replaceState({}, '', '/');
     chat.openChat(pesan);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
   useEffect(() => {

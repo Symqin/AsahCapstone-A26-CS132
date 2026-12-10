@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** Router kecil berbasis History API; cukup untuk lima halaman tanpa library tambahan. */
 export function navigate(to, { replace = false } = {}) {
   if (replace) window.history.replaceState({}, '', to);
   else window.history.pushState({}, '', to);

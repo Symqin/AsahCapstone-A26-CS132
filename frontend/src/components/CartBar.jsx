@@ -1,7 +1,6 @@
 import { formatRupiah } from '../lib/format.js';
 import { useCart } from '../store/cart.jsx';
 
-/** Bar melayang di bawah (desktop + mobile), muncul jika keranjang tidak kosong. */
 export default function CartBar() {
   const cart = useCart();
   if (cart.count === 0 || cart.panelOpen) return null;

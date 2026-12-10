@@ -1,6 +1,5 @@
 const STEPS = ['Keranjang', 'Detail acara'];
 
-/** StepBar: Keranjang · Detail acara (current 0..1). */
 export default function StepBar({ current }) {
   return (
     <ol className="step-bar" aria-label="Langkah pesanan">

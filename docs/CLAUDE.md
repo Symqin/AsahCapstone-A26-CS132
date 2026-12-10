@@ -142,19 +142,19 @@ pytest
 
 ## 5. Data menu dan Supabase
 
-Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Menu dan foto mengikuti `slug` berikut:
+Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** tanpa pengecualian (arahan pemilik, Desember 2026). Menu dan foto mengikuti `slug` berikut:
 
 | slug | Nama | Kategori | Harga | Minimum | Satuan |
 |---|---|---|---:|---:|---|
 | `nasi-liwet-solo` | Paket Nasi Liwet Solo | `liwet` | 25.000 | 20 | porsi |
 | `nasi-box-ayam-bakar` | Nasi Box Ayam Bakar | `box` | 30.000 | 20 | porsi |
 | `nasi-box-nasi-kuning` | Nasi Box Nasi Kuning | `box` | 35.000 | 20 | porsi |
-| `tumpeng-mini` | Tumpeng Mini | `tumpeng` | 40.000 | 1 | pcs |
+| `tumpeng-mini` | Tumpeng Mini | `tumpeng` | 40.000 | 20 | porsi |
 | `rice-bowl-bento` | Rice Bowl Bento | `bowl` | 15.000 | 20 | porsi |
 | `nasi-box-ayam-goreng` | Nasi Box Ayam Goreng | `box` | 25.000 | 20 | porsi |
-| `rice-bowl-ayam-suwir` | Rice Bowl Ayam Suwir Pedas Kemangi | `bowl` | 15.000 | 1 | pcs |
+| `rice-bowl-ayam-suwir` | Rice Bowl Ayam Suwir Pedas Kemangi | `bowl` | 15.000 | 20 | porsi |
 | `nasi-box-katsu` | Nasi Box Katsu | `box` | 20.000 | 20 | porsi |
-| `sup-matahari` | Sup Matahari | `lain` | 20.000 | 1 | pcs |
+| `sup-matahari` | Sup Matahari | `lain` | 20.000 | 20 | porsi |
 
 Foto asli menu di bucket Storage `menu-images`; kolom `menus.image_url` hanya menyimpan URL. Jangan menyimpan byte gambar di Postgres.
 
@@ -236,8 +236,8 @@ Aturan visual:
 
 ### 7.3 Aturan keranjang (wajib persis)
 
-- `+ Tambah` langsung memasukkan **jumlah minimum** menu (20 untuk menu min. 20, 1 untuk satuan). Tidak ada modal.
-- Kelipatan stepper: **5** untuk menu dengan minimum ≥ 20, **1** untuk menu satuan.
+- `+ Tambah` langsung memasukkan **jumlah minimum** menu (saat ini 20 untuk semua menu). Tidak ada modal.
+- Kelipatan stepper: **5** untuk menu dengan minimum ≥ 20 (saat ini semua menu), **1** bila kelak ada menu dengan minimum < 20. Ambil dari `minimumOrder`, jangan hardcode.
 - `−` yang membuat jumlah di bawah minimum **menghapus** item. Keranjang tidak boleh berisi item di bawah minimum.
 - Keranjang disimpan di `localStorage` (`dk_cart_v1`), divalidasi ulang dengan data menu terbaru saat halaman dibuka (menu yang `available=false` dibuang + beri tahu pengguna).
 - Detail acara diisi **sekali** untuk semua menu.
@@ -264,9 +264,9 @@ Aturan visual:
 Halo Dee Kitchen, saya mau pesan:
 
 1. Nasi Box Ayam Bakar × 30 porsi = Rp900.000
-2. Tumpeng Mini × 2 pcs = Rp80.000
+2. Tumpeng Mini × 20 porsi = Rp800.000
 
-Estimasi total: Rp980.000
+Estimasi total: Rp1.700.000
 
 Nama: Ibu Sari
 WhatsApp: 6281234567890

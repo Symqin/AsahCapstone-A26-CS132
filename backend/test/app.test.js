@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-// Test ini berjalan tanpa Supabase: environment database sengaja dikosongkan.
 delete process.env.SUPABASE_URL;
 delete process.env.SUPABASE_PUBLISHABLE_KEY;
 delete process.env.SUPABASE_SECRET_KEY;

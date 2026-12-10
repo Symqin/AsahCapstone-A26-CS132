@@ -6,7 +6,6 @@ import { useChat } from '../store/chat.jsx';
 import Button from './Button.jsx';
 import CartRow from './CartRow.jsx';
 
-/** Keranjang sebagai panel melayang: kanan atas (desktop), bottom sheet (mobile). */
 export default function CartPanel() {
   const cart = useCart();
   const chat = useChat();
@@ -24,7 +23,6 @@ export default function CartPanel() {
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart.panelOpen]);
 
   if (!cart.panelOpen) return null;
@@ -81,8 +79,7 @@ export default function CartPanel() {
         )}
 
         <p className="cart-note">
-          Nasi box minimal 20 porsi. Tumpeng Mini, Rice Bowl Ayam Suwir, dan Sup Matahari bisa satuan. Ongkir dan total
-          akhir dikonfirmasi pemilik.
+          Semua menu minimal 20 porsi, tambah per 5 porsi. Ongkir dan total akhir dikonfirmasi pemilik.
         </p>
         <button
           type="button"

@@ -2,7 +2,6 @@ import { hargaSatuan, keteranganMinimum } from '../lib/format.js';
 import { useCart } from '../store/cart.jsx';
 import Stepper from './Stepper.jsx';
 
-/** MenuCard Figma: qty 0 -> "+ Tambah"; qty > 0 -> Stepper dark + border hijau. */
 export default function MenuCard({ menu }) {
   const cart = useCart();
   const qty = cart.qtyOf(menu.slug);
