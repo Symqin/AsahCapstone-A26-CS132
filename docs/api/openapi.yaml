@@ -6,7 +6,7 @@ info:
     Kontrak API gabungan untuk katalog menu, keranjang ke WhatsApp, dan Dee Bot
     (asisten pelanggan) Dee Kitchen, tim A26-CS132. Menu selalu dikenali dengan
     slug. Harga dihitung ulang di server. Form pesanan tidak disimpan; pesan chat
-    disimpan di Supabase maksimal 30 hari. Pembersihan fisik memerlukan scheduler harian. Endpoint dengan tag Admin adalah fitur tambahan.
+    disimpan di Supabase maksimal 30 hari, tetapi sesi hanya bisa dilanjutkan 24 jam sejak pesan terakhir. Pembersihan fisik berjalan harian lewat pg_cron. Endpoint dengan tag Admin adalah fitur tambahan.
 
     Konvensi: nama field camelCase, uang dalam rupiah bilangan bulat, tanggal
     YYYY-MM-DD dan jam HH:mm menurut WIB, timestamp ISO 8601 dengan offset.
@@ -284,7 +284,7 @@ paths:
         fallback dengan degraded=true dan tetap berstatus 200. Layanan AI yang
         wajib atau database yang gagal menghasilkan 503. Harga rekomendasi
         dihitung oleh kode dari katalog, bukan dikarang LLM. Batas 20 pesan per
-        menit per IP. Sesi berlaku 30 hari sejak pesan terakhir; cleanup harian harus dijadwalkan terpisah.
+        menit per IP. Sesi aktif 24 jam sejak pesan terakhir (lewat dari itu 404 SESSION_NOT_FOUND); data tersimpan sampai 30 hari lalu dihapus cleanup harian (pg_cron).
       requestBody:
         required: true
         content:
@@ -346,7 +346,7 @@ paths:
       summary: Ambil riwayat sesi chat
       operationId: getChatMessages
       description: >-
-        Mengambil hingga limit pesan terbaru dari sesi yang belum kedaluwarsa.
+        Mengambil hingga limit pesan terbaru dari sesi yang masih aktif (pesan terakhir kurang dari 24 jam lalu).
         sessionId UUID acak menjadi pengenal sesi; tidak diperlukan login.
         Pesan yang dipilih diurutkan dari terlama ke terbaru. Default 20, maksimum 50.
       parameters:
@@ -966,7 +966,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     SessionNotFound:
-      description: Sesi chat tidak ditemukan atau sudah kedaluwarsa (SESSION_NOT_FOUND).
+      description: Sesi chat tidak ditemukan, tidak aktif lebih dari 24 jam, atau sudah kedaluwarsa (SESSION_NOT_FOUND).
       content:
         application/json:
           schema:

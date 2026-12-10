@@ -53,6 +53,7 @@ export function ChatProvider({ children }) {
     } catch (error) {
       if (error.code !== 'SESSION_NOT_FOUND') throw error;
       writeSession(null);
+      setMessages([SAPAAN, { role: 'user', text: message }]);
       return sendChat({ message });
     }
   }

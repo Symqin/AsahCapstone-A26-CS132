@@ -93,8 +93,9 @@ Tujuh intent yang disepakati:
 - FastAPI tidak menyimpan sesi atau pesan. Internal API dan payload ada di
   `docs/api/kontrak-api-chat.md`.
 - Simpan `sessionId` acak di `localStorage`; histori dipulihkan melalui Express.
-- Histori berlaku 30 hari sejak pesan terakhir. Cleanup fisik memerlukan
-  scheduler harian yang menjalankan fungsi SQL; skema saja tidak menjadwalkannya.
+- Sesi chat aktif 24 jam sejak pesan terakhir (lewat dari itu sesi baru); data
+  tetap tersimpan 30 hari di database, lalu dihapus cleanup harian pg_cron
+  (`backend/supabase/cron.sql`, job `dk-cleanup-chat-harian`).
 - Jangan menyimpan data nama, telepon, alamat form pesanan, kredensial, atau data
   sensitif dalam chat. Siapa pun dengan session UUID dapat membaca sesi, jadi
   jangan menaruh ID sesi di log atau membagikannya.
@@ -167,7 +168,7 @@ mengambil keputusan implementasi:
   dan `data/processed/intents.csv` sudah ada. File model `intent_clf.joblib` tidak
   di-commit, jadi perlu dilatih ulang (`training/preprocess.py` lalu `train.py`)
   di mesin atau saat build deploy.
-- Belum ada: deploy online, endpoint `whatsapp-link`, scheduler cleanup chat, admin.
+- Belum ada: deploy online, endpoint `whatsapp-link`, admin.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

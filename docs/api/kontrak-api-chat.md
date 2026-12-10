@@ -50,7 +50,7 @@ Format: `{ error: { code, message, fields? } }`. Handler 422 FastAPI dioverride 
 |---|---|---|
 | `validation_error` | 400 | input tidak valid |
 | `unauthorized` | 401 | `X-Internal-Key` tidak ada atau salah |
-| `SESSION_NOT_FOUND` | 404 | ID sesi publik tidak dikenal atau kedaluwarsa |
+| `SESSION_NOT_FOUND` | 404 | ID sesi publik tidak dikenal, tidak aktif > 24 jam, atau kedaluwarsa |
 | `RATE_LIMITED` | 429 | > 20 request/menit per IP |
 | `AI_UNAVAILABLE` | 503 | classifier tidak termuat atau FastAPI tidak bisa dihubungi |
 
@@ -68,10 +68,10 @@ Kode validasi internal `validation_error` dipetakan Express ke `BAD_REQUEST`; er
 - Rekomendasi menggunakan `route: "rule"`; pilihan menu dan total selalu dihitung dari katalog oleh kode, bukan LLM.
 - Out-of-context diuji dengan ≥10 pertanyaan.
 
-Sesi anonim tidak terkait akun. Express membuat UUID saat `sessionId` belum dikirim; FE menyimpannya di `localStorage`. Sesi tidak berganti setiap pesan: masa berlakunya 30 hari sejak pesan terakhir dan diperpanjang saat ada pesan baru. Endpoint menolak sesi setelah expiry; trigger database juga menolak insert pesan ke sesi kedaluwarsa agar sesi tidak hidup kembali.
+Sesi anonim tidak terkait akun. Express membuat UUID saat `sessionId` belum dikirim; FE menyimpannya di `localStorage`. Sesi tidak berganti setiap pesan. Sesi **aktif** (bisa dilanjutkan dan dipulihkan) selama 24 jam sejak pesan terakhir (`CHAT_SESSION_IDLE_HOURS`); lewat dari itu Express menjawab 404 dan FE memulai sesi baru. Baris tetap **tersimpan** sampai `expires_at` (30 hari sejak pesan terakhir) untuk evaluasi; trigger database menolak insert pesan ke sesi kedaluwarsa agar sesi tidak hidup kembali.
 
 ### Skema DB terkait (milik FS)
-`chat_sessions(id uuid pk, created_at, last_message_at, expires_at)`, `chat_messages(id uuid pk, session_id fk, role, content, intent, confidence, route, action, recommendation, degraded, created_at)`. Sesi aktif 30 hari sejak pesan terakhir; trigger memperpanjang expiry pada setiap pesan baru. Tabel chat privat dengan RLS; Express memakai `SUPABASE_SECRET_KEY`. Fungsi `delete_expired_chat_sessions()` perlu dijadwalkan harian; jadwal tidak dibuat otomatis oleh schema. Migrasi direview dengan `db-migration-review`.
+`chat_sessions(id uuid pk, created_at, last_message_at, expires_at)`, `chat_messages(id uuid pk, session_id fk, role, content, intent, confidence, route, action, recommendation, degraded, created_at)`. Sesi aktif 24 jam sejak pesan terakhir (dicek Express lewat `last_message_at`); retensi 30 hari lewat `expires_at`, diperpanjang trigger pada setiap pesan baru. Tabel chat privat dengan RLS; Express memakai `SUPABASE_SECRET_KEY`. Fungsi `delete_expired_chat_sessions()` dijalankan harian oleh jadwal pg_cron `dk-cleanup-chat-harian` (03.00 WIB, `backend/supabase/cron.sql`). Migrasi direview dengan `db-migration-review`.
 
 ### Dampak ke section lain
 | Area | Perubahan | Pemilik |
@@ -89,4 +89,4 @@ Semua endpoint baru. Deploy: FastAPI → Express → FE.
 3. LLM gagal → 200 fallback: disetujui (perlu persetujuan FS).
 4. Model: TF-IDF+LogReg vs TF-IDF+LinearSVC; IndoBERT jika hosting kuat: disetujui.
 5. Format error internal `{error:{code,message,fields?}}`: tetap lowercase di FastAPI; Express memetakan ke envelope publik `{error:{code,message,details?}}` dengan kode uppercase OpenAPI.
-6. Riwayat chat disimpan 30 hari: keputusan ini perlu dikonfirmasi AE/FS/DS karena teks percakapan dapat berisi informasi pribadi.
+6. Masa aktif sesi chat 24 jam sejak pesan terakhir (usulan FS, 10 Des, diterapkan di branch `fix/chat-sesi-24-jam`); retensi database tetap 30 hari dan masih perlu dikonfirmasi AE/FS/DS karena teks percakapan dapat berisi informasi pribadi.

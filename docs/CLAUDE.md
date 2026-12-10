@@ -135,6 +135,7 @@ pytest
 | `INTERNAL_API_KEY` | backend + FastAPI | key bersama untuk header `X-Internal-Key`; rahasia server |
 | `ML_SERVICE_TIMEOUT_MS` | backend | batas waktu panggilan FastAPI; default `15000` |
 | `TRUST_PROXY` | backend | jumlah proxy di depan Express (default `1`) agar rate limit membaca IP asli |
+| `CHAT_SESSION_IDLE_HOURS` | backend | masa aktif sesi chat sejak pesan terakhir; default `24` (retensi database tetap 30 hari) |
 | `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL`, `LLM_MODEL_BACKUP` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
 | `LLM_TIMEOUT_MS` | FastAPI | batas waktu LLM; default `10000` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` | backend | hanya untuk halaman admin (tambahan) |
@@ -163,12 +164,13 @@ Foto asli menu di bucket Storage `menu-images`; kolom `menus.image_url` hanya me
 
 - `chat_sessions`: ID sesi UUID, waktu dibuat, waktu pesan terakhir, dan waktu kedaluwarsa.
 - `chat_messages`: role `user`/`assistant`, isi pesan, intent, confidence, route, action, rekomendasi, status fallback, dan timestamp.
-- Isi chat disimpan maksimal 30 hari sejak pesan terakhir supaya sesi bisa dipulihkan. Setiap pesan baru memperpanjang masa sesi. Scheduler harian harus memanggil `public.delete_expired_chat_sessions()`; definisi fungsi tidak otomatis membuat jadwal berjalan.
+- **Masa aktif sesi 24 jam** sejak pesan terakhir: selama itu chat bisa dilanjutkan dan riwayat dipulihkan di popup; lewat dari itu Express menjawab `404 SESSION_NOT_FOUND` dan FE memulai sesi baru (`CHAT_SESSION_IDLE_HOURS`, default 24).
+- **Retensi database 30 hari** sejak pesan terakhir (`expires_at`) untuk evaluasi chatbot; setiap pesan baru memperpanjangnya. `public.delete_expired_chat_sessions()` dijalankan oleh jadwal pg_cron `dk-cleanup-chat-harian` (03.00 WIB, `backend/supabase/cron.sql`); schema saja tidak membuat jadwal.
 - Data nama, telepon, alamat pada form pesanan tidak disimpan ke tabel chat. Jangan menaruh data sensitif pada pesan chat.
 - Tabel chat privat dengan RLS aktif tanpa policy publik. Express mengaksesnya menggunakan `SUPABASE_SECRET_KEY`; key itu tidak boleh masuk frontend.
 - Hanya Express menyimpan/membaca riwayat. FastAPI stateless dan menerima konteks sampai 10 pesan untuk satu jawaban.
 
-Sumber skema yang dapat dijalankan adalah `backend/supabase/schema.sql`; data awal sembilan menu di atas ada di `backend/supabase/seed.sql`. Trigger chat menolak pesan baru untuk sesi yang sudah kedaluwarsa, tetapi Express tetap harus mengecek `expires_at` lebih dulu dan menjawab `404 SESSION_NOT_FOUND`. Publishable key hanya dipakai untuk pembacaan menu publik melalui policy RLS; server memakai klien admin terpisah untuk chat.
+Sumber skema yang dapat dijalankan adalah `backend/supabase/schema.sql`; data awal sembilan menu di atas ada di `backend/supabase/seed.sql`. Trigger chat menolak pesan baru untuk sesi yang sudah kedaluwarsa, tetapi Express tetap harus mengecek `expires_at` dan masa aktif 24 jam (`last_message_at`) lebih dulu dan menjawab `404 SESSION_NOT_FOUND`. Publishable key hanya dipakai untuk pembacaan menu publik melalui policy RLS; server memakai klien admin terpisah untuk chat.
 
 ---
 
@@ -185,7 +187,7 @@ Aturan umum: prefix `/api/v1`, property JSON `camelCase`, uang integer rupiah, t
 | GET | `/api/v1/menus/{slug}` | Detail menu. |
 | POST | `/api/v1/orders/whatsapp-link` | Validasi keranjang, hitung ulang harga dari katalog, buat URL WhatsApp; pesanan tidak disimpan. |
 | POST | `/api/v1/chat` | Terima `sessionId?` dan `message`; simpan pesan, panggil FastAPI, kembalikan jawaban. |
-| GET | `/api/v1/chat/{sessionId}/messages` | Pulihkan riwayat yang belum kedaluwarsa; default 20, maksimum 50. |
+| GET | `/api/v1/chat/{sessionId}/messages` | Pulihkan riwayat sesi yang masih aktif (≤24 jam); default 20, maksimum 50. |
 | POST | `/api/v1/admin/session` | Login pemilik (tambahan). |
 | POST/PATCH/DELETE | `/api/v1/menus`, `/api/v1/menus/{slug}` | Kelola menu dengan bearer token (tambahan). |
 

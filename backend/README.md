@@ -23,6 +23,7 @@ Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test
 - `SUPABASE_SECRET_KEY` hanya untuk akses server ke tabel chat privat. Jangan kirim ke frontend, jangan beri awalan `VITE_`, dan jangan commit `.env`.
 - `ML_SERVICE_URL` menunjuk FastAPI internal; `INTERNAL_API_KEY` harus sama pada backend dan FastAPI serta dikirim lewat `X-Internal-Key`.
 - `ML_SERVICE_TIMEOUT_MS` membatasi waktu Express menunggu FastAPI. Credential provider LLM berada di environment FastAPI, bukan di Express.
+- `CHAT_SESSION_IDLE_HOURS` masa aktif sesi chat sejak pesan terakhir, default `24`. Retensi database tetap 30 hari.
 - `TRUST_PROXY` jumlah proxy di depan Express (default `1`, sesuai hosting seperti Render) supaya rate limit membaca IP asli pengunjung. Isi `0` kalau Express diakses langsung.
 
 ## Menyiapkan Supabase
@@ -31,7 +32,7 @@ Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test
 2. Jalankan `supabase/schema.sql` melalui SQL Editor Supabase. Script membuat tabel `menus`, `chat_sessions`, `chat_messages`, RLS, indeks, trigger expiry, dan fungsi pembersihan. Script aman dijalankan ulang; jalankan ulang setelah file ini berubah.
 3. Jalankan `supabase/seed.sql` untuk mengisi sembilan menu awal. Menu yang slug-nya sudah ada tidak ditimpa. Seed sengaja tidak mengisi `image_url`; unggah foto ke bucket `menu-images` lalu isi kolom itu dengan public URL-nya.
 4. Tabel menu dapat dibaca dengan publishable key melalui policy RLS. Tabel chat tidak memiliki akses untuk `anon` atau `authenticated`; backend memakai secret key melalui klien admin terpisah.
-5. Konfigurasikan jadwal pembersihan harian di Supabase Cron/penjadwal yang tersedia untuk menjalankan `select public.delete_expired_chat_sessions();`. Fungsi sudah dibuat oleh schema, tetapi jadwal tidak aktif hanya dengan menjalankan file SQL. Setiap sesi kedaluwarsa 30 hari setelah pesan terakhir; penghapusan sesi menghapus pesan terkait. Trigger menolak insert pesan ke sesi yang sudah kedaluwarsa, tetapi route chat tetap harus mengecek `expires_at` lebih dulu dan menjawab `404 SESSION_NOT_FOUND`.
+5. Jalankan `supabase/cron.sql` untuk mengaktifkan pg_cron dan menjadwalkan `select public.delete_expired_chat_sessions();` setiap hari pukul 03.00 WIB (job `dk-cleanup-chat-harian`). Di project Supabase tim, jadwal ini sudah aktif sejak 10 Des 2026. Data sesi disimpan sampai 30 hari setelah pesan terakhir (`expires_at`); penghapusan sesi menghapus pesan terkait. Route chat hanya menerima sesi yang pesan terakhirnya kurang dari 24 jam lalu (`CHAT_SESSION_IDLE_HOURS`, default 24) dan belum kedaluwarsa; selain itu `404 SESSION_NOT_FOUND`.
 
 Chat menyimpan isi pesan user dan assistant agar dapat dipulihkan. API publik memuat 10 pesan terakhir ke FastAPI; FastAPI sendiri stateless. Detail endpoint ada di [`../docs/api/Kontrak API – Dee Kitchen (A26-CS132).md`](../docs/api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md). Data nama, nomor telepon, alamat dari formulir pesanan tidak dimasukkan ke tabel chat.
 
@@ -55,7 +56,7 @@ Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) da
 | `POST` | `/api/v1/chat` | Aktif jika Supabase dan FastAPI tersedia. Rate limit 20 request/menit/IP. |
 | `GET` | `/api/v1/chat/{sessionId}/messages` | Aktif; default 20, maksimum 50 pesan. Rate limit 60 request/menit/IP. |
 
-Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), sementara perincian FastAPI ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md). Cleanup scheduler harian belum dijadwalkan.
+Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), sementara perincian FastAPI ada di [`../docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md). Cleanup harian berjalan lewat pg_cron (`supabase/cron.sql`).
 
 ### Alur chat di Express
 

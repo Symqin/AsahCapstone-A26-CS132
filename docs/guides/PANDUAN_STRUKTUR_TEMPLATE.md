@@ -57,13 +57,13 @@ Backend Node.js + Express. Katalog sudah memakai Supabase jika environment terse
 | `backend/src/lib/ApiError.js` | Struktur error terkontrol untuk middleware. |
 | `backend/src/middleware/notFound.js` | Respons JSON 404 untuk route tak dikenal. |
 | `backend/src/middleware/errorHandler.js` | Mengubah error request dan server ke bentuk error API seragam. |
-| [`backend/supabase/schema.sql`](../../backend/supabase/schema.sql) | Skema tabel menu dan tabel chat privat, policy RLS, trigger masa berlaku, indeks, serta fungsi pembersihan sesi kedaluwarsa. Fungsi cleanup perlu dijadwalkan harian di Supabase. |
+| [`backend/supabase/schema.sql`](../../backend/supabase/schema.sql) | Skema tabel menu dan tabel chat privat, policy RLS, trigger masa berlaku, indeks, serta fungsi pembersihan sesi kedaluwarsa. Jadwal cleanup harian ada di `cron.sql` (pg_cron). |
 | [`backend/supabase/seed.sql`](../../backend/supabase/seed.sql) | Data awal sembilan menu katalog; dijalankan setelah schema dan tidak menimpa menu yang sudah ada. |
 | [`backend/test/`](../../backend/test/) | Test otomatis `node --test` untuk health, validasi query menu, dan bentuk error. Jalankan dengan `npm test`. |
 
 ### Rancangan penyimpanan chat
 
-Express menyimpan pasangan pesan user/assistant pada `chat_messages` di bawah `chat_sessions`. FastAPI tetap stateless dan hanya menerima hingga 10 pesan konteks per request. Session ID disimpan frontend agar riwayat dapat dipulihkan melalui endpoint GET. Setiap sesi berlaku 30 hari setelah pesan terakhir; scheduler harus menjalankan fungsi cleanup. Detail ada pada [kontrak publik](../api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md) dan [kontrak internal](../api/kontrak-api-chat.md).
+Express menyimpan pasangan pesan user/assistant pada `chat_messages` di bawah `chat_sessions`. FastAPI tetap stateless dan hanya menerima hingga 10 pesan konteks per request. Session ID disimpan frontend agar riwayat dapat dipulihkan melalui endpoint GET. Sesi aktif 24 jam setelah pesan terakhir; data disimpan 30 hari lalu dihapus cleanup harian (pg_cron). Detail ada pada [kontrak publik](../api/Kontrak%20API%20%E2%80%93%20Dee%20Kitchen%20(A26-CS132).md) dan [kontrak internal](../api/kontrak-api-chat.md).
 
 ### Gambar menu
 
@@ -119,5 +119,5 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dip
 
 - Health dan endpoint katalog Express sudah tersedia; katalog membutuhkan konfigurasi Supabase.
 - Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, dan UI frontend sudah berjalan; endpoint `whatsapp-link` dan deploy belum.
-- Membuat tabel chat tidak otomatis membuat scheduler; jadwal pembersihan 30 hari perlu dikonfigurasi.
+- Jadwal pembersihan chat harian sudah aktif lewat pg_cron (`backend/supabase/cron.sql`).
 - PDF panduan ini merupakan hasil ekspor Markdown dan perlu diperbarui setiap kali sumber Markdown berubah.
