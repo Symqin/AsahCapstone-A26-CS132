@@ -160,8 +160,9 @@ mengambil keputusan implementasi:
   environment lokal aktual, jangan meminta atau menampilkan secret.
 - `backend/supabase/seed.sql` berisi sembilan menu awal dengan deskripsi dari aset tim; foto sudah di bucket `menu-images`.
   Test backend (`npm test`) berjalan tanpa Supabase.
-- `POST /api/v1/orders/whatsapp-link` dan `POST /api/v1/chat` masih stub 503.
-- Endpoint pemulihan histori chat belum tersedia.
+- `POST /api/v1/orders/whatsapp-link` masih stub 503 (FE memakai pesan fallback dari browser).
+- `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif di branch
+  `feat/integrasi-chat` (memanggil FastAPI, menyimpan riwayat, `add_to_cart`).
 - Frontend React, FastAPI, classifier, dataset, dan otomatisasi cleanup belum
   diimplementasikan menurut README komponen terakhir yang dibaca.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif

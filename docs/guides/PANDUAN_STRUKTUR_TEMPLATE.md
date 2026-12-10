@@ -38,7 +38,7 @@ Folder aplikasi React + Vite. UI belum diimplementasikan. Rancangan integrasi De
 
 ## `backend/`
 
-Backend Node.js + Express. Katalog sudah memakai Supabase jika environment tersedia; route pesanan dan chat masih stub.
+Backend Node.js + Express. Katalog sudah memakai Supabase jika environment tersedia; route chat sudah memanggil FastAPI dan menyimpan riwayat; route pesanan (`whatsapp-link`) masih stub.
 
 | File/folder | Fungsi |
 |---|---|
