@@ -77,7 +77,7 @@ Browser -> wa.me untuk mengirim pesanan ke pemilik
   satuan: `porsi` atau `pcs` (saat ini semua menu `porsi`, minimum 20).
 - Pesanan target: 1-20 item tanpa slug duplikat; menu harus tersedia; jumlah
   memenuhi minimum dan kelipatan 5 jika minimum >= 20; tanggal minimal H+2 WIB
-  atau mengikuti lead time; alamat wajib untuk delivery.
+  (sama untuk semua menu, tanpa waktu persiapan khusus); alamat wajib untuk delivery.
 
 ## Dee Bot
 

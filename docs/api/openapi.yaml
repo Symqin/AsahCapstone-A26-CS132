@@ -225,9 +225,8 @@ paths:
         Validasi: 1-20 item tanpa slug dobel; setiap slug ada dan tersedia;
         quantity >= minimumOrder, dan kelipatan 5 jika minimumOrder >= 20;
         customerPhone berisi minimal 9 digit setelah dibersihkan (awalan 0 diubah
-        ke 62); eventDate paling cepat H+2 menurut WIB, atau lebih lama jika ada
-        menu dengan leadTimeHours lebih besar; address wajib jika fulfillment
-        delivery. Semua pelanggaran dikirim sekaligus dalam details.
+        ke 62); eventDate paling cepat H+2 menurut WIB (berlaku untuk semua menu);
+        address wajib jika fulfillment delivery. Semua pelanggaran dikirim sekaligus dalam details.
       requestBody:
         required: true
         content:
@@ -509,10 +508,6 @@ components:
         minimumOrder:
           type: integer
           minimum: 1
-        leadTimeHours:
-          type: [integer, 'null']
-          minimum: 0
-          description: Waktu persiapan khusus. null berarti aturan umum H+2.
         imageUrl:
           type: [string, 'null']
           format: uri
@@ -553,9 +548,6 @@ components:
         minimumOrder:
           type: integer
           minimum: 1
-        leadTimeHours:
-          type: [integer, 'null']
-          minimum: 0
         imageUrl:
           type: [string, 'null']
           format: uri
@@ -587,9 +579,6 @@ components:
         minimumOrder:
           type: integer
           minimum: 1
-        leadTimeHours:
-          type: [integer, 'null']
-          minimum: 0
         imageUrl:
           type: [string, 'null']
           format: uri

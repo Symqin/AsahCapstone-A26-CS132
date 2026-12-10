@@ -14,9 +14,10 @@ create table if not exists public.menus (
   is_available boolean not null default true,
   is_popular boolean not null default false,
   sort_order integer not null default 0,
-  lead_time_hours integer check (lead_time_hours is null or lead_time_hours >= 0),
   updated_at timestamptz not null default now()
 );
+
+alter table public.menus drop column if exists lead_time_hours;
 
 create or replace function public.set_menu_updated_at()
 returns trigger

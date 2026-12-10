@@ -108,7 +108,6 @@ Response sukses memiliki bentuk `{ "data": [<Menu>, ...], "meta": { "count": n }
       "price": 25000,
       "priceUnit": "porsi",
       "minimumOrder": 20,
-      "leadTimeHours": null,
       "imageUrl": "https://example.com/nasi-liwet.jpg",
       "available": true,
       "isPopular": true,
@@ -135,16 +134,15 @@ Mengembalikan `{ "data": <Menu> }`. Jika slug tidak ditemukan, respons `404 MENU
 | `price` | integer | Wajib, harga per unit dalam rupiah; minimal 1. |
 | `priceUnit` | string | Wajib: `porsi` atau `pcs`. |
 | `minimumOrder` | integer | Wajib, minimal 1. |
-| `leadTimeHours` | integer atau `null` | Waktu persiapan khusus; `null` berarti aturan umum H+2. |
 | `imageUrl` | URL atau `null` | URL gambar menu. |
 | `available` | boolean | Jika `false`, menu tidak bisa ditambahkan ke keranjang. |
 | `isPopular` | boolean | Penanda menu favorit. |
 | `sortOrder` | integer | Urutan tampil; angka kecil tampil lebih dulu. |
 | `updatedAt` | timestamp | ISO 8601 dengan offset. |
 
-Response `Menu` selalu mengirim field wajib pada tabel ini. `leadTimeHours` boleh bernilai `null` jika tidak ada waktu persiapan khusus; `imageUrl` juga boleh `null` jika foto belum tersedia.
+Response `Menu` selalu mengirim field wajib pada tabel ini. `imageUrl` boleh `null` jika foto belum tersedia.
 
-Semua field yang ditandai wajib di schema harus tetap ada pada response, termasuk `imageUrl` meskipun nilainya `null`. `leadTimeHours` bersifat opsional pada schema dan, jika dikirim, boleh berupa angka atau `null`. Dalam contoh kontrak field ini disertakan agar klien mudah menangani bentuk data yang konsisten.
+Semua field yang ditandai wajib di schema harus tetap ada pada response, termasuk `imageUrl` meskipun nilainya `null`.
 
 ## Pesanan ke WhatsApp
 
@@ -178,7 +176,7 @@ Validasi pesanan:
 2. Setiap slug harus ada dan tersedia. Harga dari frontend diabaikan.
 3. `quantity` harus memenuhi `minimumOrder`; jika `minimumOrder` ≥ 20, jumlah harus kelipatan 5.
 4. Nomor WhatsApp dibersihkan menjadi angka, minimal 9 digit; awalan `0` diubah menjadi `62`.
-5. `eventDate` paling cepat H+2 menurut WIB, atau lebih lama jika suatu menu memiliki `leadTimeHours` yang lebih besar.
+5. `eventDate` paling cepat H+2 menurut WIB. Aturan ini sama untuk semua menu; tidak ada waktu persiapan khusus per menu.
 6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field.
 
 #### Batas setiap field request
@@ -190,7 +188,7 @@ Validasi pesanan:
 | `items` | Ya | Array, 1–20 item | Slug tidak boleh duplikat; setiap menu harus ada dan tersedia. |
 | `items[].slug` | Ya | String `Slug`, maksimal 60 karakter | Format huruf kecil/angka dipisahkan tanda hubung. |
 | `items[].quantity` | Ya | Integer, minimal 1 | Minimal `minimumOrder` menu; kelipatan 5 jika minimum menu ≥ 20. |
-| `eventDate` | Ya | String tanggal `YYYY-MM-DD` | Paling cepat H+2 WIB, atau lebih lama jika `leadTimeHours` menu menuntutnya. |
+| `eventDate` | Ya | String tanggal `YYYY-MM-DD` | Paling cepat H+2 WIB. |
 | `eventTime` | Ya | String `HH:mm` | Format 24 jam dari `00:00` sampai `23:59`, menurut WIB. |
 | `fulfillment` | Ya | `pickup` atau `delivery` | Menentukan cara pesanan diterima pelanggan. |
 | `address` | Kondisional | String atau `null`, maksimal 200 karakter | Wajib jika `fulfillment` adalah `delivery`; untuk `pickup` boleh `null`. |
@@ -451,7 +449,7 @@ Kredensial salah menghasilkan `401 INVALID_CREDENTIALS`. Lebih dari lima kegagal
 
 Semua endpoint berikut memerlukan header `Authorization: Bearer <accessToken>`:
 
-- `POST /api/v1/menus`: membuat menu dengan skema `MenuInput`; berhasil dengan `201`. Field wajib: `slug`, `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`. `slug` maksimal 60 karakter dan hanya huruf kecil, angka, serta tanda hubung; `name` 1–60 karakter; `description` maksimal 160 karakter; `price` minimal 1; `minimumOrder` minimal 1. `leadTimeHours` harus integer minimal 0 atau `null`; `imageUrl` harus URL atau `null`. Default: `available: true`, `isPopular: false`, `sortOrder: 0`. Slug yang sudah dipakai menghasilkan `409 SLUG_TAKEN`.
+- `POST /api/v1/menus`: membuat menu dengan skema `MenuInput`; berhasil dengan `201`. Field wajib: `slug`, `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`. `slug` maksimal 60 karakter dan hanya huruf kecil, angka, serta tanda hubung; `name` 1–60 karakter; `description` maksimal 160 karakter; `price` minimal 1; `minimumOrder` minimal 1. `imageUrl` harus URL atau `null`. Default: `available: true`, `isPopular: false`, `sortOrder: 0`. Slug yang sudah dipakai menghasilkan `409 SLUG_TAKEN`.
 - `PATCH /api/v1/menus/{slug}`: mengubah sebagian field yang diizinkan; berhasil dengan `200`. `slug`, `name`, dan `category` tidak dapat diubah. Body harus berisi minimal satu field dan tidak boleh menyertakan field yang tidak diizinkan.
 - `DELETE /api/v1/menus/{slug}`: menghapus menu secara permanen; berhasil dengan `204` tanpa body. Untuk menonaktifkan sementara gunakan `PATCH { "available": false }`.
 
@@ -473,7 +471,6 @@ Contoh body untuk membuat menu:
   "price": 35000,
   "priceUnit": "porsi",
   "minimumOrder": 20,
-  "leadTimeHours": null,
   "imageUrl": "https://example.com/nasi-box.jpg",
   "available": true,
   "isPopular": false,
@@ -496,15 +493,14 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 | `price` | Ya | Integer ≥ 1 | Rupiah per unit. |
 | `priceUnit` | Ya | `porsi` atau `pcs` | Satuan harga. |
 | `minimumOrder` | Ya | Integer ≥ 1 | Pesanan minimum. |
-| `leadTimeHours` | Tidak | Integer ≥ 0 atau `null` | Waktu persiapan khusus; `null` memakai aturan H+2. |
 | `imageUrl` | Tidak | URI atau `null` | URL foto menu. |
 | `available` | Tidak | Boolean | Default `true`. |
 | `isPopular` | Tidak | Boolean | Default `false`. |
 | `sortOrder` | Tidak | Integer | Default `0`; angka lebih kecil tampil lebih dulu. |
 
-`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `description`, `price`, `priceUnit`, `minimumOrder`, `leadTimeHours`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; field tambahan ditolak.
+`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; field tambahan ditolak.
 
-Rincian field PATCH: `description` (string maksimal 160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `leadTimeHours` (integer minimal 0 atau `null`), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
+Rincian field PATCH: `description` (string maksimal 160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
 
 Sukses membuat menu mengembalikan `201` dengan `{ "data": <Menu> }`. Slug duplikat mengembalikan `409` (`SLUG_TAKEN`). Sukses menghapus menu mengembalikan `204` tanpa body. Ketiga operasi tulis memerlukan bearer token; token kosong, salah, atau kedaluwarsa menghasilkan `401 UNAUTHORIZED`.
 
