@@ -1,6 +1,6 @@
 # Usulan kontrak: Dee Bot melempar pesanan ke keranjang
 
-Status: **usulan, menunggu persetujuan FS** (Express + FE). Implementasi sisi ml-service ada di branch `feat/chat-add-to-cart`, belum di-merge.
+Status: **diterapkan di Express + FE pada branch `feat/integrasi-chat`, menunggu review PR tim FS**; ml-service sudah di `main`. Bentuk publik di Express: `action: { type: "add_to_cart", items: [{ slug, quantity }] }`, lihat `docs/api/openapi.yaml`.
 Tanggal: 9 Desember 2026.
 
 ## Masalah

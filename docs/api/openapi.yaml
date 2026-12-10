@@ -313,7 +313,11 @@ paths:
                   intent: rekomendasi
                   confidence: 0.88
                   route: rule
-                  action: null
+                  action:
+                    type: add_to_cart
+                    items:
+                      - slug: nasi-liwet-solo
+                        quantity: 50
                   recommendation:
                     guests: 50
                     budget: 1500000
@@ -706,18 +710,38 @@ components:
     ChatAction:
       oneOf:
         - type: object
-          required: [type]
+          required: [type, items]
           properties:
             type:
               type: string
-              const: open_order_form
+              const: add_to_cart
+            items:
+              type: array
+              minItems: 1
+              maxItems: 6
+              description: >-
+                Usulan isi keranjang dari Dee Bot. Hanya slug dan jumlah; nama,
+                harga, dan foto diambil frontend dari katalog. Jumlah sudah
+                mengikuti minimum order dan kelipatan 5. Frontend tidak boleh
+                menambah ke keranjang tanpa klik pelanggan.
+              items:
+                type: object
+                required: [slug, quantity]
+                properties:
+                  slug:
+                    $ref: '#/components/schemas/Slug'
+                  quantity:
+                    type: integer
+                    minimum: 1
         - type: object
           required: [type]
           properties:
             type:
               type: string
               const: contact_owner
-      description: Aksi opsional untuk antarmuka; null jika tidak ada aksi.
+      description: >-
+        Aksi opsional untuk antarmuka; null jika tidak ada aksi. add_to_cart
+        muncul untuk intent pemesanan dan rekomendasi, contact_owner untuk keluhan.
 
     ChatRecommendation:
       type: object

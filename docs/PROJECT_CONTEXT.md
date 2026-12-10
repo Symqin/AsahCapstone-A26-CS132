@@ -98,8 +98,9 @@ Tujuh intent yang disepakati:
 - Jangan menyimpan data nama, telepon, alamat form pesanan, kredensial, atau data
   sensitif dalam chat. Siapa pun dengan session UUID dapat membaca sesi, jadi
   jangan menaruh ID sesi di log atau membagikannya.
-- Sapaan dan luar konteks memakai template; pemesanan memberi action
-  `open_order_form`; keluhan memberi `contact_owner`.
+- Sapaan dan luar konteks memakai template; pemesanan dan rekomendasi memberi
+  action `add_to_cart` (usulan isi keranjang, masuk setelah pelanggan klik);
+  keluhan memberi `contact_owner`.
 - Rekomendasi dan angka dihitung deterministik oleh kode. LLM hanya boleh memakai
   fakta dari konteks, tidak boleh mengarang harga, menu, promo, ketersediaan,
   atau ongkir.

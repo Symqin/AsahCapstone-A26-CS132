@@ -290,7 +290,7 @@ Pakai `\n` sungguhan (bukan `\\n`) lalu `encodeURIComponent` sekali. Buka dengan
 3. Express membaca hingga 10 pesan sebelumnya dan menu tersedia dari Supabase.
 4. Express memanggil FastAPI melalui `POST /v1/chat` dengan `X-Internal-Key`. FastAPI tidak menerima session ID, tidak menyimpan percakapan, dan bekerja hanya dari request tersebut.
 5. Classifier mengenali salah satu dari tujuh intent. `sapaan` dan `di_luar_konteks` memakai template; intent menu/pemesanan memakai konteks dan routing sesuai aturan di bawah.
-6. Rekomendasi dan total dihitung di kode dari data menu, bukan ditebak LLM. Action `open_order_form` membuka alur pemesanan; `contact_owner` mengarahkan keluhan ke pemilik.
+6. Rekomendasi dan total dihitung di kode dari data menu, bukan ditebak LLM. Action `add_to_cart` (pemesanan dan rekomendasi) membawa usulan isi keranjang `[{ slug, quantity }]` yang baru masuk keranjang setelah pelanggan mengeklik; `contact_owner` mengarahkan keluhan ke pemilik.
 7. Express menyimpan pesan user dan jawaban assistant di Supabase, lalu mengembalikan response. Jika database gagal, jangan mengaku pesan tersimpan; kembalikan 503.
 8. React menyimpan session ID di localStorage dan memulihkan riwayat via `GET /api/v1/chat/{sessionId}/messages`.
 

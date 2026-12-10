@@ -1,5 +1,5 @@
 ## Kontrak API: Chatbot Dee Kitchen
-Status: DISETUJUI Brian (2026-11-28); butir yang menyentuh FS dan DS masih perlu disepakati dengan tim | Pemakai: widget chat (FE) lewat Express | Jenis: baru
+Status: DISETUJUI Brian (2026-11-28); perubahan `add_to_cart` diterapkan di branch `feat/integrasi-chat`, menunggu review PR tim FS | Pemakai: widget chat (FE) lewat Express | Jenis: baru
 
 ### Intent (7)
 | Intent | Cara menjawab |
@@ -7,9 +7,9 @@ Status: DISETUJUI Brian (2026-11-28); butir yang menyentuh FS dan DS masih perlu
 | `sapaan` | Template |
 | `tanya_menu` | LLM + daftar menu dari DB |
 | `info_pemesanan` (PO H-2, pengantaran) | LLM |
-| `pemesanan` | Arahkan ke form atau WA (`action: open_order_form`) |
+| `pemesanan` | Rule mencocokkan menu dan jumlah dari pesan, lalu mengusulkan isi keranjang (`action: add_to_cart`) |
 | `keluhan` | Balasan sopan + kontak pemilik (`action: contact_owner`) |
-| `rekomendasi` | Aturan kode menghitung pilihan dan total dari katalog. |
+| `rekomendasi` | Aturan kode menghitung pilihan dan total dari katalog, plus usulan keranjang (`action: add_to_cart`). |
 | `di_luar_konteks` | Template penolakan, tanpa memanggil LLM |
 
 Confidence < 0.6 (angka awal, di-tune dengan data validasi) → LLM dengan prompt guardrail.
@@ -27,18 +27,19 @@ Dataset (DS): CSV `id,text,intent,source(sintetis|publik|primer),created_by`; ta
 
 ### Schema (sumber tunggal internal: Pydantic di FastAPI; Express mencerminkan dengan zod + contract test)
 `POST /v1/chat`
-- Request: `{ message: string(1..500), history: [{role: "user"|"assistant", content: string}] (maks 10), menu_context: [{slug, name, price, price_unit, minimum_order, description?, available}] }`. Express mengirim hingga 10 pesan terbaru dari database; `session_id` tidak dikirim ke FastAPI.
-- Response: `{ reply: string(1..500), intent: Intent, confidence: number(0..1), route: "llm"|"template"|"rule"|"fallback", action: Action|null, recommendation: Recommendation|null, degraded: boolean, latency_ms: number }`. `recommendation` memuat `guests`, `budget`, `currency: "IDR"`, `estimatedTotal`, dan `items` jika intent rekomendasi; harga dihitung oleh kode.
+- Request: `{ message: string(1..500), history: [{role: "user"|"assistant", content: string}] (maks 10), menu_context: [{slug, name, price, price_unit, minimum_order, description?, available, category?}] }`. Express mengirim hingga 10 pesan terbaru dari database; `session_id` tidak dikirim ke FastAPI.
+- Response: `{ reply: string(1..500), intent: Intent, confidence: number(0..1), route: "llm"|"template"|"rule"|"fallback", action: "add_to_cart"|"contact_owner"|null, recommendation: Recommendation|null, cartSuggestions: [{slug, qty}]|null, degraded: boolean, latency_ms: number }`. `recommendation` memuat `guests`, `budget`, `currency: "IDR"`, `estimatedTotal`, dan `items` (`slug, name, quantity, unit, unitPrice, subtotal`) jika intent rekomendasi; harga dihitung oleh kode. `cartSuggestions` terisi bila `action` = `add_to_cart`.
+- Express mengubah `action` menjadi objek publik: `{ type: "add_to_cart", items: [{ slug, quantity }] }` (dari `cartSuggestions`, slug yang tidak ada di katalog dibuang; kalau kosong, `action` menjadi `null`) atau `{ type: "contact_owner" }`. Objek ini disimpan apa adanya di kolom `chat_messages.action`, jadi riwayat chat memuat usulan keranjang yang sama.
 
 `POST /v1/intent`
 - Request: `{ text: string(1..500) }`
 - Response: `{ intent: Intent, confidence: number, scores: Record<Intent, number> }`
 
-`GET /health` → `{ status: "ok", model_loaded: boolean, model_version: string }`
+`GET /health` → `{ status: "ok"|"unavailable", model_loaded: boolean, model_version: string }`
 
 `POST /api/v1/chat`
 - Request: `{ sessionId?: uuid, message: string(1..500) }`. Tanpa `sessionId`, Express membuat sesi anonim baru.
-- Response: `{ data: { sessionId: uuid, messageId: uuid, reply: string(1..500), intent: Intent, confidence: number(0..1), route: Route, action: Action|null, recommendation: Recommendation|null, degraded: boolean, createdAt: datetime } }`.
+- Response: `{ data: { sessionId: uuid, messageId: uuid, reply: string(1..500), intent: Intent, confidence: number(0..1), route: Route, action: { type: "add_to_cart", items } | { type: "contact_owner" } | null, recommendation: Recommendation|null, degraded: boolean, createdAt: datetime } }`.
 - `messageId` adalah ID baris jawaban assistant yang tersimpan. Route publik: `llm`, `template`, `rule`, atau `fallback`.
 - `GET /api/v1/chat/{sessionId}/messages?limit=20` -> `{ data: { sessionId, messages: [{ messageId, role, content, createdAt, intent?, confidence?, route?, action?, recommendation?, degraded? }], count } }`. `limit` default 20, maksimum 50; pesan terlama dikembalikan lebih dulu setelah server memilih pesan terbaru.
 

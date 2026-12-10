@@ -284,7 +284,7 @@ Respons `200`:
     "intent": "rekomendasi",
     "confidence": 0.88,
     "route": "rule",
-    "action": null,
+    "action": { "type": "add_to_cart", "items": [{ "slug": "nasi-liwet-solo", "quantity": 50 }] },
     "recommendation": {
       "guests": 50,
       "budget": 1500000,
@@ -306,7 +306,7 @@ Respons `200`:
 }
 ```
 
-`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "open_order_form" }`, atau `{ "type": "contact_owner" }`. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
+`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "add_to_cart", "items": [{ "slug", "quantity" }] }`, atau `{ "type": "contact_owner" }`. `add_to_cart` berisi usulan isi keranjang (maks 6 menu, jumlah sudah mengikuti minimum dan kelipatan 5); frontend mengambil nama, harga, dan foto dari katalog dan hanya menambahkannya ke keranjang setelah pelanggan mengeklik. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
 
 
 Contoh jawaban biasa (tanpa rekomendasi):
@@ -335,9 +335,9 @@ Contoh jawaban biasa (tanpa rekomendasi):
 | `sapaan` | Jawaban template singkat. |
 | `tanya_menu` | Jawaban memakai data menu terkini dan LLM dengan guardrail. |
 | `info_pemesanan` | Menjelaskan aturan PO, minimum, dan pengantaran berdasarkan ketentuan yang disetujui. |
-| `pemesanan` | Mengarahkan pelanggan ke formulir pesanan dengan `action: open_order_form`. |
+| `pemesanan` | Mencocokkan menu dan jumlah yang disebut pelanggan, lalu mengusulkan isi keranjang dengan `action: add_to_cart`. |
 | `keluhan` | Menanggapi sopan dan menyarankan kontak pemilik dengan `action: contact_owner`. |
-| `rekomendasi` | Memilih menu dan menghitung total di kode; `route` bernilai `rule`. |
+| `rekomendasi` | Memilih menu dan menghitung total di kode; `route` bernilai `rule`; usulan keranjang lewat `action: add_to_cart`. |
 | `di_luar_konteks` | Penolakan sopan berbasis template, tanpa memanggil LLM. |
 
 `confidence` adalah keyakinan classifier, bernilai 0–1. Nilai di bawah 0,6 menjadi ambang awal untuk memakai LLM dengan guardrail dan/atau meminta klarifikasi; ambang ini perlu ditinjau ulang memakai data validasi.
@@ -378,7 +378,7 @@ Query `limit` opsional, default `20`, maksimum `50`. Server memilih hingga `limi
         "intent": "rekomendasi",
         "confidence": 0.88,
         "route": "rule",
-        "action": null,
+        "action": { "type": "add_to_cart", "items": [{ "slug": "nasi-liwet-solo", "quantity": 50 }] },
         "recommendation": {
           "guests": 50,
           "budget": null,
