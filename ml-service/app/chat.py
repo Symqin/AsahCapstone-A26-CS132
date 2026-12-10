@@ -1,13 +1,19 @@
 """Logika /v1/chat tanpa FastAPI: intent -> template, rule, LLM, atau fallback.
 
 Routing (docs/api/kontrak-api-chat.md):
-- confidence < THRESHOLD           -> LLM dengan prompt guardrail
+- confidence < THRESHOLD           -> cek bukti rule dulu (lihat _evidence), kalau tidak ada -> LLM
 - sapaan, di_luar_konteks          -> template (di_luar_konteks tidak memanggil LLM)
 - keluhan                          -> template + action
 - pemesanan                        -> rule: cocokkan menu, usulkan item keranjang (order.py)
 - rekomendasi                      -> rule (dihitung kode dari katalog)
 - tanya_menu, info_pemesanan       -> LLM
 - LLM gagal / tidak dikonfigurasi  -> FAQ statis, route "fallback", degraded true
+
+Bukti rule saat classifier ragu (sejak 9 Des, penambal sampai classifier dilatih ulang
+dengan data DS): menu disebut bersama jumlahnya -> pemesanan; jumlah tamu disebut ->
+rekomendasi. Intent "keluhan" tidak dialihkan. Field `intent` di respons berisi intent yang
+dipakai menjawab; `confidence` tetap nilai classifier.
+Pemesanan tanpa menu yang cocok tapi ada jumlah tamu -> rekomendasi.
 
 Modul ini sengaja tidak mengimpor FastAPI/pydantic supaya bisa dites dengan
 unittest biasa. Input adalah dict sesuai kontrak; validasi skema ada di main.py.
@@ -25,7 +31,7 @@ from .classifier import THRESHOLD, Prediction
 from .llm import AllProvidersFailed, LLMRouter
 from .privacy import mask_pii
 from .order import match_order, order_reply
-from .recommend import recommend, rupiah
+from .recommend import parse_group, parse_guests, recommend, rupiah
 
 log = logging.getLogger("dee.chat")
 
@@ -46,11 +52,12 @@ TEMPLATES = {
                 "silakan sampaikan langsung ke pemilik Dee Kitchen lewat tombol WhatsApp."),
 }
 ACTIONS = {"keluhan": "contact_owner"}
+RULE_INTENTS = {"pemesanan", "rekomendasi"}
 
-FALLBACK_INFO = ("Maaf Kak, asisten sedang sibuk. Info singkat: pesanan paling lambat H-2 sebelum "
+FALLBACK_INFO = ("Maaf Kak, aku belum bisa menjawab itu sekarang. Info singkat: pesanan paling lambat H-2 sebelum "
                  "acara, jarak dekat diantar tim Dee Kitchen, jarak jauh lewat kurir online. "
                  "Harga akhir dan kepastian pesanan dikonfirmasi pemilik lewat WhatsApp ya.")
-FALLBACK_GENERIC = ("Maaf Kak, asisten sedang sibuk. Kakak bisa lihat menu di katalog, atau tanya "
+FALLBACK_GENERIC = ("Maaf Kak, aku belum bisa menjawab itu sekarang. Kakak bisa lihat menu di katalog, atau tanya "
                     "langsung ke pemilik lewat tombol WhatsApp ya.")
 
 
@@ -135,11 +142,23 @@ def fit_reply(text: str, limit: int = MAX_REPLY) -> str:
     return (cut[:end + 1] if end > limit // 2 else cut[:limit - 3].rstrip() + "...").strip()
 
 
+def _evidence(message: str, menus: Sequence[Mapping], intent: str) -> str | None:
+    """Intent rule yang didukung isi pesan saat classifier ragu, atau None (-> LLM)."""
+    if intent == "keluhan":
+        return None
+    result = match_order(message, menus)
+    if result["match"] in ("exact", "partial") and result["requested"]:
+        return "pemesanan"
+    if parse_guests(message) or parse_group(message):
+        return "rekomendasi"
+    return None
+
+
 def fallback_reply(intent: str, menus: Sequence[Mapping]) -> str:
     if intent == "tanya_menu":
         names = [clean_name(m["name"]) for m in menus if m.get("available")][:5]
         if names:
-            return fit_reply("Maaf Kak, asisten sedang sibuk. Menu yang tersedia saat ini: "
+            return fit_reply("Maaf Kak, aku belum bisa menjawab itu sekarang. Menu yang tersedia saat ini: "
                              + ", ".join(names) + ". Detail harga ada di katalog, dan harga akhir "
                              "dikonfirmasi pemilik lewat WhatsApp ya.")
         return FALLBACK_GENERIC
@@ -165,25 +184,37 @@ class ChatService:
         start = self.clock()
         pred = self.classifier.predict(message)
         intent, conf = pred.intent, pred.confidence
-        action = recommendation = cart = None
+        action = recommendation = cart = route = None
         degraded = False
 
         if conf >= THRESHOLD and intent in TEMPLATES:
             route, text = "template", TEMPLATES[intent]
             action = ACTIONS.get(intent)
-        elif conf >= THRESHOLD and intent == "rekomendasi":
-            route = "rule"
+            rule = None
+        elif conf >= THRESHOLD and intent in RULE_INTENTS:
+            rule = intent
+        else:
+            rule = _evidence(message, menus, intent)
+            if rule:
+                log.info("rule_from_evidence predicted=%s conf=%.2f rule=%s", intent, conf, rule)
+
+        if rule == "pemesanan":
+            result = match_order(message, menus)
+            if (result["match"] == "none" and parse_guests(message)) or (
+                    not result["requested"] and parse_group(message)):
+                rule = "rekomendasi"
+            else:
+                text = order_reply(result, menus)
+                if result["items"]:
+                    action, cart = "add_to_cart", result["items"]
+        if rule == "rekomendasi":
             text, recommendation = recommend(message, menus)
             if recommendation:
                 action = "add_to_cart"
                 cart = [{"slug": i["slug"], "qty": i["quantity"]} for i in recommendation["items"]]
-        elif conf >= THRESHOLD and intent == "pemesanan":
-            route = "rule"
-            result = match_order(message, menus)
-            text = order_reply(result, menus)
-            if result["items"]:
-                action, cart = "add_to_cart", result["items"]
-        else:
+        if rule:
+            route, intent = "rule", rule
+        elif route is None:
             route, text, degraded = self._llm(message, history, menus, intent)
 
         return {

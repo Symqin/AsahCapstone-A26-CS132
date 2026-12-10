@@ -22,14 +22,16 @@ Bot : "Untuk arisan 40 orang, ini pilihan yang pas:"
 | Aturan | Isi | Status |
 |---|---|---|
 | Menu utama | kategori `box`, `liwet`, `bowl`; jumlah = tamu, lalu aturan keranjang 7.3 (tidak di bawah minimum, kelipatan 5 untuk minimum >= 20) | turunan aturan yang ada |
-| Pelengkap | kategori `tumpeng`, yang termurah; **1 pcs per 20 tamu**, dibulatkan ke atas | **asumsi tim AE, belum dari pemilik** |
+| Tumpeng | kategori `tumpeng`, **opsional**: masuk hanya kalau user menyebutnya; jumlah dari angka di dekat nama, tanpa angka = minimum order. Tidak disebut: ditawarkan di teks saja | diubah 9 Des (lihat catatan data di bawah); menunggu konfirmasi pemilik |
 | Kategori `lain` | tidak direkomendasikan | asumsi |
-| Tanpa budget | menu utama dengan total termurah + pelengkap | sama seperti sebelumnya |
-| Ada budget | menu utama termahal yang masih muat **bersama** pelengkap; kalau tidak ada, pelengkap dilepas; kalau menu utama saja pun tidak muat, bot menyebut pilihan termurah | asumsi |
+| Tanpa budget | Nasi Box (kategori `box`) termurah (+ tumpeng kalau diminta); tanpa menu box, total termurah | diubah 9 Des: Nasi Box paling sering dipesan di data transaksi dummy; belum dari pemilik |
+| Ada budget | menu utama termahal yang masih muat (bersama tumpeng kalau diminta); kalau tidak ada, tumpeng dilepas dan bot memberi tahu; kalau menu utama saja pun tidak muat, bot menyebut pilihan termurah | asumsi |
 | Batas atas | 1000 per menu (sama dengan `MAX_QTY` pemesanan); balasan mengarahkan ke pemilik | asumsi |
 | Menu tanpa `category` | dianggap menu utama, tanpa pelengkap (perilaku lama) | kompatibel mundur |
 
-Catatan: dengan katalog seed lengkap, "tanpa budget" memilih Rice Bowl Bento (Rp15.000), bukan Paket Nasi Liwet Solo seperti di desain. Desain memakai contoh; aturan "termurah" tidak diubah tanpa keputusan tim.
+Catatan data (9 Des): desain Figma menambahkan tumpeng otomatis. Di data transaksi dummy 2025 (438 baris), tumpeng mini hampir selalu dipesan sendiri; kombinasi menu utama + tumpeng hanya ada di 1 dari 71 order >= 20 porsi. Karena itu tumpeng dijadikan opsional, dan respons untuk "Arisan 40 orang" **berbeda dari desain** (1 item, Rp1.000.000) sampai pemilik mengonfirmasi. Data itu dummy, jadi ini bukan bukti kebiasaan pelanggan asli.
+
+Catatan: dengan katalog seed lengkap, "tanpa budget" memilih Nasi Box termurah yang tersedia (Nasi Box Katsu Rp20.000 kalau tersedia), bukan Paket Nasi Liwet Solo seperti di desain. Sebelum 9 Des aturannya "termurah" (Rice Bowl Bento); diganti ke Nasi Box atas keputusan tim.
 
 ## Perubahan kontrak
 
@@ -47,10 +49,10 @@ Nilainya sama dengan check constraint `menus.category` di `backend/supabase/sche
 |---|---|---|
 | `action` | `null` | `"add_to_cart"` kalau ada rekomendasi; `null` kalau bot masih bertanya jumlah tamu atau tidak ada yang muat |
 | `cartSuggestions` | tidak ada | `[{ "slug", "qty" }]`, isinya sama dengan `recommendation.items` |
-| `recommendation.items` | selalu 1 item | 1 atau 2 item (utama + pelengkap) |
+| `recommendation.items` | selalu 1 item | 1 atau 2 item (utama + tumpeng kalau diminta) |
 | `recommendation.estimatedTotal` | subtotal 1 menu | jumlah semua item |
 
-Contoh (katalog Liwet, Ayam Bakar, Tumpeng Mini):
+Contoh untuk pesan "Arisan 40 orang, tambah tumpeng 2" (katalog Liwet, Ayam Bakar, Tumpeng Mini):
 
 ```json
 {

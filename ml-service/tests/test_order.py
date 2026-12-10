@@ -67,11 +67,11 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(out["items"][0]["qty"], 55)
         self.assertTrue(out["adjusted"])
 
-    def test_tidak_cocok_kasih_saran_menu_tersedia(self):
+    def test_tidak_cocok_tanpa_saran_keranjang(self):
+        # Dulu: semua menu tersedia diusulkan. Sejak 9 Des: keranjang kosong, bot tanya balik.
         out = match_order("mau pesan dong kak", MENUS)
         self.assertEqual(out["match"], "none")
-        self.assertNotIn("sup", slugs(out))
-        self.assertTrue(0 < len(out["items"]) <= 6)
+        self.assertEqual(out["items"], [])
 
     def test_menu_tidak_tersedia_tidak_diusulkan(self):
         out = match_order("pesan sup matahari", MENUS)
@@ -190,6 +190,39 @@ class AngkaNempelSatuanTest(unittest.TestCase):
     def test_tanggal_nempel_bulan_bukan_jumlah(self):
         out = match_order("tumpeng mini 12desember", MENUS)
         self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 1}])
+
+
+
+class TemuanTerminalTest(unittest.TestCase):
+    """Temuan uji terminal 9 Des."""
+
+    def test_tidak_cocok_tanpa_isi_keranjang(self):
+        # Menu tidak disebut: jangan isi keranjang dengan semua menu, tanya balik.
+        out = match_order("aku mau pesen 40 orang dong", MENUS)
+        self.assertEqual(out["match"], "none")
+        self.assertEqual(out["items"], [])
+
+    def test_balasan_none_sebut_menu_tersedia(self):
+        from app.order import order_reply
+        text = order_reply(match_order("mau pesan dong kak", MENUS), MENUS)
+        self.assertIn("Menu mana", text)
+        self.assertIn("Tumpeng Mini", text)
+        self.assertNotIn("Sup Matahari", text)  # tidak tersedia
+        self.assertNotIn("[DUMMY]", text)
+
+    def test_angka_pengganti_huruf_tetap_cocok_dan_qty_terbaca(self):
+        menus = MENUS[:-1] + [M("sup", "Sup Matahari", minimum=1)]
+        out = match_order("Sup M4t4h4ri 5pcs", menus)
+        self.assertEqual(out["match"], "exact")
+        self.assertEqual(out["items"], [{"slug": "sup", "qty": 5}])
+
+    def test_angka_pengganti_huruf_nama_panjang(self):
+        out = match_order("Nasi L1w3t K0mpl1t dong 40", MENUS)
+        self.assertEqual(out["items"], [{"slug": "liwet", "qty": 40}])
+
+    def test_flag_jumlah_disebut(self):
+        self.assertTrue(match_order("liwet dong 40", MENUS)["requested"])
+        self.assertFalse(match_order("pesan tumpeng mini", MENUS)["requested"])
 
 
 if __name__ == "__main__":
