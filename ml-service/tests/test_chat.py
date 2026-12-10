@@ -87,7 +87,7 @@ class RoutingTest(unittest.TestCase):
 
     def test_rekomendasi_diusulkan_ke_keranjang(self):
         menus = [{**MENUS[0], "category": "box"}, {**MENUS[1], "category": "tumpeng"}]
-        out = service("rekomendasi").reply("arisan 40 orang", [], menus)
+        out = service("rekomendasi").reply("arisan 40 orang, tumpeng 2", [], menus)
         self.assertEqual(out["action"], "add_to_cart")
         self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 40},
                                                   {"slug": "tumpeng-mini", "qty": 2}])
@@ -188,5 +188,103 @@ class HelperTest(unittest.TestCase):
         self.assertIn("{tanggal_hari_ini}", text)
 
 
+
+class BuktiRuleTest(unittest.TestCase):
+    """Confidence rendah tapi pesan memberi bukti jelas: jawab dengan rule, bukan LLM
+    (temuan uji terminal 9 Des: classifier ragu, Gemini timeout, user dapat "sibuk")."""
+
+    def test_menu_dan_jumlah_disebut_jadi_pemesanan(self):
+        r = FakeRouter()
+        out = service("tanya_menu", conf=0.49, router=r).reply("ayam bakar dong 40", [], MENUS)
+        self.assertEqual((out["route"], out["intent"]), ("rule", "pemesanan"))
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 40}])
+        self.assertEqual(r.calls, [])
+
+    def test_jumlah_tamu_disebut_jadi_rekomendasi(self):
+        r = FakeRouter()
+        out = service("rekomendasi", conf=0.48, router=r).reply(
+            "Kurang lebih 30 orang deh, budget menyesuaikan", [], MENUS)
+        self.assertEqual((out["route"], out["intent"]), ("rule", "rekomendasi"))
+        self.assertEqual(out["action"], "add_to_cart")
+        self.assertEqual(r.calls, [])
+
+    def test_menu_tanpa_jumlah_tetap_ke_llm(self):
+        # "ayam bakar isinya apa?" menyebut menu tapi bukan pesanan.
+        r = FakeRouter()
+        out = service("tanya_menu", conf=0.5, router=r).reply("ayam bakar isinya apa?", [], MENUS)
+        self.assertEqual(out["route"], "llm")
+
+    def test_tanpa_bukti_tetap_ke_llm(self):
+        r = FakeRouter()
+        out = service("pemesanan", conf=0.47, router=r).reply("Mau buat sunatan dong", [], MENUS)
+        self.assertEqual(out["route"], "llm")
+        self.assertEqual(len(r.calls), 1)
+
+    def test_pemesanan_tanpa_menu_dengan_tamu_jadi_rekomendasi(self):
+        out = service("pemesanan", conf=0.75).reply("Aku mau pesen 40 orang dong", [], MENUS)
+        self.assertEqual((out["route"], out["intent"]), ("rule", "rekomendasi"))
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 40}])
+
+    def test_pemesanan_tanpa_menu_tanpa_tamu_tanya_balik(self):
+        out = service("pemesanan").reply("mau pesan dong", [], MENUS)
+        self.assertIsNone(out["action"])
+        self.assertIsNone(out["cartSuggestions"])
+        self.assertIn("Menu mana", out["reply"])
+
+    def test_keluhan_ragu_tidak_dialihkan_ke_rule(self):
+        r = FakeRouter()
+        out = service("keluhan", conf=0.45, router=r).reply(
+            "kemarin pesan 50 nasi box ayam bakar, nasinya basi", [], MENUS)
+        self.assertEqual(out["route"], "llm")
+
+    def test_fallback_tidak_bilang_sibuk(self):
+        out = service("tanya_menu", router=FakeRouter(fail=True)).reply("menu?", [], MENUS)
+        self.assertNotIn("sibuk", out["reply"])
+        out = service("info_pemesanan", router=None).reply("bisa antar?", [], MENUS)
+        self.assertNotIn("sibuk", out["reply"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class UkuranTakTentuTest(unittest.TestCase):
+    """Ukuran kelompok tanpa jumlah orang ("3 RT", "4 keluarga"): bot tanya porsi,
+    tidak menebak angka dan tidak ke LLM (keputusan Brian 10 Des)."""
+
+    def assert_tanya_porsi(self, out, r):
+        self.assertEqual(out["route"], "rule")
+        self.assertIsNone(out["action"])
+        self.assertIsNone(out["cartSuggestions"])
+        self.assertIn("berapa porsi", out["reply"])
+        self.assertEqual(r.calls, [])
+
+    def test_rekomendasi_3_rt(self):
+        r = FakeRouter()
+        out = service("rekomendasi", router=r).reply("buat acara 3 RT enaknya apa ya", [], MENUS)
+        self.assert_tanya_porsi(out, r)
+        self.assertIn("3 RT", out["reply"])
+
+    def test_classifier_ragu_4_keluarga(self):
+        r = FakeRouter()
+        out = service("tanya_menu", conf=0.4, router=r).reply("syukuran 4 keluarga", [], MENUS)
+        self.assert_tanya_porsi(out, r)
+
+    def test_pemesanan_menu_tanpa_jumlah_porsi(self):
+        r = FakeRouter()
+        out = service("pemesanan", router=r).reply("pesan nasi box ayam bakar buat 2 RW", [], MENUS)
+        self.assert_tanya_porsi(out, r)
+
+    def test_kata_bilangan_dan_se(self):
+        for msg in ("pesan buat satu RT", "makan-makan sekampung", "acara se-RT dong"):
+            r = FakeRouter()
+            with self.subTest(msg=msg):
+                self.assert_tanya_porsi(service("rekomendasi", router=r).reply(msg, [], MENUS), r)
+
+    def test_jumlah_orang_disebut_tetap_dihitung(self):
+        out = service("rekomendasi").reply("acara 3 RT, sekitar 150 orang", [], MENUS)
+        self.assertEqual(out["recommendation"]["guests"], 150)
+
+    def test_jumlah_menu_disebut_tetap_dipesan(self):
+        out = service("pemesanan").reply("pesan 60 nasi box ayam bakar buat 3 RT", [], MENUS)
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 60}])
