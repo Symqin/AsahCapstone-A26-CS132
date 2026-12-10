@@ -1,0 +1,30 @@
+:root {
+  --orange: #e2560b;
+  --orange-dark: #b8430a;
+  --amber: #f5a100;
+  --amber-soft: #fbe3a6;
+  --leaf: #2e4a2b;
+  --cream: #f4f1e4;
+  --paper: #fffdf6;
+  --sand: #e9e2cc;
+  --ink: #2a2622;
+  --muted: #6d655a;
+  --line: #d8cfb8;
+  --wa: #1c9a4e;
+  --wa-bubble: #dcf3c8;
+  --error: #9b2c12;
+  --white: #ffffff;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+
+  --radius: 8px;
+  --radius-lg: 10px;
+  --radius-bubble: 12px;
+  --border: 1.5px solid var(--ink);
+  --shadow-hard: 5px 5px 0 var(--ink);
+
+  --page-x: clamp(16px, 6vw, 86px);
+  --header-h: 74px;
+}

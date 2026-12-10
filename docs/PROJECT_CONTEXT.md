@@ -29,9 +29,12 @@ pertanyaan dan rekomendasi pelanggan.
 Alur utama yang disepakati:
 
 ```text
-Beranda -> Dee Bot / Cek Rekomendasi -> Katalog -> Keranjang
--> Detail Acara -> Cek & Kirim -> WhatsApp Pemilik -> Terkirim
+Beranda -> Dee Bot / Cek Rekomendasi -> Katalog (+ keranjang melayang)
+-> Detail Acara & ringkasan -> WhatsApp Pemilik -> Terkirim
 ```
+
+Katalog hanya berisi menu; keranjang adalah panel melayang. Langkah Cek & Kirim
+dihapus karena redundant: ringkasan dan tombol kirim ada di Detail Acara.
 
 Jangan menambahkan pembayaran online, tracking pengiriman, WhatsApp Business
 API, posting Instagram otomatis, pengelolaan keuangan/stok, akun pelanggan,
@@ -71,7 +74,7 @@ Browser -> wa.me untuk mengirim pesanan ke pemilik
 - Harga pesanan/rekomendasi harus dihitung server dari katalog; abaikan harga
   yang dikirim klien. Form pesanan tidak disimpan dan pembayaran tidak diproses.
 - Menu memakai slug unik. Kategori: `box`, `tumpeng`, `liwet`, `bowl`, `lain`;
-  satuan: `porsi` atau `pcs`.
+  satuan: `porsi` atau `pcs` (saat ini semua menu `porsi`, minimum 20).
 - Pesanan target: 1-20 item tanpa slug duplikat; menu harus tersedia; jumlah
   memenuhi minimum dan kelipatan 5 jika minimum >= 20; tanggal minimal H+2 WIB
   atau mengikuti lead time; alamat wajib untuk delivery.
@@ -124,8 +127,8 @@ Tujuh intent yang disepakati:
 - Pertahankan design tokens yang ditetapkan. Hindari gradien, glassmorphism,
   emoji pada UI, dan warna di luar palet.
 - Keranjang disimpan sebagai `dk_cart_v1`; tambah langsung sejumlah minimum,
-  step 5 untuk minimum >= 20 dan step 1 untuk item satuan. Turun di bawah minimum
-  menghapus item. Validasi ulang ketersediaan saat data katalog dimuat.
+  step 5 untuk minimum >= 20 (saat ini semua menu minimum 20) dan step 1 bila
+  minimum < 20. Turun di bawah minimum menghapus item. Validasi ulang ketersediaan saat data katalog dimuat.
 - Validasi pesanan mencakup nama, nomor WhatsApp, tanggal H+2 WIB, jam, dan alamat
   bila delivery. Hindari `toISOString()` untuk menentukan tanggal lokal WIB.
 - Aksesibilitas: elemen semantik, label form terhubung, pesan error diumumkan,
