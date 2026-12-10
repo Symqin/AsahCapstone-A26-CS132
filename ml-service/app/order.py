@@ -6,7 +6,12 @@ usulkan item untuk keranjang. Tanpa LLM, tanpa state percakapan.
                 "tumpeng mini", tidak dihitung)
 - partial     : sebagian nama cocok (mis. "nasi box") -> semua menu dengan kecocokan terpanjang
 - unavailable : yang cocok hanya menu tidak tersedia -> saran menu lain
-- none        : tidak ada yang cocok -> saran menu tersedia sesuai urutan katalog
+- none        : tidak ada yang cocok -> keranjang kosong, bot tanya menu mana (nama menu tersedia
+                disebut di teks). Kalau jumlah tamu disebut, chat.py mengalihkan ke rekomendasi.
+
+Angka pengganti huruf di kata yang diawali huruf dibaca sebagai huruf ("m4t4h4ri" -> "matahari").
+`requested` = True kalau jumlah diambil dari pesan (bukan minimum order); dipakai chat.py
+sebagai bukti pesanan saat classifier ragu.
 
 Jumlah awal: angka tepat sebelum atau sesudah nama menu ("50 nasi box", "tumpeng 3"), atau pola "30 orang/porsi/box",
 atau minimum order. Angka tanggal/waktu ("tanggal 12", "2 hari lagi", "12 desember") diabaikan.
@@ -33,11 +38,15 @@ MAX_QTY = 1000
 
 # Kata sebelum angka yang menandai angka itu tanggal/waktu, bukan jumlah ("tanggal 12 nasi box").
 _NOT_QTY_BEFORE = {"tanggal", "tgl", "jam", "pukul", "hari"}
+# Satuan kelompok yang jumlah orangnya tidak tentu ("3 rt", "4 keluarga"). Angka di depannya
+# bukan jumlah porsi; bot menanyakan porsinya (lihat recommend.parse_group).
+GROUP_UNITS = ("rt", "rw", "keluarga", "kk", "rumah", "kampung", "desa", "kelurahan",
+               "lingkungan", "komplek", "kompleks", "gang", "warga")
 # Kata sesudah angka yang menandai angka itu waktu/tanggal ("nasi box 2 hari lagi", "tumpeng 12 desember").
 _NOT_QTY_AFTER = {
     "hari", "minggu", "bulan", "tahun", "jam", "menit", "pagi", "siang", "sore", "malam",
     "januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september",
-    "oktober", "november", "desember",
+    "oktober", "november", "desember", *GROUP_UNITS,
     "jan", "feb", "mar", "apr", "jun", "jul", "agu", "agt", "ags", "sep", "okt", "nov", "des",
 }
 
@@ -52,10 +61,14 @@ def _clean_name(name: str) -> str:
     return re.sub(r"\[[^\]]*\]\s*", "", str(name)).strip()
 
 
+_LEET = str.maketrans("013457", "oieast")
+
+
 def _tokens(text: str) -> list[str]:
-    # Angka yang nempel di depan huruf dipisah ("5pcs" -> "5", "pcs"; "12desember" -> "12", "desember"),
-    # tapi kata campuran yang diawali huruf tetap utuh ("l1w3t").
-    return re.findall(r"\d+(?=[a-z])|[a-z0-9]+", text.lower())
+    # Angka yang nempel di depan huruf dipisah ("5pcs" -> "5", "pcs"; "12desember" -> "12", "desember").
+    # Kata yang diawali huruf dan berisi angka dibaca sebagai huruf ("l1w3t" -> "liwet").
+    raw = re.findall(r"\d+(?=[a-z])|[a-z0-9]+", text.lower())
+    return [t.translate(_LEET) if t[0].isalpha() and not t.isalpha() else t for t in raw]
 
 
 def _longest_run(msg: list[str], name: list[str]) -> tuple[int, int]:
@@ -147,12 +160,13 @@ def match_order(message: str, menus: Sequence[Mapping]) -> dict:
     elif hits:
         best = max(s[0] for s in hits)
         chosen, kind = [s for s in hits if s[0] == best], "partial"
+    elif scored:
+        kind, chosen = "unavailable", [(0, False, -1, m) for m in available]
     else:
-        kind = "unavailable" if scored else "none"
-        chosen = [(0, False, -1, m) for m in available]
+        kind, chosen = "none", []
 
     chosen = chosen[:MAX_SUGGESTIONS]
-    items, adjusted, capped = [], False, False
+    items, adjusted, capped, requested = [], False, False, False
     used: set[int] = set()  # posisi angka yang sudah jadi jumlah menu lain (hanya untuk exact)
     for run, _, start, m in chosen:
         wanted = None
@@ -160,16 +174,23 @@ def match_order(message: str, menus: Sequence[Mapping]) -> dict:
             wanted, pos = _requested_qty(message, msg, start, start + run, used)
             if kind == "exact" and pos is not None:
                 used.add(pos)
+        requested = requested or wanted is not None
         qty, cut = normalize_qty(wanted, int(m["minimum_order"]))
         adjusted = adjusted or (wanted is not None and qty != wanted)
         capped = capped or cut
         items.append({"slug": m["slug"], "qty": qty})
-    return {"match": kind, "items": items, "adjusted": adjusted, "capped": capped}
+    return {"match": kind, "items": items, "adjusted": adjusted, "capped": capped,
+            "requested": requested}
 
 
 def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
     by_slug = {m["slug"]: m for m in menus}
     items = result["items"]
+    if result["match"] == "none":
+        names = [_clean_name(m["name"]) for m in menus if m.get("available")][:MAX_SUGGESTIONS]
+        if names:
+            return ("Menu mana yang mau Kakak pesan? Yang tersedia: " + ", ".join(names)
+                    + ". Sebut nama menu dan jumlahnya ya.")
     if not items:
         return ("Maaf Kak, saat ini belum ada menu yang bisa dipesan di katalog. "
                 "Silakan tanyakan langsung ke pemilik lewat tombol WhatsApp ya.")
@@ -190,11 +211,8 @@ def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
     elif kind == "partial":
         text = (f"Ada {len(items)} pilihan yang cocok, Kak. Pilih menunya, atur jumlahnya, "
                 "lalu masukkan ke keranjang ya.")
-    elif kind == "unavailable":
+    else:  # unavailable
         text = ("Maaf Kak, menu itu sedang tidak tersedia. Ini pilihan lain dari katalog, "
-                "atur jumlahnya lalu masukkan ke keranjang ya.")
-    else:
-        text = ("Menu mana yang mau Kakak pesan? Ini beberapa pilihan dari katalog, "
                 "atur jumlahnya lalu masukkan ke keranjang ya.")
     if result.get("capped"):
         text += (f" Lewat chat maksimal {MAX_QTY} per menu. Untuk jumlah lebih besar, "
