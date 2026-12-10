@@ -161,10 +161,13 @@ mengambil keputusan implementasi:
 - `backend/supabase/seed.sql` berisi sembilan menu awal dengan deskripsi dari aset tim; foto sudah di bucket `menu-images`.
   Test backend (`npm test`) berjalan tanpa Supabase.
 - `POST /api/v1/orders/whatsapp-link` masih stub 503 (FE memakai pesan fallback dari browser).
-- `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif di branch
-  `feat/integrasi-chat` (memanggil FastAPI, menyimpan riwayat, `add_to_cart`).
-- Frontend React, FastAPI, classifier, dataset, dan otomatisasi cleanup belum
-  diimplementasikan menurut README komponen terakhir yang dibaca.
+- `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif (memanggil
+  FastAPI, menyimpan riwayat, `add_to_cart`); diuji end-to-end secara lokal.
+- Frontend React sudah mengikuti Figma; FastAPI, classifier intent (TF-IDF + LogReg),
+  dan `data/processed/intents.csv` sudah ada. File model `intent_clf.joblib` tidak
+  di-commit, jadi perlu dilatih ulang (`training/preprocess.py` lalu `train.py`)
+  di mesin atau saat build deploy.
+- Belum ada: deploy online, endpoint `whatsapp-link`, scheduler cleanup chat, admin.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

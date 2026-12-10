@@ -134,7 +134,8 @@ pytest
 | `ML_SERVICE_URL` | backend | URL FastAPI internal |
 | `INTERNAL_API_KEY` | backend + FastAPI | key bersama untuk header `X-Internal-Key`; rahasia server |
 | `ML_SERVICE_TIMEOUT_MS` | backend | batas waktu panggilan FastAPI; default `15000` |
-| `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
+| `TRUST_PROXY` | backend | jumlah proxy di depan Express (default `1`) agar rate limit membaca IP asli |
+| `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL`, `LLM_MODEL_BACKUP` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
 | `LLM_TIMEOUT_MS` | FastAPI | batas waktu LLM; default `10000` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` | backend | hanya untuk halaman admin (tambahan) |
 

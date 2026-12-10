@@ -6,10 +6,10 @@
 
 ```text
 deeKitchen/
-├── frontend/       React + Vite (scaffold)                       FS
+├── frontend/       React + Vite (katalog, keranjang, Dee Bot)    FS
 ├── backend/        Express API dan integrasi Supabase            FS
-├── ml-service/     FastAPI internal (rancangan)                  AE
-├── data/           dataset intent dan hasil olah (scaffold)      DS
+├── ml-service/     FastAPI internal (classifier, rule, LLM)      AE
+├── data/           dataset intent, menu bersih, transaksi dummy  DS
 ├── notebooks/      data wrangling dan analisis (scaffold)        DS
 └── docs/           kontrak, panduan, dan project plan            bersama
 ```
@@ -118,6 +118,6 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dip
 ## Status scaffold
 
 - Health dan endpoint katalog Express sudah tersedia; katalog membutuhkan konfigurasi Supabase.
-- Skema SQL menyiapkan tabel menu dan desain penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, dan pemesanan belum selesai.
+- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, dan UI frontend sudah berjalan; endpoint `whatsapp-link` dan deploy belum.
 - Membuat tabel chat tidak otomatis membuat scheduler; jadwal pembersihan 30 hari perlu dikonfigurasi.
 - PDF panduan ini merupakan hasil ekspor Markdown dan perlu diperbarui setiap kali sumber Markdown berubah.
