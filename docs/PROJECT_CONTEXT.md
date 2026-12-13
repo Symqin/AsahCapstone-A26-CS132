@@ -168,7 +168,9 @@ mengambil keputusan implementasi:
   dan `data/processed/intents.csv` sudah ada. File model `intent_clf.joblib` tidak
   di-commit, jadi perlu dilatih ulang (`training/preprocess.py` lalu `train.py`)
   di mesin atau saat build deploy.
-- Belum ada: deploy online, endpoint `whatsapp-link`, admin.
+- Admin sederhana sudah tersedia: login pemilik (`/admin`), kelola menu (`/admin/menu`),
+  CRUD menu, dan unggah foto ke bucket `menu-images` lewat backend.
+- Belum ada: deploy online dan endpoint `whatsapp-link`.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

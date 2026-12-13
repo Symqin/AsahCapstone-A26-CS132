@@ -17,14 +17,21 @@ npm run build
 
 | Folder | Isi |
 |---|---|
-| `src/pages/` | Beranda, Katalog, DetailAcara, Terkirim |
+| `src/pages/` | Beranda, Katalog, DetailAcara, Terkirim, AdminMasuk (`/admin`), AdminMenu (`/admin/menu`) |
 | `src/components/` | Button, Stepper, MenuCard, CartRow, CartPanel, CartBar, ChatPanel (popup Dee Bot), Field, StepBar, Header, Footer, DeeBotButton |
-| `src/store/` | `menus.jsx` (katalog dari API), `cart.jsx` (keranjang `dk_cart_v1`), `chat.jsx` (popup dan riwayat Dee Bot) |
-| `src/lib/` | `api.js`, `format.js`, `validation.js`, `whatsapp.js`, `cart.js` (aturan keranjang), `router.jsx` |
-| `src/styles/` | `tokens.css` (token Figma), `global.css` |
+| `src/store/` | `menus.jsx` (katalog dari API), `cart.jsx` (keranjang `dk_cart_v1`), `chat.jsx` (popup dan riwayat Dee Bot), `adminAuth.jsx` (sesi admin) |
+| `src/lib/` | `api.js`, `adminApi.js`, `adminSession.js` (token admin di `sessionStorage`, kunci `dk_admin_session`), `adminMenuForm.js` (validasi form & filter tabel admin), `format.js`, `validation.js`, `whatsapp.js`, `cart.js` (aturan keranjang), `router.jsx` |
+| `src/styles/` | `tokens.css` (token Figma), `global.css`, `admin.css` |
 | `public/images`, `public/icons` | Logo, foto dekoratif beranda, dan ikon dari Figma. Foto menu katalog tetap dari Supabase Storage. |
 
 Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara memakai pesan yang disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim. Begitu endpoint aktif, pesan dan tautan dari server yang dipakai.
+
+## Admin (fitur tambahan)
+
+- `/admin` menampilkan halaman masuk sesuai mockup. Form memanggil `POST /api/v1/admin/session`; setelah berhasil diarahkan ke `/admin/menu`.
+- Token JWT disimpan di `sessionStorage` (`dk_admin_session`) bersama waktu kedaluwarsanya; sesi hilang saat tab ditutup dan otomatis dibersihkan bila lewat 12 jam. Respons `401` saat memuat/menyimpan otomatis mengeluarkan sesi.
+- `/admin/menu` berisi tabel katalog: ringkasan jumlah, pencarian, filter kategori, toggle `Tersedia` dan `Favorit`, tombol ubah/hapus, panel tambah/ubah, dan dialog konfirmasi hapus.
+- Foto diunggah ke `POST /api/v1/admin/uploads` (JPG/PNG/WebP, maks 2 MB) lalu URL-nya dikirim sebagai `imageUrl` ke endpoint menu. Browser tidak memegang secret Supabase.
 
 ## Integrasi chat
 

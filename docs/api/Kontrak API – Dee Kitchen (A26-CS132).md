@@ -498,7 +498,7 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 | `isPopular` | Tidak | Boolean | Default `false`. |
 | `sortOrder` | Tidak | Integer | Default `0`; angka lebih kecil tampil lebih dulu. |
 
-`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; field tambahan ditolak.
+`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `category`, `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; `slug` dan `name` tetap, sedangkan `category` hanya dapat dipindahkan ke kategori statis yang sudah tersedia. Field tambahan ditolak.
 
 Rincian field PATCH: `description` (string maksimal 160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
 

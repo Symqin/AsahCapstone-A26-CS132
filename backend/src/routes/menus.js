@@ -1,8 +1,9 @@
 import { Router } from 'express';
+import { getSupabaseAdminClient, getSupabaseClient } from '../db/supabase.js';
 import { ApiError } from '../lib/ApiError.js';
-import { getSupabaseClient } from '../db/supabase.js';
+import { parseCreateMenu, parseUpdateMenu, toMenuInsert, toMenuRow } from '../lib/menuInput.js';
+import { requireAdmin } from '../middleware/auth.js';
 
-const router = Router();
 const categories = new Set(['box', 'tumpeng', 'liwet', 'bowl', 'lain']);
 const menuColumns = [
   'slug',
@@ -36,73 +37,154 @@ function toApiMenu(row) {
   };
 }
 
-router.get('/', async (req, res, next) => {
-  try {
-    const unknownParameters = Object.keys(req.query).filter(
-      (key) => !['category', 'available'].includes(key),
-    );
+function isSlugTaken(error) {
+  return error?.code === '23505' || /duplicate key/i.test(error?.message ?? '');
+}
 
-    if (unknownParameters.length > 0) {
-      throw new ApiError(400, 'BAD_REQUEST', 'Query parameter tidak dikenal.');
+export function createMenusRouter({
+  getClient = getSupabaseClient,
+  getAdminClient = getSupabaseAdminClient,
+} = {}) {
+  const router = Router();
+
+  router.get('/', async (req, res, next) => {
+    try {
+      const unknownParameters = Object.keys(req.query).filter(
+        (key) => !['category', 'available'].includes(key),
+      );
+
+      if (unknownParameters.length > 0) {
+        throw new ApiError(400, 'BAD_REQUEST', 'Query parameter tidak dikenal.');
+      }
+
+      const { category } = req.query;
+      const available = req.query.available ?? 'true';
+
+      if (category !== undefined && typeof category !== 'string') {
+        throw new ApiError(400, 'BAD_REQUEST', 'Query category harus satu nilai.');
+      }
+
+      if (category !== undefined && !categories.has(category)) {
+        throw new ApiError(400, 'INVALID_CATEGORY', 'Kategori menu tidak dikenal.');
+      }
+
+      if (!['true', 'false'].includes(available)) {
+        throw new ApiError(400, 'BAD_REQUEST', 'Query available harus true atau false.');
+      }
+
+      let query = getClient().from('menus').select(menuColumns);
+
+      if (category !== undefined) query = query.eq('category', category);
+      if (available === 'true') query = query.eq('is_available', true);
+
+      const { data, error } = await query
+        .order('sort_order', { ascending: true })
+        .order('slug', { ascending: true });
+
+      if (error) {
+        throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Data menu belum dapat diakses.');
+      }
+
+      const menus = data.map(toApiMenu);
+      const cacheControl = req.get('authorization') ? 'private, no-store' : 'public, max-age=60';
+      res.set('Cache-Control', cacheControl);
+      return res.json({ data: menus, meta: { count: menus.length } });
+    } catch (error) {
+      return next(error);
     }
+  });
 
-    const { category } = req.query;
-    const available = req.query.available ?? 'true';
+  router.get('/:slug', async (req, res, next) => {
+    try {
+      const { data, error } = await getClient()
+        .from('menus')
+        .select(menuColumns)
+        .eq('slug', req.params.slug)
+        .maybeSingle();
 
-    if (category !== undefined && typeof category !== 'string') {
-      throw new ApiError(400, 'BAD_REQUEST', 'Query category harus satu nilai.');
+      if (error) {
+        throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Data menu belum dapat diakses.');
+      }
+
+      if (!data) {
+        throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
+      }
+
+      return res.json({ data: toApiMenu(data) });
+    } catch (error) {
+      return next(error);
     }
+  });
 
-    if (category !== undefined && !categories.has(category)) {
-      throw new ApiError(400, 'INVALID_CATEGORY', 'Kategori menu tidak dikenal.');
+  router.post('/', requireAdmin, async (req, res, next) => {
+    try {
+      const menu = parseCreateMenu(req.body);
+      const { data, error } = await getAdminClient()
+        .from('menus')
+        .insert(toMenuInsert(menu))
+        .select(menuColumns)
+        .maybeSingle();
+
+      if (error) {
+        if (isSlugTaken(error)) {
+          throw new ApiError(409, 'SLUG_TAKEN', 'Slug menu sudah dipakai menu lain.');
+        }
+        throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Menu belum dapat disimpan.');
+      }
+
+      return res.status(201).json({ data: toApiMenu(data) });
+    } catch (error) {
+      return next(error);
     }
+  });
 
-    if (!['true', 'false'].includes(available)) {
-      throw new ApiError(400, 'BAD_REQUEST', 'Query available harus true atau false.');
+  router.patch('/:slug', requireAdmin, async (req, res, next) => {
+    try {
+      const patch = parseUpdateMenu(req.body);
+      const { data, error } = await getAdminClient()
+        .from('menus')
+        .update(toMenuRow(patch))
+        .eq('slug', req.params.slug)
+        .select(menuColumns)
+        .maybeSingle();
+
+      if (error) {
+        throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Perubahan menu belum dapat disimpan.');
+      }
+
+      if (!data) {
+        throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
+      }
+
+      return res.json({ data: toApiMenu(data) });
+    } catch (error) {
+      return next(error);
     }
+  });
 
-    const supabase = getSupabaseClient();
-    let query = supabase.from('menus').select(menuColumns);
+  router.delete('/:slug', requireAdmin, async (req, res, next) => {
+    try {
+      const { data, error } = await getAdminClient()
+        .from('menus')
+        .delete()
+        .eq('slug', req.params.slug)
+        .select('slug');
 
-    if (category !== undefined) query = query.eq('category', category);
-    if (available === 'true') query = query.eq('is_available', true);
+      if (error) {
+        throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Menu belum dapat dihapus.');
+      }
 
-    const { data, error } = await query
-      .order('sort_order', { ascending: true })
-      .order('slug', { ascending: true });
+      if (!data || data.length === 0) {
+        throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
+      }
 
-    if (error) {
-      throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Data menu belum dapat diakses.');
+      return res.status(204).end();
+    } catch (error) {
+      return next(error);
     }
+  });
 
-    const menus = data.map(toApiMenu);
-    res.set('Cache-Control', 'public, max-age=60');
-    return res.json({ data: menus, meta: { count: menus.length } });
-  } catch (error) {
-    return next(error);
-  }
-});
+  return router;
+}
 
-router.get('/:slug', async (req, res, next) => {
-  try {
-    const { data, error } = await getSupabaseClient()
-      .from('menus')
-      .select(menuColumns)
-      .eq('slug', req.params.slug)
-      .maybeSingle();
-
-    if (error) {
-      throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Data menu belum dapat diakses.');
-    }
-
-    if (!data) {
-      throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
-    }
-
-    return res.json({ data: toApiMenu(data) });
-  } catch (error) {
-    return next(error);
-  }
-});
-
-export default router;
+export default createMenusRouter();
