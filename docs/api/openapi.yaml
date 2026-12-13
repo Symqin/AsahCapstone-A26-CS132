@@ -72,7 +72,10 @@ paths:
             Cache-Control:
               schema:
                 type: string
-                example: public, max-age=60
+              description: >-
+                `public, max-age=60` untuk katalog publik. Jika request membawa
+                header Authorization (tabel admin), nilainya `private, no-store`
+                agar perubahan menu langsung terlihat.
           content:
             application/json:
               schema:
@@ -101,6 +104,10 @@ paths:
       tags: [Admin]
       summary: Tambah menu (fitur tambahan)
       operationId: createMenu
+      description: >-
+        sortOrder tidak dikirim klien. Backend mengatur menu baru di urutan paling
+        atas dengan sort_order = nilai terkecil yang ada dikurangi satu, atau 0
+        jika belum ada menu.
       security:
         - bearerAuth: []
       requestBody:
@@ -161,7 +168,7 @@ paths:
       tags: [Admin]
       summary: Ubah sebagian data menu (fitur tambahan)
       operationId: updateMenu
-      description: Kirim hanya field yang diubah. slug tidak bisa diubah.
+      description: Kirim hanya field yang diubah. Hanya slug yang tidak bisa diubah; name dan category dapat diperbarui.
       security:
         - bearerAuth: []
       requestBody:
@@ -439,6 +446,53 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/v1/admin/uploads:
+    post:
+      tags: [Admin]
+      summary: Unggah foto menu (fitur tambahan)
+      operationId: uploadMenuImage
+      description: >-
+        Menerima multipart/form-data pada field `file`, maksimal 2 MB, hanya
+        JPG/PNG/WebP (isi file ikut diperiksa). File disimpan backend ke bucket
+        Supabase Storage `menu-images` memakai secret key; browser tidak pernah
+        memegang secret key. Respons berisi public URL untuk diisi ke `imageUrl`
+        pada MenuInput atau MenuUpdate.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Foto tersimpan.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [imageUrl]
+                    properties:
+                      imageUrl:
+                        type: string
+                        format: uri
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -538,6 +592,7 @@ components:
           $ref: '#/components/schemas/Category'
         description:
           type: string
+          minLength: 1
           maxLength: 160
         price:
           type: integer
@@ -557,18 +612,22 @@ components:
         isPopular:
           type: boolean
           default: false
-        sortOrder:
-          type: integer
-          default: 0
 
     MenuUpdate:
       type: object
       minProperties: 1
       additionalProperties: false
-      description: Kirim hanya field yang ingin diubah. slug, name, dan category tidak bisa diubah.
+      description: Kirim hanya field yang ingin diubah. Hanya slug yang tidak bisa diubah; name dan category dapat diperbarui.
       properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        category:
+          $ref: '#/components/schemas/Category'
         description:
           type: string
+          minLength: 1
           maxLength: 160
         price:
           type: integer

@@ -449,8 +449,8 @@ Kredensial salah menghasilkan `401 INVALID_CREDENTIALS`. Lebih dari lima kegagal
 
 Semua endpoint berikut memerlukan header `Authorization: Bearer <accessToken>`:
 
-- `POST /api/v1/menus`: membuat menu dengan skema `MenuInput`; berhasil dengan `201`. Field wajib: `slug`, `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`. `slug` maksimal 60 karakter dan hanya huruf kecil, angka, serta tanda hubung; `name` 1–60 karakter; `description` maksimal 160 karakter; `price` minimal 1; `minimumOrder` minimal 1. `imageUrl` harus URL atau `null`. Default: `available: true`, `isPopular: false`, `sortOrder: 0`. Slug yang sudah dipakai menghasilkan `409 SLUG_TAKEN`.
-- `PATCH /api/v1/menus/{slug}`: mengubah sebagian field yang diizinkan; berhasil dengan `200`. `slug`, `name`, dan `category` tidak dapat diubah. Body harus berisi minimal satu field dan tidak boleh menyertakan field yang tidak diizinkan.
+- `POST /api/v1/menus`: membuat menu dengan skema `MenuInput`; berhasil dengan `201`. Field wajib: `slug`, `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`. `slug` maksimal 60 karakter dan hanya huruf kecil, angka, serta tanda hubung; `name` 1–60 karakter; `description` 1-160 karakter dan tidak boleh kosong; `price` minimal 1; `minimumOrder` minimal 1. `imageUrl` harus URL atau `null`. Default: `available: true`, `isPopular: false`, `sortOrder: 0`. Slug yang sudah dipakai menghasilkan `409 SLUG_TAKEN`.
+- `PATCH /api/v1/menus/{slug}`: mengubah sebagian field yang diizinkan; berhasil dengan `200`. Hanya `slug` yang tidak dapat diubah; `name` dan `category` dapat diperbarui. Body harus berisi minimal satu field dan tidak boleh menyertakan field yang tidak diizinkan.
 - `DELETE /api/v1/menus/{slug}`: menghapus menu secara permanen; berhasil dengan `204` tanpa body. Untuk menonaktifkan sementara gunakan `PATCH { "available": false }`.
 
 Contoh header untuk operasi kelola menu:
@@ -489,18 +489,20 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 | `slug` | Ya | Slug, maksimal 60 karakter | Unik; pola huruf kecil/angka dengan tanda hubung. |
 | `name` | Ya | String, 1–60 karakter | Nama menu. |
 | `category` | Ya | Enum kategori | `box`, `tumpeng`, `liwet`, `bowl`, atau `lain`. |
-| `description` | Ya | String, maksimal 160 karakter | Deskripsi menu. |
+| `description` | Ya | String, 1-160 karakter | Deskripsi menu. Tidak boleh kosong. |
 | `price` | Ya | Integer ≥ 1 | Rupiah per unit. |
 | `priceUnit` | Ya | `porsi` atau `pcs` | Satuan harga. |
 | `minimumOrder` | Ya | Integer ≥ 1 | Pesanan minimum. |
 | `imageUrl` | Tidak | URI atau `null` | URL foto menu. |
 | `available` | Tidak | Boolean | Default `true`. |
 | `isPopular` | Tidak | Boolean | Default `false`. |
-| `sortOrder` | Tidak | Integer | Default `0`; angka lebih kecil tampil lebih dulu. |
+| `sortOrder` | — | — | Tidak dikirim klien. Backend menentukan urutan baru sebagai nilai terkecil dikurangi satu (atau `0` jika belum ada menu). |
 
-`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; field tambahan ditolak.
+`PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; hanya `slug` yang tetap. Field tambahan ditolak.
 
-Rincian field PATCH: `description` (string maksimal 160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
+Rincian field PATCH: `name` (string 1-60 karakter), `category` (kategori statis), `description` (string 1-160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
+
+`POST /api/v1/admin/uploads` menerima multipart field `file`, JPG/PNG/WebP maksimal 2 MB, lalu mengembalikan public `imageUrl` dari bucket `menu-images`.
 
 Sukses membuat menu mengembalikan `201` dengan `{ "data": <Menu> }`. Slug duplikat mengembalikan `409` (`SLUG_TAKEN`). Sukses menghapus menu mengembalikan `204` tanpa body. Ketiga operasi tulis memerlukan bearer token; token kosong, salah, atau kedaluwarsa menghasilkan `401 UNAUTHORIZED`.
 
