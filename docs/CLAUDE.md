@@ -144,7 +144,7 @@ pytest
 
 ## 5. Data menu dan Supabase
 
-Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** tanpa pengecualian (arahan pemilik, Desember 2026). Menu dan foto mengikuti `slug` berikut:
+Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** (arahan pemilik, Desember 2026); 20 menjadi default menu baru, dan pemilik tetap bisa mengubahnya per menu lewat admin. Menu dan foto mengikuti `slug` berikut:
 
 | slug | Nama | Kategori | Harga | Minimum | Satuan |
 |---|---|---|---:|---:|---|
@@ -320,7 +320,7 @@ Confidence di bawah `0.6` adalah ambang awal untuk memakai LLM dengan guardrail 
 
 ### 8.4 Model classifier
 
-- Serving yang direncanakan: FastAPI `POST /v1/chat`, `POST /v1/intent`, dan `GET /health`.
+- Serving: FastAPI `POST /v1/chat`, `POST /v1/intent`, dan `GET /health` (sudah berjalan).
 - Data: `data/processed/intents.csv` dari DS; sumber dan `created_by` dicatat. Jangan memakai percakapan pelanggan mentah tanpa izin dan anonimisasi.
 - AE mengerjakan preprocessing model (tokenisasi, vektorisasi, penanganan ketidakseimbangan kelas), pelatihan, dan perbandingan di `ml-service/training/`, lalu menulis tabel perbandingan dan alasan pemilihan di `ml-service/README.md`.
 - Bandingkan setidaknya TF-IDF + Logistic Regression dan TF-IDF + Linear SVM memakai stratified split 80/20, seed tetap, accuracy, macro F1, dan confusion matrix.

@@ -73,7 +73,7 @@ function Star({ active, label, onClick, disabled }) {
   );
 }
 
-function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
+function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error }) {
   const [values, setValues] = useState(() => toMenuFormValues(menu));
   const [slugEdited, setSlugEdited] = useState(false);
   const [errors, setErrors] = useState({});
@@ -140,8 +140,11 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
     >
       <aside className="admin-drawer" role="dialog" aria-modal="true" aria-labelledby="admin-panel-title">
         <header className="admin-drawer-head">
+          <button type="button" className="admin-drawer-back" onClick={onClose} disabled={saving} aria-label="Kembali ke daftar menu">
+            ←
+          </button>
           <h2 id="admin-panel-title">{mode === 'create' ? 'Tambah menu' : 'Ubah menu'}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} disabled={saving} aria-label="Tutup panel">
+          <button type="button" className="icon-btn admin-drawer-close" onClick={onClose} disabled={saving} aria-label="Tutup panel">
             ✕
           </button>
         </header>
@@ -227,7 +230,8 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
               </>
             )}
 
-            <div className="field-row">
+            <div className="admin-price-grid">
+              <div className="admin-area-price">
               <Field
                 id="admin-price"
                 label="Harga (Rp)"
@@ -236,7 +240,8 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
                 onChange={update('price')}
                 error={errors.price}
               />
-              <div className="field">
+              </div>
+              <div className="field admin-area-unit">
                 <span className="admin-field-label">Satuan</span>
                 <div className="admin-segment" role="group" aria-label="Satuan harga">
                   {['porsi', 'pcs'].map((unit) => (
@@ -253,8 +258,7 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
                 </div>
                 {errors.priceUnit ? <p className="field-error" role="alert">{errors.priceUnit}</p> : null}
               </div>
-            </div>
-
+              <div className="admin-area-min">
             <Field
               id="admin-minimum"
               label="Minimal pesan"
@@ -264,6 +268,8 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
               onChange={update('minimumOrder')}
               error={errors.minimumOrder}
             />
+              </div>
+            </div>
 
             <Field
               as="textarea"
@@ -302,11 +308,17 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
               />
             </div>
 
+            {mode === 'edit' && onRequestDelete ? (
+              <button type="button" className="admin-danger-link admin-delete-in-panel" onClick={onRequestDelete} disabled={saving}>
+                Hapus menu ini
+              </button>
+            ) : null}
+
             {error ? <p className="admin-error" role="alert">{error}</p> : null}
           </div>
 
           <footer className="admin-drawer-foot">
-            <Button variant="outline" onClick={onClose} disabled={saving}>
+            <Button variant="outline" className="admin-foot-cancel" onClick={onClose} disabled={saving}>
               Batal
             </Button>
             <Button type="submit" disabled={saving}>
@@ -473,6 +485,7 @@ export default function AdminMenu() {
       const updated = await updateMenu(token, confirming.slug, { available: false });
       replaceMenu(updated);
       setConfirming(null);
+      setPanel(null);
       setNotice('Menu disembunyikan dari katalog.');
     } catch (error) {
       if (!handleApiError(error)) setConfirmError(messageFor(error));
@@ -488,6 +501,7 @@ export default function AdminMenu() {
       await deleteMenu(token, confirming.slug);
       setMenus((current) => current.filter((item) => item.slug !== confirming.slug));
       setConfirming(null);
+      setPanel(null);
       setNotice('Menu dihapus permanen.');
     } catch (error) {
       if (!handleApiError(error)) setConfirmError(messageFor(error));
@@ -515,7 +529,7 @@ export default function AdminMenu() {
         </div>
         <div className="admin-top-actions">
           <Link to="/katalog" className="admin-top-link">Lihat katalog</Link>
-          <button type="button" className="btn btn-outline btn-sm" onClick={handleLogout}>
+          <button type="button" className="btn btn-outline btn-sm admin-logout" onClick={handleLogout}>
             Keluar
           </button>
         </div>
@@ -525,13 +539,18 @@ export default function AdminMenu() {
         <div className="admin-head">
           <div>
             <h1 className="admin-title">Kelola <em>menu</em></h1>
+            <p className="admin-summary">
+              {menus.length} menu · {availableCount} tampil · {menus.length - availableCount} disembunyikan
+            </p>
             <p className="admin-sub">
               Perubahan langsung tampil di katalog. Harga di sini jadi patokan pesan WhatsApp pelanggan.
             </p>
           </div>
-          <Button onClick={() => { setPanelError(''); setPanel({ mode: 'create', menu: null }); }}>
-            + Tambah menu
-          </Button>
+          <div className="admin-head-cta">
+            <Button fullWidth onClick={() => { setPanelError(''); setPanel({ mode: 'create', menu: null }); }}>
+              + Tambah menu
+            </Button>
+          </div>
         </div>
 
         {notice ? (
@@ -581,6 +600,38 @@ export default function AdminMenu() {
             <Button variant="outline" onClick={loadMenus}>Coba lagi</Button>
           </div>
         ) : (
+          <>
+          <ul className="admin-cards" aria-label="Daftar menu">
+            {shown.length === 0 ? (
+              <li className="admin-empty">{menus.length === 0 ? 'Belum ada menu. Tambahkan menu pertama.' : 'Tidak ada menu yang cocok.'}</li>
+            ) : shown.map((menu) => (
+              <li key={menu.slug} className={`admin-card-item${menu.available ? '' : ' is-hidden'}`}>
+                <div className="admin-card-thumb">
+                  {menu.imageUrl ? <img src={menu.imageUrl} alt="" loading="lazy" /> : <span>Foto</span>}
+                </div>
+                <div className="admin-card-info">
+                  <span className="admin-card-name">{menu.name}</span>
+                  <span className="admin-card-price">{formatRupiah(menu.price)} / {menu.priceUnit} · min. {menu.minimumOrder}</span>
+                  <button
+                    type="button"
+                    className="admin-card-edit"
+                    onClick={() => { setPanelError(''); setPanel({ mode: 'edit', menu }); }}
+                  >
+                    Ubah<span className="sr-only"> {menu.name}</span>
+                  </button>
+                </div>
+                <div className="admin-card-toggle">
+                  <Switch
+                    checked={menu.available}
+                    label={`Tampil di katalog: ${menu.name}`}
+                    disabled={busySlug === menu.slug}
+                    onChange={() => toggle(menu, 'available')}
+                  />
+                  <span aria-hidden="true">{menu.available ? 'Tampil' : 'Sembunyi'}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
@@ -660,6 +711,7 @@ export default function AdminMenu() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         <p className="admin-footnote">
@@ -676,6 +728,7 @@ export default function AdminMenu() {
           error={panelError}
           onClose={() => { if (!saving) setPanel(null); }}
           onSave={handleSave}
+          onRequestDelete={() => { setConfirmError(''); setConfirming(panel.menu); }}
         />
       ) : null}
 

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getSupabaseAdminClient, getSupabaseClient } from '../db/supabase.js';
 import { ApiError } from '../lib/ApiError.js';
 import { parseCreateMenu, parseUpdateMenu, toMenuInsert, toMenuRow } from '../lib/menuInput.js';
+import { removeMenuImage } from '../lib/menuImage.js';
 import { requireAdmin } from '../middleware/auth.js';
 
 const categories = new Set(['box', 'tumpeng', 'liwet', 'bowl', 'lain']);
@@ -60,8 +61,18 @@ export function createMenusRouter({
   getClient = getSupabaseClient,
   getAdminClient = getSupabaseAdminClient,
   getNextSortOrder: getNextOrder = nextSortOrder,
+  cleanupImage = removeMenuImage,
 } = {}) {
   const router = Router();
+
+  async function cleanupOldImage(client, imageUrl) {
+    if (!imageUrl) return;
+    try {
+      await cleanupImage(client, imageUrl);
+    } catch (error) {
+      console.error('[menu-image] pembersihan foto gagal:', error.message);
+    }
+  }
 
   router.get('/', async (req, res, next) => {
     try {
@@ -159,7 +170,18 @@ export function createMenusRouter({
   router.patch('/:slug', requireAdmin, async (req, res, next) => {
     try {
       const patch = parseUpdateMenu(req.body);
-      const { data, error } = await getAdminClient()
+      const adminClient = getAdminClient();
+      let previousImage = null;
+      if ('imageUrl' in patch) {
+        const { data: current } = await adminClient
+          .from('menus')
+          .select('image_url')
+          .eq('slug', req.params.slug)
+          .maybeSingle();
+        previousImage = current?.image_url ?? null;
+      }
+
+      const { data, error } = await adminClient
         .from('menus')
         .update(toMenuRow(patch))
         .eq('slug', req.params.slug)
@@ -174,6 +196,10 @@ export function createMenusRouter({
         throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
       }
 
+      if (previousImage && previousImage !== data.image_url) {
+        await cleanupOldImage(adminClient, previousImage);
+      }
+
       return res.json({ data: toApiMenu(data) });
     } catch (error) {
       return next(error);
@@ -182,11 +208,12 @@ export function createMenusRouter({
 
   router.delete('/:slug', requireAdmin, async (req, res, next) => {
     try {
-      const { data, error } = await getAdminClient()
+      const adminClient = getAdminClient();
+      const { data, error } = await adminClient
         .from('menus')
         .delete()
         .eq('slug', req.params.slug)
-        .select('slug');
+        .select('slug, image_url');
 
       if (error) {
         throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Menu belum dapat dihapus.');
@@ -196,6 +223,7 @@ export function createMenusRouter({
         throw new ApiError(404, 'MENU_NOT_FOUND', 'Menu tidak ditemukan.');
       }
 
+      await cleanupOldImage(adminClient, data[0].image_url);
       return res.status(204).end();
     } catch (error) {
       return next(error);

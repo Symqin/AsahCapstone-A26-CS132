@@ -203,6 +203,7 @@
 }
 
 .admin-top .admin-brand {
+  color: var(--ink);
   font-size: 24px;
 }
 
@@ -759,27 +760,350 @@
   margin: 16px auto 0;
 }
 
+.admin-head-cta {
+  flex-shrink: 0;
+}
+
+.admin-price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'price unit'
+    'min min';
+  gap: 16px;
+}
+
+.admin-area-price {
+  grid-area: price;
+}
+
+.admin-area-unit {
+  grid-area: unit;
+}
+
+.admin-area-min {
+  grid-area: min;
+}
+
+.admin-summary,
+.admin-cards,
+.admin-drawer-back,
+.admin-delete-in-panel,
+.admin-login-mobile {
+  display: none;
+}
+
 @media (max-width: 720px) {
+  .admin-top {
+    padding: 10px 16px;
+  }
+
+  .admin-top-brand {
+    gap: 10px;
+  }
+
+  .admin-top .admin-brand {
+    gap: 8px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .admin-top .admin-brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-top-link {
+    display: none;
+  }
+
+  .admin-logout {
+    min-height: 44px;
+    padding: 0 6px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
   .admin-main {
-    padding-bottom: 40px;
+    padding: 22px 16px 112px;
   }
 
-  .admin-search {
+  .admin-title {
+    font-size: 34px;
+  }
+
+  .admin-summary {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .admin-sub,
+  .admin-stats,
+  .admin-toolbar,
+  .admin-table-wrap,
+  .admin-footnote {
+    display: none;
+  }
+
+  .admin-head-cta {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+
+  .admin-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .admin-cards .admin-empty {
+    padding: 28px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .admin-card-item {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .admin-card-item.is-hidden {
+    background: var(--cream);
+  }
+
+  .admin-card-item.is-hidden .admin-card-thumb {
+    opacity: 0.55;
+  }
+
+  .admin-card-thumb {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    background: var(--sand);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .admin-card-thumb img {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .admin-search input {
-    flex: 1;
+  .admin-card-info {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+  }
+
+  .admin-card-name {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .admin-card-price {
+    margin-top: 2px;
+    color: var(--orange-dark);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .admin-card-edit {
+    align-self: flex-start;
+    min-height: 44px;
+    margin-bottom: -10px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .admin-card-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--leaf);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .admin-card-item.is-hidden .admin-card-toggle {
+    color: var(--orange-dark);
+  }
+
+  .admin-drawer-backdrop {
+    background: var(--paper);
   }
 
   .admin-drawer {
     width: 100%;
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  .admin-drawer-head {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .admin-drawer-head h2 {
+    font-size: 24px;
+  }
+
+  .admin-drawer-back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+    background: none;
+    border: 0;
+    font-size: 22px;
+  }
+
+  .admin-drawer-close {
+    display: none;
+  }
+
+  .admin-drawer-body {
+    padding: 18px 16px;
+  }
+
+  .admin-price-grid {
+    grid-template-areas:
+      'price price'
+      'min unit';
+    gap: 14px 12px;
+  }
+
+  .admin-delete-in-panel {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .admin-drawer-foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .admin-drawer-foot .admin-foot-cancel {
+    display: none;
+  }
+
+  .admin-drawer-foot .btn {
+    flex: 1;
+  }
+
+  .admin-modal-backdrop {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .admin-modal {
+    width: 100%;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+    box-shadow: none;
+  }
+
+  .admin-modal-actions {
+    flex-direction: column;
   }
 
   .admin-modal-actions .btn {
     min-width: 0;
     width: 100%;
     flex: auto;
+  }
+
+  .admin-login {
+    grid-template-rows: auto 1fr;
+  }
+
+  .admin-login-aside .admin-brand span,
+  .admin-login-copy {
+    display: none;
+  }
+
+  .admin-login-mobile {
+    display: block;
+    margin-top: 18px;
+  }
+
+  .admin-login-mobile-title {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .admin-login-mobile-title em {
+    color: var(--amber);
+  }
+
+  .admin-login-mobile-sub {
+    margin-top: 10px;
+    color: rgba(244, 241, 228, 0.85);
+    font-size: 14.5px;
+  }
+
+  .admin-login-main {
+    display: block;
+    padding: 26px 24px 40px;
+  }
+
+  .admin-card {
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .admin-card h1,
+  .admin-card-sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .admin-form {
+    margin-top: 0;
   }
 }

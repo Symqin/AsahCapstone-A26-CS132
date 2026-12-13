@@ -31,6 +31,7 @@ Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara mema
 - `/admin` menampilkan halaman masuk sesuai mockup. Form memanggil `POST /api/v1/admin/session`; setelah berhasil diarahkan ke `/admin/menu`.
 - Token JWT disimpan di `sessionStorage` (`dk_admin_session`) bersama waktu kedaluwarsanya; sesi hilang saat tab ditutup dan otomatis dibersihkan bila lewat 12 jam. Respons `401` saat memuat/menyimpan otomatis mengeluarkan sesi.
 - `/admin/menu` berisi tabel katalog: ringkasan jumlah, pencarian, filter kategori, toggle `Tersedia` dan `Favorit`, tombol ubah/hapus, panel tambah/ubah, dan dialog konfirmasi hapus.
+- Di layar ≤ 720px (frame Figma "Mobile – Admin …"): tabel diganti kartu per menu (foto, nama, harga · minimal, link Ubah, saklar Tampil), ringkasan satu baris, tombol "+ Tambah menu" menempel di bawah. Panel tambah/ubah jadi layar penuh dengan tombol kembali, Minimal dan Satuan sebaris, satu tombol simpan, dan link "Hapus menu ini". Konfirmasi hapus muncul sebagai bottom sheet. Halaman masuk memakai header hijau "Masuk ke dapur".
 - Foto diunggah ke `POST /api/v1/admin/uploads` (JPG/PNG/WebP, maks 2 MB) lalu URL-nya dikirim sebagai `imageUrl` ke endpoint menu. Browser tidak memegang secret Supabase.
 
 ## Integrasi chat
@@ -44,7 +45,7 @@ Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara mema
 
 ## Gambar menu
 
-Foto menu dibaca melalui `imageUrl` yang diberikan endpoint katalog. File aslinya direncanakan berada di bucket publik Supabase Storage `menu-images`; frontend tidak perlu mengunggah gambar langsung.
+Foto menu dibaca melalui `imageUrl` yang diberikan endpoint katalog. File aslinya berada di bucket publik Supabase Storage `menu-images`; frontend tidak perlu mengunggah gambar langsung.
 
 ## Variabel environment
 

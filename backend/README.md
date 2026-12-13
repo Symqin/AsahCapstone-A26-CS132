@@ -44,7 +44,7 @@ Chat menyimpan isi pesan user dan assistant agar dapat dipulihkan. API publik me
 1. Jalankan `supabase/storage.sql` atau buat bucket `menu-images` pada Supabase Dashboard dan atur public read karena foto katalog dapat dilihat pengunjung.
 2. Batasi tipe file ke JPEG, PNG, atau WebP dan ukuran maksimal 2 MB per foto (sesuai panel admin).
 3. Unggah foto melalui Dashboard; salin public URL ke kolom `menus.image_url`. Kolom database hanya menyimpan alamat, bukan file gambar.
-4. Upload dari halaman admin akan lewat endpoint backend terautentikasi. Jangan memberi hak upload publik; jangan buat policy tulis untuk `anon` atau `authenticated`.
+4. Upload dari halaman admin lewat endpoint backend terautentikasi (`POST /api/v1/admin/uploads`). Jangan memberi hak upload publik; jangan buat policy tulis untuk `anon` atau `authenticated`.
 
 Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) dan metadata, sedangkan file gambar berada di Storage terpisah. Untuk skala capstone, kuota database 500 MB diperkirakan cukup bagi riwayat teks dengan retensi 30 hari; ini asumsi awal, jadi pantau pemakaian aktual setelah aplikasi dipakai.
 
@@ -60,7 +60,7 @@ Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) da
 | `PATCH` | `/api/v1/menus/{slug}` | Aktif (admin); ubah sebagian. Slug dan nama tetap; kategori bisa dipindah ke kategori statis lain. |
 | `DELETE` | `/api/v1/menus/{slug}` | Aktif (admin); hapus permanen (204). |
 | `POST` | `/api/v1/admin/uploads` | Aktif (admin); unggah foto JPG/PNG/WebP maks 2 MB ke bucket `menu-images`. |
-| `POST` | `/api/v1/orders/whatsapp-link` | Scaffold; belum mengimplementasikan validasi dan generator WhatsApp. |
+| `POST` | `/api/v1/orders/whatsapp-link` | Stub 503; validasi dan generator WhatsApp belum dibuat (FE memakai pesan dari browser). |
 | `POST` | `/api/v1/chat` | Aktif jika Supabase dan FastAPI tersedia. Rate limit 20 request/menit/IP. |
 | `GET` | `/api/v1/chat/{sessionId}/messages` | Aktif; default 20, maksimum 50 pesan. Rate limit 60 request/menit/IP. |
 
@@ -77,6 +77,8 @@ Kontrak target ada di [`../docs/api/openapi.yaml`](../docs/api/openapi.yaml), se
 Kredensial dibaca dari `ADMIN_USERNAME` dan `ADMIN_PASSWORD_HASH`. Jika keduanya belum diisi, login menjawab `503 SERVICE_UNAVAILABLE`.
 
 Endpoint tulis menu dan upload memakai `requireAdmin`. Operasi tulis memakai `SUPABASE_SECRET_KEY`; jika key kosong hasilnya `503 SERVICE_UNAVAILABLE`. Upload menyimpan file ke bucket `menu-images` (public read) dan hanya mengembalikan public URL — browser tidak pernah memegang secret key. `GET /menus` mengirim `Cache-Control: private, no-store` bila request membawa header Authorization agar tabel admin selalu segar.
+
+Saat menu dihapus atau fotonya diganti, foto lama ikut dihapus dari Storage (`src/lib/menuImage.js`). Yang dihapus hanya foto hasil unggahan admin (folder `menus/` di bucket `menu-images`) dan hanya jika tidak dipakai menu lain; foto asli tim di root bucket dan URL di luar Supabase tidak disentuh. Kegagalan menghapus foto hanya dicatat di log dan tidak menggagalkan penghapusan menu.
 
 Menu baru otomatis diletakkan paling atas dengan `sort_order = min(sort_order) - 1` (atau `0` jika belum ada menu). Saat dua admin menambah menu bersamaan, nilai sort order dapat sama; katalog tetap stabil dengan tie-break `slug`, dan tidak ada update massal ke semua menu lama.
 

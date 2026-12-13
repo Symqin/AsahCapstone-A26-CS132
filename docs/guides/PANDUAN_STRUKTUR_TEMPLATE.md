@@ -25,14 +25,14 @@ Pembagian folder mengikuti project plan: FS (AI Full-Stack Developer) membangun 
 
 ## `frontend/`
 
-Folder aplikasi React + Vite. UI belum diimplementasikan. Rancangan integrasi Dee Bot, session ID browser, dan Storage ada di [`frontend/README.md`](../../frontend/README.md).
+Folder aplikasi React + Vite: Beranda, Katalog, keranjang melayang, Detail acara, Terkirim, popup Dee Bot, dan admin (`/admin`, `/admin/menu`) sesuai Figma. Integrasi Dee Bot, session ID browser, admin, dan Storage dijelaskan di [`frontend/README.md`](../../frontend/README.md).
 
 | Bagian | Fungsi |
 |---|---|
 | `frontend/public/images/` | Aset publik statis yang memang menjadi bagian frontend, misalnya logo. Foto menu katalog diambil dari Supabase Storage, bukan disalin ke folder ini. |
 | `frontend/src/components/` | Komponen berulang seperti kartu menu, keranjang, dan widget chat. |
 | `frontend/src/pages/` | Halaman aplikasi seperti beranda, katalog, keranjang, dan form pesanan. |
-| `frontend/src/store/` | State bersama aplikasi seperti isi keranjang. Session ID chat direncanakan disimpan di localStorage. |
+| `frontend/src/store/` | State bersama aplikasi seperti isi keranjang. Session ID chat disimpan di localStorage (`dk_chat_session_v1`); token admin di sessionStorage. |
 | `frontend/src/lib/` | Fungsi pemanggil Express API, format rupiah, dan validasi antarmuka. |
 | `frontend/src/styles/` | Token desain dan gaya global. |
 
@@ -47,19 +47,23 @@ Backend Node.js + Express. Katalog sudah memakai Supabase jika environment terse
 | [`backend/README.md`](../../backend/README.md) | Cara menjalankan, setup database/Storage, retensi chat, endpoint dan status fitur. |
 | [`backend/src/server.js`](../../backend/src/server.js) | Memuat konfigurasi lalu menjalankan HTTP server. |
 | [`backend/src/app.js`](../../backend/src/app.js) | Menyiapkan Express, CORS, parser JSON, routes, 404, dan error handler. |
-| [`backend/src/routes/index.js`](../../backend/src/routes/index.js) | Memasang route health, menu, pesanan, dan chat di bawah `/api/v1`. |
+| [`backend/src/routes/index.js`](../../backend/src/routes/index.js) | Memasang route health, admin, menu, pesanan, dan chat di bawah `/api/v1`. |
 | [`backend/src/routes/health.js`](../../backend/src/routes/health.js) | Endpoint health backend dan status integrasi. |
-| [`backend/src/routes/menus.js`](../../backend/src/routes/menus.js) | `GET /api/v1/menus` dan detail menu; membaca tabel `menus`. |
+| [`backend/src/routes/menus.js`](../../backend/src/routes/menus.js) | `GET /api/v1/menus` dan detail menu; tambah/ubah/hapus menu untuk admin (foto lama ikut dibersihkan dari Storage). |
 | [`backend/src/routes/orders.js`](../../backend/src/routes/orders.js) | Kerangka endpoint tautan WhatsApp; validasi dan generator belum selesai. |
-| [`backend/src/routes/chat.js`](../../backend/src/routes/chat.js) | Kerangka `POST /api/v1/chat`; saat ini menjawab 503. Targetnya mengelola sesi, menyimpan pesan, dan memanggil FastAPI. |
-| `backend/src/chat/` | Milik FS. Rencana isi: klien pemanggil FastAPI (dengan `X-Internal-Key` dan timeout) serta penyimpanan sesi/riwayat chat di Supabase. Prompt, LLM, dan guardrail tidak ditaruh di sini, tetapi di `ml-service/`. |
+| [`backend/src/routes/chat.js`](../../backend/src/routes/chat.js) | `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages`: validasi, rate limit, sesi aktif 24 jam, panggil FastAPI, simpan riwayat. |
+| [`backend/src/routes/admin.js`](../../backend/src/routes/admin.js) | Login admin (`POST /api/v1/admin/session`) dan unggah foto (`POST /api/v1/admin/uploads`). |
+| `backend/src/chat/` | Milik FS: `mlClient.js` (panggil FastAPI dengan `X-Internal-Key` dan timeout), `history.js` (sesi dan riwayat di Supabase), `mapper.js` (bentuk respons publik). Prompt, LLM, dan guardrail tidak ditaruh di sini, tetapi di `ml-service/`. |
 | [`backend/src/db/supabase.js`](../../backend/src/db/supabase.js) | Membuat klien Supabase terpisah: publishable key untuk akses katalog dan secret key server untuk tabel privat. |
 | `backend/src/lib/ApiError.js` | Struktur error terkontrol untuk middleware. |
+| `backend/src/lib/menuInput.js`, `menuImage.js` | Validasi isian menu admin dan pembersihan foto lama di Storage. |
+| `backend/src/middleware/auth.js`, `rateLimit.js` | Token admin (JWT) dan pembatas request per IP. |
 | `backend/src/middleware/notFound.js` | Respons JSON 404 untuk route tak dikenal. |
 | `backend/src/middleware/errorHandler.js` | Mengubah error request dan server ke bentuk error API seragam. |
 | [`backend/supabase/schema.sql`](../../backend/supabase/schema.sql) | Skema tabel menu dan tabel chat privat, policy RLS, trigger masa berlaku, indeks, serta fungsi pembersihan sesi kedaluwarsa. Jadwal cleanup harian ada di `cron.sql` (pg_cron). |
 | [`backend/supabase/seed.sql`](../../backend/supabase/seed.sql) | Data awal sembilan menu katalog; dijalankan setelah schema dan tidak menimpa menu yang sudah ada. |
-| [`backend/test/`](../../backend/test/) | Test otomatis `node --test` untuk health, validasi query menu, dan bentuk error. Jalankan dengan `npm test`. |
+| `backend/supabase/storage.sql`, `cron.sql` | Bucket foto `menu-images` dan jadwal cleanup chat harian (pg_cron). |
+| [`backend/test/`](../../backend/test/) | Test otomatis `node --test` untuk health, menu, admin, chat, klien ML, dan bentuk error. Jalankan dengan `npm test`. |
 
 ### Rancangan penyimpanan chat
 
@@ -71,7 +75,7 @@ File gambar disimpan di bucket Supabase Storage publik `menu-images`, sedangkan 
 
 ## `ml-service/`
 
-Rancangan layanan FastAPI internal untuk klasifikasi tujuh intent dan menghasilkan jawaban Dee Bot. Implementasi aplikasi dan model belum tersedia.
+Layanan FastAPI internal untuk klasifikasi tujuh intent dan menghasilkan jawaban Dee Bot (template, rule, LLM, fallback). Classifier TF-IDF + Logistic Regression; file model dilatih ulang lewat `training/` karena tidak di-commit.
 
 | Bagian | Fungsi |
 |---|---|
@@ -118,6 +122,6 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dip
 ## Status scaffold
 
 - Health dan endpoint katalog Express sudah tersedia; katalog membutuhkan konfigurasi Supabase.
-- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, dan UI frontend sudah berjalan; endpoint `whatsapp-link` dan deploy belum.
+- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, dan admin sudah berjalan; endpoint `whatsapp-link` dan deploy belum.
 - Jadwal pembersihan chat harian sudah aktif lewat pg_cron (`backend/supabase/cron.sql`).
 - PDF panduan ini merupakan hasil ekspor Markdown dan perlu diperbarui setiap kali sumber Markdown berubah.

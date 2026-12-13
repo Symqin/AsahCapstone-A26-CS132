@@ -98,6 +98,11 @@ export default function AdminMasuk() {
           <span>Dee Kitchen</span>
         </Link>
 
+        <div className="admin-login-mobile">
+          <p className="admin-login-mobile-title">Masuk ke <em>dapur</em></p>
+          <p className="admin-login-mobile-sub">Khusus pemilik Dee Kitchen.</p>
+        </div>
+
         <div className="admin-login-copy">
           <p className="admin-hand">dapur belakang</p>
           <h2 className="admin-headline">

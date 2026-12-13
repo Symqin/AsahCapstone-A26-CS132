@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 versi 1.2.0. Jika ada perbedaan, `openapi.yaml` adalah sumber kebenaran.
 
-> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint pesanan dan chat masih berupa scaffold dan belum memenuhi kontrak ini. Admin juga merupakan fitur tambahan.
+> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint chat, riwayat chat, dan admin (fitur tambahan) sudah berjalan sesuai kontrak ini; endpoint pesanan (`whatsapp-link`) masih stub 503.
 
 ## Konvensi umum
 

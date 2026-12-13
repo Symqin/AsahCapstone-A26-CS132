@@ -205,7 +205,9 @@ paths:
       operationId: deleteMenu
       description: >-
         Untuk menyembunyikan menu sementara, pakai PATCH available=false.
-        Hapus hanya untuk menu yang tidak akan dijual lagi.
+        Hapus hanya untuk menu yang tidak akan dijual lagi. Foto hasil unggahan
+        admin (folder menus/ di bucket menu-images) yang tidak dipakai menu lain
+        ikut dihapus dari Storage; hal yang sama berlaku saat PATCH mengganti imageUrl.
       security:
         - bearerAuth: []
       responses:
