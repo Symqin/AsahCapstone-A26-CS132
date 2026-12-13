@@ -25,7 +25,6 @@ describe('parseCreateMenu', () => {
       imageUrl: null,
       available: true,
       isPopular: false,
-      sortOrder: 0,
     });
   });
 
@@ -35,11 +34,9 @@ describe('parseCreateMenu', () => {
       imageUrl: 'https://example.test/foto.png',
       available: false,
       isPopular: true,
-      sortOrder: 4,
     });
     assert.equal(menu.available, false);
     assert.equal(menu.isPopular, true);
-    assert.equal(menu.sortOrder, 4);
   });
 
   it('mengumpulkan semua field wajib yang salah', () => {
@@ -55,6 +52,24 @@ describe('parseCreateMenu', () => {
         return true;
       },
     );
+  });
+
+  it('menolak deskripsi kosong dan hanya spasi', () => {
+    for (const description of ['', '   ']) {
+      assert.throws(
+        () => parseCreateMenu({ ...VALID, description }),
+        (error) => {
+          assert.ok(error.details.some((detail) => detail.field === 'description'));
+          return true;
+        },
+      );
+    }
+  });
+
+  it('menerima deskripsi 1 dan 160 karakter, menolak 161', () => {
+    assert.equal(parseCreateMenu({ ...VALID, description: 'x' }).description.length, 1);
+    assert.equal(parseCreateMenu({ ...VALID, description: 'x'.repeat(160) }).description.length, 160);
+    assert.throws(() => parseCreateMenu({ ...VALID, description: 'x'.repeat(161) }));
   });
 
   it('menolak slug, kategori, satuan, dan harga yang tidak valid', () => {
@@ -103,9 +118,18 @@ describe('parseUpdateMenu', () => {
     });
   });
 
-  it('menolak slug dan name sebagai field tidak bisa diubah', () => {
+  it('menerima perubahan nama', () => {
+    assert.deepEqual(parseUpdateMenu({ name: 'Nama Baru' }), { name: 'Nama Baru' });
+  });
+
+  it('menolak nama edit kosong atau lebih dari 60 karakter', () => {
+    assert.throws(() => parseUpdateMenu({ name: '  ' }));
+    assert.throws(() => parseUpdateMenu({ name: 'x'.repeat(61) }));
+  });
+
+  it('menolak perubahan slug sebagai field tidak bisa diubah', () => {
     assert.throws(
-      () => parseUpdateMenu({ name: 'Nama Baru' }),
+      () => parseUpdateMenu({ slug: 'kode-baru' }),
       (error) => {
         assert.equal(error.code, 'VALIDATION_ERROR');
         assert.match(error.details[0].message, /tidak bisa diubah/i);
@@ -143,13 +167,13 @@ describe('parseUpdateMenu', () => {
 describe('pemetaan kolom database', () => {
   it('mengubah camelCase API ke kolom snake_case', () => {
     assert.deepEqual(
-      toMenuRow({ priceUnit: 'pcs', minimumOrder: 1, imageUrl: null, isPopular: true }),
-      { unit: 'pcs', min_qty: 1, image_url: null, is_popular: true },
+      toMenuRow({ name: 'Nama Baru', priceUnit: 'pcs', minimumOrder: 1, imageUrl: null, isPopular: true }),
+      { name: 'Nama Baru', unit: 'pcs', min_qty: 1, image_url: null, is_popular: true },
     );
   });
 
-  it('insert memuat slug, name, category, dan default', () => {
-    assert.deepEqual(toMenuInsert(parseCreateMenu(VALID)), {
+  it('insert memuat field menu; sort order disediakan server secara terpisah', () => {
+    assert.deepEqual(toMenuInsert({ ...parseCreateMenu(VALID), sortOrder: -1 }), {
       slug: 'menu-baru',
       name: 'Menu Baru',
       category: 'box',
@@ -160,7 +184,7 @@ describe('pemetaan kolom database', () => {
       image_url: null,
       is_available: true,
       is_popular: false,
-      sort_order: 0,
+      sort_order: -1,
     });
   });
 });

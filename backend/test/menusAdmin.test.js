@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import express from 'express';
 import { signAdminToken } from '../src/auth/adminToken.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
-import { createMenusRouter } from '../src/routes/menus.js';
+import { createMenusRouter, nextSortOrder } from '../src/routes/menus.js';
 
 const JWT_SECRET = 'rahasia-jwt-uji-menu';
 let server;
@@ -71,6 +71,15 @@ function send(method, path, { body, auth = true } = {}) {
 function insertClient(handler) {
   return {
     from: () => ({
+      select() {
+        return {
+          order() {
+            return {
+              limit: () => ({ maybeSingle: async () => ({ data: { sort_order: -2 }, error: null }) }),
+            };
+          },
+        };
+      },
       insert(row) {
         return { select: () => ({ maybeSingle: async () => handler(row) }) };
       },
@@ -106,11 +115,11 @@ describe('POST /menus', () => {
     assert.equal(body.error.code, 'UNAUTHORIZED');
   });
 
-  it('menyimpan menu baru dan mengembalikan bentuk API', async () => {
+  it('menyimpan menu baru paling atas dan mengembalikan bentuk API', async () => {
     let inserted = null;
     const client = insertClient((row) => {
       inserted = row;
-      return { data: DB_ROW, error: null };
+      return { data: { ...DB_ROW, ...row }, error: null };
     });
     await start(createMenusRouter({ getAdminClient: () => client }));
 
@@ -130,8 +139,30 @@ describe('POST /menus', () => {
       image_url: null,
       is_available: true,
       is_popular: false,
-      sort_order: 0,
+      sort_order: -3,
     });
+  });
+
+  it('memakai sort order 0 jika tabel menu masih kosong', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          order: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+        }),
+      }),
+    };
+    assert.equal(await nextSortOrder(client), 0);
+  });
+
+  it('menghitung sort order sebagai nilai terkecil dikurangi satu', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          order: () => ({ limit: () => ({ maybeSingle: async () => ({ data: { sort_order: -4 }, error: null }) }) }),
+        }),
+      }),
+    };
+    assert.equal(await nextSortOrder(client), -5);
   });
 
   it('menjawab 409 SLUG_TAKEN untuk slug duplikat', async () => {
@@ -154,6 +185,16 @@ describe('POST /menus', () => {
     assert.equal(body.error.code, 'VALIDATION_ERROR');
     assert.equal(body.error.details[0].field, 'price');
   });
+
+  it('menolak sortOrder dari klien karena urutan dibuat server', async () => {
+    const client = insertClient(() => {
+      throw new Error('database tidak boleh dipanggil');
+    });
+    await start(createMenusRouter({ getAdminClient: () => client }));
+    const { status, body } = await send('POST', '/', { body: { ...VALID_BODY, sortOrder: 500 } });
+    assert.equal(status, 422);
+    assert.equal(body.error.details[0].field, 'sortOrder');
+  });
 });
 
 describe('PATCH /menus/:slug', () => {
@@ -171,11 +212,17 @@ describe('PATCH /menus/:slug', () => {
     assert.equal(body.data.price, 27000);
   });
 
-  it('menolak perubahan name sebagai field tidak bisa diubah', async () => {
-    await start(createMenusRouter({ getAdminClient: () => updateClient(() => ({ data: DB_ROW, error: null })) }));
+  it('mengubah nama menu', async () => {
+    let updated;
+    const client = updateClient((row) => {
+      updated = row;
+      return { data: { ...DB_ROW, ...row }, error: null };
+    });
+    await start(createMenusRouter({ getAdminClient: () => client }));
     const { status, body } = await send('PATCH', '/menu-baru', { body: { name: 'Nama Baru' } });
-    assert.equal(status, 422);
-    assert.match(body.error.details[0].message, /tidak bisa diubah/i);
+    assert.equal(status, 200);
+    assert.deepEqual(updated, { name: 'Nama Baru' });
+    assert.equal(body.data.name, 'Nama Baru');
   });
 
   it('mengubah kategori menu', async () => {

@@ -41,9 +41,25 @@ function isSlugTaken(error) {
   return error?.code === '23505' || /duplicate key/i.test(error?.message ?? '');
 }
 
+export async function nextSortOrder(client) {
+  const { data, error } = await client
+    .from('menus')
+    .select('sort_order')
+    .order('sort_order', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new ApiError(503, 'SERVICE_UNAVAILABLE', 'Urutan menu belum dapat ditentukan.');
+  }
+
+  return data ? Number(data.sort_order) - 1 : 0;
+}
+
 export function createMenusRouter({
   getClient = getSupabaseClient,
   getAdminClient = getSupabaseAdminClient,
+  getNextSortOrder: getNextOrder = nextSortOrder,
 } = {}) {
   const router = Router();
 
@@ -119,9 +135,11 @@ export function createMenusRouter({
   router.post('/', requireAdmin, async (req, res, next) => {
     try {
       const menu = parseCreateMenu(req.body);
-      const { data, error } = await getAdminClient()
+      const adminClient = getAdminClient();
+      const sortOrder = await getNextOrder(adminClient);
+      const { data, error } = await adminClient
         .from('menus')
-        .insert(toMenuInsert(menu))
+        .insert(toMenuInsert({ ...menu, sortOrder }))
         .select(menuColumns)
         .maybeSingle();
 

@@ -78,6 +78,8 @@ Kredensial dibaca dari `ADMIN_USERNAME` dan `ADMIN_PASSWORD_HASH`. Jika keduanya
 
 Endpoint tulis menu dan upload memakai `requireAdmin`. Operasi tulis memakai `SUPABASE_SECRET_KEY`; jika key kosong hasilnya `503 SERVICE_UNAVAILABLE`. Upload menyimpan file ke bucket `menu-images` (public read) dan hanya mengembalikan public URL — browser tidak pernah memegang secret key. `GET /menus` mengirim `Cache-Control: private, no-store` bila request membawa header Authorization agar tabel admin selalu segar.
 
+Menu baru otomatis diletakkan paling atas dengan `sort_order = min(sort_order) - 1` (atau `0` jika belum ada menu). Saat dua admin menambah menu bersamaan, nilai sort order dapat sama; katalog tetap stabil dengan tie-break `slug`, dan tidak ada update massal ke semua menu lama.
+
 ### Alur chat di Express
 
 | File | Tugas |

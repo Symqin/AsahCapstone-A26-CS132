@@ -19,6 +19,24 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));
 const UNITS = new Set(['porsi', 'pcs']);
 
+export function slugFromMenuName(name) {
+  return String(name ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+}
+
+export function updateMenuFormValue(values, field, value, { mode, slugEdited = false } = {}) {
+  if (field === 'name' && mode === 'create' && !slugEdited) {
+    return { ...values, name: value, slug: slugFromMenuName(value) };
+  }
+  return { ...values, [field]: value };
+}
+
 export function toMenuFormValues(menu) {
   return {
     slug: menu?.slug ?? '',
@@ -43,6 +61,7 @@ function parseInteger(value) {
 export function validateMenuForm(values, { mode = 'create' } = {}) {
   const errors = {};
   const payload = {};
+  const name = String(values.name ?? '').trim();
 
   if (mode === 'create') {
     const slug = String(values.slug ?? '').trim();
@@ -53,7 +72,6 @@ export function validateMenuForm(values, { mode = 'create' } = {}) {
     }
     payload.slug = slug;
 
-    const name = String(values.name ?? '').trim();
     if (!name) errors.name = 'Nama menu wajib diisi.';
     else if (name.length > 60) errors.name = 'Nama menu maksimal 60 karakter.';
     payload.name = name;
@@ -66,8 +84,15 @@ export function validateMenuForm(values, { mode = 'create' } = {}) {
   if (mode === 'edit') payload.category = values.category;
 
   const description = String(values.description ?? '');
-  if (description.length > 160) errors.description = 'Deskripsi maksimal 160 karakter.';
+  if (!description.trim()) errors.description = 'Deskripsi wajib diisi.';
+  else if (description.length > 160) errors.description = 'Deskripsi maksimal 160 karakter.';
   payload.description = description;
+
+  if (mode === 'edit') {
+    if (!name) errors.name = 'Nama menu wajib diisi.';
+    else if (name.length > 60) errors.name = 'Nama menu maksimal 60 karakter.';
+    payload.name = name;
+  }
 
   const price = parseInteger(values.price);
   if (!Number.isInteger(price) || price < 1) errors.price = 'Harga minimal Rp1.';

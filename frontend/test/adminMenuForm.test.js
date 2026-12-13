@@ -4,7 +4,9 @@ import {
   CATEGORY_LABELS,
   filterMenuList,
   sortMenuList,
+  slugFromMenuName,
   toMenuFormValues,
+  updateMenuFormValue,
   validateImageFile,
   validateMenuForm,
 } from '../src/lib/adminMenuForm.js';
@@ -89,7 +91,7 @@ test('validasi create menandai semua isian salah', () => {
   ]);
 });
 
-test('validasi edit tidak mengirim slug atau name, tetapi bisa mengganti category', () => {
+test('validasi edit mengirim name dan category tetapi tidak mengirim slug', () => {
   const { errors, payload } = validateMenuForm(
     { ...VALUES, name: 'Nama Lain', available: false },
     { mode: 'edit' },
@@ -97,7 +99,7 @@ test('validasi edit tidak mengirim slug atau name, tetapi bisa mengganti categor
 
   assert.deepEqual(errors, {});
   assert.equal('slug' in payload, false);
-  assert.equal('name' in payload, false);
+  assert.equal(payload.name, 'Nama Lain');
   assert.equal(payload.category, 'box');
   assert.equal(payload.available, false);
 });
@@ -116,6 +118,26 @@ test('filter berdasarkan pencarian dan kategori', () => {
     ['a', 'c'],
   );
   assert.equal(filterMenuList(MENUS, { query: 'tidak ada' }).length, 0);
+});
+
+test('kode menu otomatis mengikuti nama dan aman untuk slug', () => {
+  assert.equal(slugFromMenuName('Nasi Box Ayam Bakar'), 'nasi-box-ayam-bakar');
+  assert.equal(slugFromMenuName('  Es Teh & Jeruk  '), 'es-teh-jeruk');
+});
+
+test('kode berhenti mengikuti nama setelah diedit manual', () => {
+  const initial = { name: '', slug: '' };
+  const generated = updateMenuFormValue(initial, 'name', 'Nasi Box Ayam', { mode: 'create' });
+  const manual = updateMenuFormValue(generated, 'slug', 'paket-ayam', { mode: 'create', slugEdited: true });
+  const renamed = updateMenuFormValue(manual, 'name', 'Nasi Box Ayam Bakar', { mode: 'create', slugEdited: true });
+  assert.equal(renamed.name, 'Nasi Box Ayam Bakar');
+  assert.equal(renamed.slug, 'paket-ayam');
+});
+
+test('deskripsi kosong ditolak', () => {
+  const { errors, payload } = validateMenuForm({ ...VALUES, description: '   ' }, { mode: 'create' });
+  assert.equal(payload, null);
+  assert.equal(errors.description, 'Deskripsi wajib diisi.');
 });
 
 test('pengurutan memakai sortOrder lalu slug', () => {

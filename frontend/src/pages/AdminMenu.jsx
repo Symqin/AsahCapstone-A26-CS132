@@ -15,6 +15,7 @@ import {
   filterMenuList,
   sortMenuList,
   toMenuFormValues,
+  updateMenuFormValue,
   validateImageFile,
   validateMenuForm,
 } from '../lib/adminMenuForm.js';
@@ -74,6 +75,7 @@ function Star({ active, label, onClick, disabled }) {
 
 function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
   const [values, setValues] = useState(() => toMenuFormValues(menu));
+  const [slugEdited, setSlugEdited] = useState(false);
   const [errors, setErrors] = useState({});
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState('');
@@ -95,7 +97,15 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
   }, []);
 
   function update(field) {
-    return (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
+    return (event) => {
+      const value = event.target.value;
+      setValues((current) => updateMenuFormValue(current, field, value, { mode, slugEdited }));
+    };
+  }
+
+  function updateSlug(event) {
+    setSlugEdited(true);
+    setValues((current) => updateMenuFormValue(current, 'slug', event.target.value, { mode, slugEdited: true }));
   }
 
   function handleFile(event) {
@@ -161,9 +171,15 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
             {mode === 'edit' ? (
               <>
               <div className="admin-readonly">
-                <strong>{menu.name}</strong>
-                <span>Kode menu: {menu.slug} · nama dan kode tidak bisa diubah</span>
+                <span>Kode menu: {menu.slug} · kode tidak bisa diubah</span>
               </div>
+              <Field
+                id="admin-name"
+                label="Nama menu"
+                value={values.name}
+                onChange={update('name')}
+                error={errors.name}
+              />
               <Field
                 as="select"
                 id="admin-category"
@@ -180,21 +196,21 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
             ) : (
               <>
                 <Field
-                  id="admin-slug"
-                  label="Kode menu"
-                  placeholder="nasi-box-ayam-bakar"
-                  hint="Gunakan huruf kecil, angka, dan tanda hubung; kode tidak bisa diubah setelah dibuat."
-                  value={values.slug}
-                  onChange={update('slug')}
-                  error={errors.slug}
-                  ref={firstFieldRef}
-                />
-                <Field
                   id="admin-name"
                   label="Nama menu"
                   value={values.name}
                   onChange={update('name')}
                   error={errors.name}
+                  ref={firstFieldRef}
+                />
+                <Field
+                  id="admin-slug"
+                  label="Kode menu"
+                  placeholder="nasi-box-ayam-bakar"
+                  hint="Terisi otomatis dari nama dan masih bisa diedit sebelum menu disimpan."
+                  value={values.slug}
+                  onChange={updateSlug}
+                  error={errors.slug}
                 />
                 <Field
                   as="select"
@@ -254,6 +270,8 @@ function MenuPanel({ mode, menu, onClose, onSave, saving, error }) {
               id="admin-description"
               label="Deskripsi"
               rows={4}
+              required
+              maxLength={160}
               hint={`${values.description.length}/160`}
               value={values.description}
               onChange={update('description')}

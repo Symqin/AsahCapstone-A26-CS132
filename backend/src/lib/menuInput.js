@@ -15,10 +15,10 @@ const CREATE_FIELDS = [
   'imageUrl',
   'available',
   'isPopular',
-  'sortOrder',
 ];
 
 const UPDATE_FIELDS = [
+  'name',
   'category',
   'description',
   'price',
@@ -30,7 +30,7 @@ const UPDATE_FIELDS = [
   'sortOrder',
 ];
 
-const IMMUTABLE_FIELDS = ['slug', 'name'];
+const IMMUTABLE_FIELDS = ['slug'];
 
 function isObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -95,7 +95,10 @@ function checkDescription(value, details) {
     details.push({ field: 'description', message: 'Deskripsi wajib berupa teks.' });
     return '';
   }
-  if (value.length > 160) {
+  if (value.trim().length === 0) {
+    details.push({ field: 'description', message: 'Deskripsi wajib diisi.' });
+  }
+  if (value.trim().length > 160 || value.length > 160) {
     details.push({ field: 'description', message: 'Deskripsi maksimal 160 karakter.' });
   }
   return value;
@@ -176,7 +179,6 @@ export function parseCreateMenu(body) {
     imageUrl: checkImageUrl(body.imageUrl, details),
     available: checkBoolean(body.available, 'available', true, details),
     isPopular: checkBoolean(body.isPopular, 'isPopular', false, details),
-    sortOrder: checkSortOrder(body.sortOrder, details),
   };
 
   if (details.length) throw validationError(details);
@@ -187,6 +189,7 @@ export function parseUpdateMenu(body) {
   const details = assertBody(body, UPDATE_FIELDS);
 
   const patch = {};
+  if ('name' in body) patch.name = checkName(body.name, details);
   if ('category' in body) patch.category = checkCategory(body.category, details);
   if ('description' in body) patch.description = checkDescription(body.description, details);
   if ('price' in body) patch.price = checkPrice(body.price, details);
@@ -206,6 +209,7 @@ export function parseUpdateMenu(body) {
 }
 
 const COLUMN_BY_FIELD = {
+  name: 'name',
   category: 'category',
   description: 'description',
   price: 'price',
