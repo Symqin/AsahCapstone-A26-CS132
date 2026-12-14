@@ -104,7 +104,7 @@ def _line(menu: Mapping, wanted: int) -> dict:
         "slug": menu["slug"], "name": menu["name"], "quantity": qty,
         "unit": menu["price_unit"], "unitPrice": int(menu["price"]),
         "subtotal": int(menu["price"]) * qty, "_capped": capped,
-        "_category": menu.get("category"),
+        "_category": menu.get("category"), "_minimum": int(menu["minimum_order"]),
     }
 
 
@@ -189,6 +189,10 @@ def recommend(message: str, menus: Sequence[Mapping]) -> tuple[str, dict | None]
     reply = (f"Untuk {guests} orang{budget_txt}, ini pilihan yang pas: "
              + " dan ".join(_describe(line) for line in lines)
              + f". Estimasi {rupiah(total)}.")
+    main = lines[0]
+    if guests < main["_minimum"]:
+        reply += (f" Pesanan {main['name']} minimum {main['_minimum']} {main['unit']}, jadi untuk "
+                  f"{guests} orang aku isi {main['quantity']} {main['unit']}.")
     if alts:
         reply += (" Alternatif menu utama: "
                   + ", ".join(f"{a['name']} ({rupiah(a['subtotal'])})" for a in alts) + ".")

@@ -288,3 +288,12 @@ class UkuranTakTentuTest(unittest.TestCase):
     def test_jumlah_menu_disebut_tetap_dipesan(self):
         out = service("pemesanan").reply("pesan 60 nasi box ayam bakar buat 3 RT", [], MENUS)
         self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-ayam-bakar", "qty": 60}])
+
+
+class PesananBolehTest(unittest.TestCase):
+    def test_tumpeng_boleh_dong_15_jadi_pemesanan(self):
+        r = FakeRouter()
+        out = service("tanya_menu", conf=0.59, router=r).reply("Tumpeng mini boleh dong 15", [], MENUS)
+        self.assertEqual((out["intent"], out["route"]), ("pemesanan", "rule"))
+        self.assertEqual(out["cartSuggestions"], [{"slug": "tumpeng-mini", "qty": 15}])
+        self.assertEqual(r.calls, [])
