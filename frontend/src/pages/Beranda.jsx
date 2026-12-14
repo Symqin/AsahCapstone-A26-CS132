@@ -27,7 +27,7 @@ function CariRekomendasi() {
   function submit(event) {
     event.preventDefault();
     const pesan = `${form.jenis} ${form.tamu} orang, ${formatTanggal(form.tanggal)}. Rekomendasi menunya apa?`;
-    chat.openChat(pesan);
+    chat.openChat(pesan, { autoSend: true });
   }
 
   return (

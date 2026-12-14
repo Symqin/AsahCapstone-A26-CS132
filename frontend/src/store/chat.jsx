@@ -30,21 +30,31 @@ export function ChatProvider({ children }) {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState([SAPAAN]);
   const [sending, setSending] = useState(false);
-  const restored = useRef(false);
+  const sendingRef = useRef(false);
+  const restorePromiseRef = useRef(null);
 
-  useEffect(() => {
-    if (!open || restored.current) return;
-    restored.current = true;
+  function ensureHistoryRestored() {
+    if (restorePromiseRef.current) return restorePromiseRef.current;
     const sessionId = readSession();
-    if (!sessionId) return;
-    getChatHistory(sessionId)
+    if (!sessionId) {
+      restorePromiseRef.current = Promise.resolve();
+      return restorePromiseRef.current;
+    }
+    restorePromiseRef.current = getChatHistory(sessionId)
       .then((data) => {
         const history = (data?.messages ?? []).map(fromApiMessage);
         if (history.length) setMessages((prev) => [SAPAAN, ...history, ...prev.slice(1)]);
       })
       .catch((error) => {
-        if (error.code === 'SESSION_NOT_FOUND') writeSession(null);
+        if (error.code === 'SESSION_NOT_FOUND' && readSession() === sessionId) {
+          writeSession(null);
+        }
       });
+    return restorePromiseRef.current;
+  }
+
+  useEffect(() => {
+    if (open) void ensureHistoryRestored();
   }, [open]);
 
   async function ask(message) {
@@ -60,11 +70,13 @@ export function ChatProvider({ children }) {
 
   async function send(text) {
     const message = text.trim();
-    if (!message || sending) return;
+    if (!message || sendingRef.current) return;
+    sendingRef.current = true;
     setMessages((prev) => [...prev, { role: 'user', text: message }]);
     setDraft('');
     setSending(true);
     try {
+      await ensureHistoryRestored();
       const data = await ask(message);
       if (data.sessionId) writeSession(data.sessionId);
       setMessages((prev) => [...prev, fromApiMessage({ role: 'assistant', ...data })]);
@@ -75,6 +87,7 @@ export function ChatProvider({ children }) {
       ]);
       setDraft(message);
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
@@ -87,9 +100,14 @@ export function ChatProvider({ children }) {
       messages,
       sending,
       send,
-      openChat: (prefill) => {
-        if (typeof prefill === 'string') setDraft(prefill);
+      openChat: (prefill, { autoSend = false } = {}) => {
         setOpen(true);
+        if (typeof prefill !== 'string' || !prefill.trim()) return;
+        if (autoSend && !sendingRef.current) {
+          void send(prefill);
+        } else {
+          setDraft(prefill);
+        }
       },
       closeChat: () => setOpen(false),
     }),
