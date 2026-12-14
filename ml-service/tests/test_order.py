@@ -227,3 +227,43 @@ class TemuanTerminalTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Katalog asli (backend/supabase/seed.sql): semua menu minimum 20 porsi.
+SEED = [M(s, n) for s, n in [
+    ("nasi-box-katsu", "Nasi Box Katsu"),
+    ("nasi-box-ayam-bakar", "Nasi Box Ayam Bakar"),
+    ("rice-bowl-bento", "Rice Bowl Bento"),
+    ("rice-bowl-ayam-suwir-pedas-kemangi", "Rice Bowl Ayam Suwir Pedas Kemangi"),
+    ("tumpeng-mini", "Tumpeng Mini"),
+]]
+
+
+class MenuDisingkatTest(unittest.TestCase):
+    """Uji server 10 Des: menu kedua yang namanya disingkat hilang dari keranjang."""
+
+    def test_menu_kedua_disingkat_tetap_masuk(self):
+        out = match_order("nasi box katsu 30 sama rice bowl ayam suwir 20", SEED)
+        self.assertEqual(out["items"], [{"slug": "nasi-box-katsu", "qty": 30},
+                                        {"slug": "rice-bowl-ayam-suwir-pedas-kemangi", "qty": 20}])
+
+    def test_singkatan_ambigu_tidak_ditebak(self):
+        # "rice bowl" cocok dengan dua menu; jangan pilih salah satunya diam-diam.
+        out = match_order("nasi box katsu 30 sama rice bowl 20", SEED)
+        self.assertEqual(slugs(out), ["nasi-box-katsu"])
+
+    def test_satu_kata_tidak_cukup(self):
+        out = match_order("nasi box katsu 30 yang ayam", SEED)
+        self.assertEqual(slugs(out), ["nasi-box-katsu"])
+
+
+class KataBolehTest(unittest.TestCase):
+    def test_angka_setelah_boleh_dong(self):
+        out = match_order("Tumpeng mini boleh dong 15", SEED)
+        self.assertEqual(out["items"], [{"slug": "tumpeng-mini", "qty": 20}])
+        self.assertTrue(out["requested"])
+
+    def test_balasan_sebut_minimum(self):
+        from app.order import order_reply
+        out = match_order("Tumpeng mini boleh dong 15", SEED)
+        self.assertIn("minimum 20 porsi", order_reply(out, SEED))

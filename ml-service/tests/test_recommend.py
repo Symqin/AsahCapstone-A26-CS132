@@ -168,3 +168,16 @@ class BudgetTypoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PenjelasanMinimumTest(unittest.TestCase):
+    """Uji server 10 Des: "buat 10 orang" dapat 20 porsi tanpa alasan."""
+
+    def test_tamu_di_bawah_minimum_dijelaskan(self):
+        text, rec = recommend("Buat 10 orang aja", MENUS)
+        self.assertEqual(items(rec), [("nasi-box-ayam-bakar", 20)])
+        self.assertIn("minimum 20 porsi", text)
+
+    def test_tamu_di_atas_minimum_tanpa_penjelasan(self):
+        text, _ = recommend("Buat 40 orang", MENUS)
+        self.assertNotIn("minimum", text)

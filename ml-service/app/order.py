@@ -3,7 +3,10 @@ usulkan item untuk keranjang. Tanpa LLM, tanpa state percakapan.
 
 - exact       : seluruh kata nama menu muncul berurutan di pesan -> semua menu yang disebut lengkap
                 (nama yang berada di dalam nama lain yang lebih panjang, mis. "tumpeng" di
-                "tumpeng mini", tidak dihitung)
+                "tumpeng mini", tidak dihitung). Menu lain yang namanya disingkat ("rice bowl ayam
+                suwir") ikut masuk kalau singkatannya minimal MIN_SHORT_RUN kata, tidak menimpa nama
+                yang sudah cocok, dan tidak sama panjangnya dengan menu lain (singkatan ambigu
+                seperti "rice bowl" tidak ditebak)
 - partial     : sebagian nama cocok (mis. "nasi box") -> semua menu dengan kecocokan terpanjang
 - unavailable : yang cocok hanya menu tidak tersedia -> saran menu lain
 - none        : tidak ada yang cocok -> keranjang kosong, bot tanya menu mana (nama menu tersedia
@@ -31,6 +34,7 @@ from typing import Mapping, Sequence
 from . import recommend
 
 MAX_SUGGESTIONS = 6
+MIN_SHORT_RUN = 2  # singkatan nama menu minimal 2 kata berurutan ("rice bowl ayam suwir")
 BIG_STEP_MIN = 20  # minimum >= 20 -> stepper kelipatan 5
 BIG_STEP = 5
 # Batas atas sementara per menu. Asumsi tim ML, belum dikonfirmasi pemilik Dee Kitchen.
@@ -54,7 +58,7 @@ _NOT_QTY_AFTER = {
 # Kata pengisi yang dilompati saat mencari angka di dekat nama menu ("tumpeng dong 90").
 # Sengaja sempit: kata bermakna ("untuk", "rt") tetap memutus supaya angka lain tidak salah baca.
 _FILLER = {"dong", "deh", "ya", "yaa", "yah", "kak", "ka", "min", "sis", "gan", "aja", "saja",
-           "sih", "nih", "lah", "yg", "yang", "sebanyak", "sejumlah"}
+           "sih", "nih", "lah", "yg", "yang", "sebanyak", "sejumlah", "boleh"}
 
 
 def _clean_name(name: str) -> str:
@@ -141,6 +145,19 @@ def _drop_nested(exact: list[tuple]) -> list[tuple]:
     return sorted(keep, key=lambda s: s[2])
 
 
+def _overlaps(a: tuple, b: tuple) -> bool:
+    return a[2] < b[2] + b[0] and b[2] < a[2] + a[0]
+
+
+def _shortened(hits: list[tuple], chosen: list[tuple]) -> list[tuple]:
+    """Menu yang disebut dengan singkatan di luar nama yang sudah cocok penuh.
+    Dipilih hanya kalau singkatannya paling panjang di posisinya (tidak seri dengan menu lain)."""
+    rest = [s for s in hits if not s[1] and s[0] >= MIN_SHORT_RUN
+            and not any(_overlaps(s, c) for c in chosen)]
+    return [s for s in rest
+            if not any(o is not s and _overlaps(s, o) and o[0] >= s[0] for o in rest)]
+
+
 def match_order(message: str, menus: Sequence[Mapping]) -> dict:
     msg = _tokens(message)
     scored = []  # (run, exact, start, menu)
@@ -157,6 +174,7 @@ def match_order(message: str, menus: Sequence[Mapping]) -> dict:
     exact = [s for s in hits if s[1]]
     if exact:
         chosen, kind = _drop_nested(exact), "exact"
+        chosen = sorted(chosen + _shortened(hits, chosen), key=lambda s: s[2])
     elif hits:
         best = max(s[0] for s in hits)
         chosen, kind = [s for s in hits if s[0] == best], "partial"
@@ -167,6 +185,7 @@ def match_order(message: str, menus: Sequence[Mapping]) -> dict:
 
     chosen = chosen[:MAX_SUGGESTIONS]
     items, adjusted, capped, requested = [], False, False, False
+    below_min: list[str] = []  # slug yang jumlah mintanya di bawah minimum order
     used: set[int] = set()  # posisi angka yang sudah jadi jumlah menu lain (hanya untuk exact)
     for run, _, start, m in chosen:
         wanted = None
@@ -177,10 +196,12 @@ def match_order(message: str, menus: Sequence[Mapping]) -> dict:
         requested = requested or wanted is not None
         qty, cut = normalize_qty(wanted, int(m["minimum_order"]))
         adjusted = adjusted or (wanted is not None and qty != wanted)
+        if wanted is not None and wanted < int(m["minimum_order"]):
+            below_min.append(m["slug"])
         capped = capped or cut
         items.append({"slug": m["slug"], "qty": qty})
     return {"match": kind, "items": items, "adjusted": adjusted, "capped": capped,
-            "requested": requested}
+            "requested": requested, "below_min": below_min}
 
 
 def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
@@ -217,6 +238,10 @@ def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
     if result.get("capped"):
         text += (f" Lewat chat maksimal {MAX_QTY} per menu. Untuk jumlah lebih besar, "
                  "silakan hubungi pemilik lewat tombol WhatsApp ya.")
+    elif result.get("below_min"):
+        notes = [f"{_clean_name(by_slug[s]['name'])} minimum {by_slug[s]['minimum_order']} "
+                 f"{by_slug[s]['price_unit']}" for s in result["below_min"]]
+        text += f" Pesanan {', '.join(notes)}, jadi jumlahnya aku naikkan ke minimum."
     elif result["adjusted"]:
         text += " Jumlahnya aku sesuaikan dengan minimum dan kelipatan pesanan."
     return text
