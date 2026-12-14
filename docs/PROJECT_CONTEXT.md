@@ -93,6 +93,8 @@ Tujuh intent yang disepakati:
 - FastAPI tidak menyimpan sesi atau pesan. Internal API dan payload ada di
   `docs/api/kontrak-api-chat.md`.
 - Simpan `sessionId` acak di `localStorage`; histori dipulihkan melalui Express.
+- Formulir "Cek Rekomendasi" di Beranda langsung membuka popup Dee Bot dan mengirim
+  pesan rekomendasi otomatis (tanpa perlu menekan tombol kirim lagi).
 - Sesi chat aktif 24 jam sejak pesan terakhir (lewat dari itu sesi baru); data
   tetap tersimpan 30 hari di database, lalu dihapus cleanup harian pg_cron
   (`backend/supabase/cron.sql`, job `dk-cleanup-chat-harian`).
