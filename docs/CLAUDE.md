@@ -144,7 +144,7 @@ pytest
 
 ## 5. Data menu dan Supabase
 
-Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** (arahan pemilik, Desember 2026); 20 menjadi default menu baru, dan pemilik tetap bisa mengubahnya per menu lewat admin. Menu dan foto mengikuti `slug` berikut:
+Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** (arahan pemilik, Desember 2026); 20 menjadi default menu baru, dan pemilik tetap bisa mengubahnya per menu lewat admin. Satuan semua menu **porsi**; pilihan `pcs` dihapus dan database hanya menerima `porsi`. Menu dan foto mengikuti `slug` berikut:
 
 | slug | Nama | Kategori | Harga | Minimum | Satuan |
 |---|---|---|---:|---:|---|

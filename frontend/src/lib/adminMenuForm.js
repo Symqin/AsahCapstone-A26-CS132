@@ -17,7 +17,6 @@ export const CATEGORY_FILTERS = [
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));
-const UNITS = new Set(['porsi', 'pcs']);
 
 export function slugFromMenuName(name) {
   return String(name ?? '')
@@ -98,8 +97,7 @@ export function validateMenuForm(values, { mode = 'create' } = {}) {
   if (!Number.isInteger(price) || price < 1) errors.price = 'Harga minimal Rp1.';
   payload.price = price;
 
-  if (!UNITS.has(values.priceUnit)) errors.priceUnit = 'Satuan harus porsi atau pcs.';
-  payload.priceUnit = values.priceUnit;
+  payload.priceUnit = 'porsi';
 
   const minimumOrder = parseInteger(values.minimumOrder);
   if (!Number.isInteger(minimumOrder) || minimumOrder < 1) {

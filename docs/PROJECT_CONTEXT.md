@@ -74,7 +74,7 @@ Browser -> wa.me untuk mengirim pesanan ke pemilik
 - Harga pesanan/rekomendasi harus dihitung server dari katalog; abaikan harga
   yang dikirim klien. Form pesanan tidak disimpan dan pembayaran tidak diproses.
 - Menu memakai slug unik. Kategori: `box`, `tumpeng`, `liwet`, `bowl`, `lain`;
-  satuan: `porsi` atau `pcs` (saat ini semua menu `porsi`, minimum 20).
+  satuan: hanya `porsi` (dikunci di database dan admin); minimum default 20.
 - Pesanan target: 1-20 item tanpa slug duplikat; menu harus tersedia; jumlah
   memenuhi minimum dan kelipatan 5 jika minimum >= 20; tanggal minimal H+2 WIB
   (sama untuk semua menu, tanpa waktu persiapan khusus); alamat wajib untuk delivery.

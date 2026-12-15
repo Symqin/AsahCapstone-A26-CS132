@@ -132,7 +132,7 @@ Mengembalikan `{ "data": <Menu> }`. Jika slug tidak ditemukan, respons `404 MENU
 | `category` | string | Wajib: `box`, `tumpeng`, `liwet`, `bowl`, atau `lain`. |
 | `description` | string | Wajib, maksimal 160 karakter. |
 | `price` | integer | Wajib, harga per unit dalam rupiah; minimal 1. |
-| `priceUnit` | string | Wajib: `porsi` atau `pcs`. |
+| `priceUnit` | string | Selalu `porsi` (satu-satunya satuan). |
 | `minimumOrder` | integer | Wajib, minimal 1. |
 | `imageUrl` | URL atau `null` | URL gambar menu. |
 | `available` | boolean | Jika `false`, menu tidak bisa ditambahkan ke keranjang. |
@@ -491,7 +491,7 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 | `category` | Ya | Enum kategori | `box`, `tumpeng`, `liwet`, `bowl`, atau `lain`. |
 | `description` | Ya | String, 1-160 karakter | Deskripsi menu. Tidak boleh kosong. |
 | `price` | Ya | Integer ≥ 1 | Rupiah per unit. |
-| `priceUnit` | Ya | `porsi` atau `pcs` | Satuan harga. |
+| `priceUnit` | Ya | `porsi` | Satuan harga; hanya `porsi` yang diterima. |
 | `minimumOrder` | Ya | Integer ≥ 1 | Pesanan minimum. |
 | `imageUrl` | Tidak | URI atau `null` | URL foto menu. |
 | `available` | Tidak | Boolean | Default `true`. |
@@ -500,7 +500,7 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 
 `PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; hanya `slug` yang tetap. Field tambahan ditolak.
 
-Rincian field PATCH: `name` (string 1-60 karakter), `category` (kategori statis), `description` (string 1-160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
+Rincian field PATCH: `name` (string 1-60 karakter), `category` (kategori statis), `description` (string 1-160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (hanya `porsi`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
 
 `POST /api/v1/admin/uploads` menerima multipart field `file`, JPG/PNG/WebP maksimal 2 MB, lalu mengembalikan public `imageUrl` dari bucket `menu-images`.
 

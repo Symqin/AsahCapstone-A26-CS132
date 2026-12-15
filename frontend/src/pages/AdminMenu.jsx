@@ -173,9 +173,6 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
 
             {mode === 'edit' ? (
               <>
-              <div className="admin-readonly">
-                <span>Kode menu: {menu.slug} · kode tidak bisa diubah</span>
-              </div>
               <Field
                 id="admin-name"
                 label="Nama menu"
@@ -234,29 +231,12 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
               <div className="admin-area-price">
               <Field
                 id="admin-price"
-                label="Harga (Rp)"
+                label="Harga per porsi (Rp)"
                 inputMode="numeric"
                 value={values.price}
                 onChange={update('price')}
                 error={errors.price}
               />
-              </div>
-              <div className="field admin-area-unit">
-                <span className="admin-field-label">Satuan</span>
-                <div className="admin-segment" role="group" aria-label="Satuan harga">
-                  {['porsi', 'pcs'].map((unit) => (
-                    <button
-                      key={unit}
-                      type="button"
-                      className={values.priceUnit === unit ? 'is-active' : ''}
-                      aria-pressed={values.priceUnit === unit}
-                      onClick={() => setValues((current) => ({ ...current, priceUnit: unit }))}
-                    >
-                      {unit}
-                    </button>
-                  ))}
-                </div>
-                {errors.priceUnit ? <p className="field-error" role="alert">{errors.priceUnit}</p> : null}
               </div>
               <div className="admin-area-min">
             <Field
