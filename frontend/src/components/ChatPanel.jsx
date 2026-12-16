@@ -137,7 +137,7 @@ export default function ChatPanel() {
                 />
               ) : null}
               {msg.action?.type === 'contact_owner' ? (
-                <a className="btn btn-outline btn-sm" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-whatsapp btn-sm" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">
                   Hubungi pemilik di WhatsApp
                 </a>
               ) : null}
