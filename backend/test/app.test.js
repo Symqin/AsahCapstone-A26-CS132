@@ -4,6 +4,7 @@ import { after, before, describe, it } from 'node:test';
 delete process.env.SUPABASE_URL;
 delete process.env.SUPABASE_PUBLISHABLE_KEY;
 delete process.env.SUPABASE_SECRET_KEY;
+delete process.env.WA_NUMBER;
 
 const { default: app } = await import('../src/app.js');
 
@@ -93,7 +94,7 @@ describe('error umum', () => {
     assert.equal(body.error.code, 'BAD_REQUEST');
   });
 
-  it('chat 503 tanpa konfigurasi; pesanan masih stub 503', async () => {
+  it('chat dan pesanan 503 tanpa konfigurasi', async () => {
     const chat = await postJson('/chat', JSON.stringify({ message: 'halo' }));
     const order = await postJson('/orders/whatsapp-link', '{}');
     assert.equal(chat.status, 503);

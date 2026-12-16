@@ -38,7 +38,7 @@ Folder aplikasi React + Vite: Beranda, Katalog, keranjang melayang, Detail acara
 
 ## `backend/`
 
-Backend Node.js + Express. Katalog sudah memakai Supabase jika environment tersedia; route chat sudah memanggil FastAPI dan menyimpan riwayat; route pesanan (`whatsapp-link`) masih stub.
+Backend Node.js + Express. Katalog sudah memakai Supabase jika environment tersedia; route chat sudah memanggil FastAPI dan menyimpan riwayat; route pesanan (`whatsapp-link`) memvalidasi pesanan dan menyusun tautan WhatsApp.
 
 | File/folder | Fungsi |
 |---|---|
@@ -122,6 +122,6 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dip
 ## Status scaffold
 
 - Health dan endpoint katalog Express sudah tersedia; katalog membutuhkan konfigurasi Supabase.
-- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, dan admin sudah berjalan; endpoint `whatsapp-link` dan deploy belum.
+- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, admin, dan endpoint `whatsapp-link` sudah berjalan; deploy belum.
 - Jadwal pembersihan chat harian sudah aktif lewat pg_cron (`backend/supabase/cron.sql`).
 - PDF panduan ini merupakan hasil ekspor Markdown dan perlu diperbarui setiap kali sumber Markdown berubah.

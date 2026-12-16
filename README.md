@@ -18,10 +18,10 @@ FS = AI Full-Stack Developer, AE = Next-Gen AI Engineer, DS = Data Science Speci
 ## Status saat ini
 
 - **Frontend** (React + Vite): Beranda, Katalog, keranjang melayang, Detail acara, Terkirim, dan popup Dee Bot dengan kartu usulan keranjang.
-- **Backend** (Express): health, katalog dari Supabase, chat dan riwayat chat (memanggil FastAPI, menyimpan ke Supabase). `POST /api/v1/orders/whatsapp-link` masih stub 503; sementara Detail acara menyusun pesan WhatsApp di browser.
+- **Backend** (Express): health, katalog dari Supabase, chat dan riwayat chat (memanggil FastAPI, menyimpan ke Supabase). `POST /api/v1/orders/whatsapp-link` memvalidasi pesanan, menghitung harga dari katalog, dan menyusun pesan WhatsApp.
 - **ml-service** (FastAPI): classifier intent TF-IDF + Logistic Regression, routing template/rule/LLM, rekomendasi, pemesanan lewat chat (`add_to_cart`), dan fallback saat LLM gagal.
 - **Admin** (tambahan): login pemilik, kelola menu (tambah, ubah, hapus, sembunyikan, favorit), unggah foto, tampilan desktop dan HP.
-- **Belum**: deploy online dan endpoint `whatsapp-link`.
+- **Belum**: deploy online.
 
 Dokumen kontrak mendefinisikan target; cek README tiap komponen untuk status rinci.
 

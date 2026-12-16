@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 versi 1.2.0. Jika ada perbedaan, `openapi.yaml` adalah sumber kebenaran.
 
-> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint chat, riwayat chat, dan admin (fitur tambahan) sudah berjalan sesuai kontrak ini; endpoint pesanan (`whatsapp-link`) masih stub 503.
+> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint chat, riwayat chat, pesanan (`whatsapp-link`), dan admin (fitur tambahan) sudah berjalan sesuai kontrak ini.
 
 ## Konvensi umum
 
@@ -177,7 +177,8 @@ Validasi pesanan:
 3. `quantity` harus memenuhi `minimumOrder`; jika `minimumOrder` ≥ 20, jumlah harus kelipatan 5.
 4. Nomor WhatsApp dibersihkan menjadi angka, minimal 9 digit; awalan `0` diubah menjadi `62`.
 5. `eventDate` paling cepat H+2 menurut WIB. Aturan ini sama untuk semua menu; tidak ada waktu persiapan khusus per menu.
-6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field.
+6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field. Menu yang tidak ada (`404 MENU_NOT_FOUND`) atau tidak tersedia (`409 MENU_UNAVAILABLE`) dicek lebih dulu dan menghentikan proses.
+7. Batas 20 request per menit per IP (`429 RATE_LIMITED`). Jika `WA_NUMBER` belum diatur atau katalog tidak bisa dibaca, respons `503 SERVICE_UNAVAILABLE`.
 
 #### Batas setiap field request
 
