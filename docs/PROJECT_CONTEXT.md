@@ -163,7 +163,8 @@ mengambil keputusan implementasi:
   environment lokal aktual, jangan meminta atau menampilkan secret.
 - `backend/supabase/seed.sql` berisi sembilan menu awal dengan deskripsi dari aset tim; foto sudah di bucket `menu-images`.
   Test backend (`npm test`) berjalan tanpa Supabase.
-- `POST /api/v1/orders/whatsapp-link` masih stub 503 (FE memakai pesan fallback dari browser).
+- `POST /api/v1/orders/whatsapp-link` aktif: validasi pesanan, harga dihitung ulang dari katalog,
+  pesan dan `whatsappUrl` disusun server (`WA_NUMBER`). Bila 503/jaringan gagal, FE memakai pesan dari browser.
 - `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif (memanggil
   FastAPI, menyimpan riwayat, `add_to_cart`); diuji end-to-end secara lokal.
 - Frontend React sudah mengikuti Figma; FastAPI, classifier intent (TF-IDF + LogReg),
@@ -172,7 +173,7 @@ mengambil keputusan implementasi:
   di mesin atau saat build deploy.
 - Admin sederhana sudah tersedia: login pemilik (`/admin`), kelola menu (`/admin/menu`),
   CRUD menu, dan unggah foto ke bucket `menu-images` lewat backend.
-- Belum ada: deploy online dan endpoint `whatsapp-link`.
+- Belum ada: deploy online.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

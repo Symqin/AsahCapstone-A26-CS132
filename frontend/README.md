@@ -24,7 +24,7 @@ npm run build
 | `src/styles/` | `tokens.css` (token Figma), `global.css`, `admin.css` |
 | `public/images`, `public/icons` | Logo, foto dekoratif beranda, dan ikon dari Figma. Foto menu katalog tetap dari Supabase Storage. |
 
-Catatan: selama `POST /api/v1/orders/whatsapp-link` masih 503, Detail acara memakai pesan yang disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim. Begitu endpoint aktif, pesan dan tautan dari server yang dipakai.
+Catatan: Detail acara memakai pesan dan tautan dari `POST /api/v1/orders/whatsapp-link`. Jika endpoint menjawab 503 atau jaringan gagal, pesan disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim.
 
 ## Admin (fitur tambahan)
 

@@ -101,7 +101,11 @@ export default function DetailAcara() {
     } catch (error) {
       if (error.code === 'VALIDATION_ERROR') {
         setApiErrors(errorDariApi(error.details));
-        batal(error.message);
+        // Error jumlah menu tidak punya kolom di form; tampilkan di atas tombol kirim.
+        const errorMenu = (error.details ?? [])
+          .filter((detail) => String(detail.field ?? '').startsWith('items'))
+          .map((detail) => detail.message);
+        batal(errorMenu.length ? `${errorMenu.join(' ')} Ubah jumlahnya di keranjang.` : error.message);
         return;
       }
       if (error.status === 503 || error.code === 'NETWORK_ERROR') {
