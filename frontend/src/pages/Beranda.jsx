@@ -4,13 +4,16 @@ import Footer from '../components/Footer.jsx';
 import { SiteHeader } from '../components/Header.jsx';
 import MenuCard from '../components/MenuCard.jsx';
 import DeeBotButton from '../components/DeeBotButton.jsx';
+import Faq from '../components/Faq.jsx';
 import { formatRupiah, formatTanggal, localISODate } from '../lib/format.js';
 import { tanggalMinimal } from '../lib/validation.js';
 import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useChat } from '../store/chat.jsx';
 import { useMenus } from '../store/menus.jsx';
 
-const JENIS_ACARA = ['Arisan', 'Syukuran', 'Rapat kantor', "Jum'at berkah", 'Ulang tahun', 'Lainnya'];
+const MAPS_URL = 'https://maps.app.goo.gl/zNDZxu8zsjiJnyMY9';
+
+const JENIS_ACARA =['Arisan', 'Syukuran', 'Rapat kantor', "Jum'at berkah", 'Ulang tahun', 'Lainnya'];
 
 const LANGKAH = [
   ['01', 'Tambah ke keranjang', 'Pilih beberapa menu sekaligus. Jumlah minimum terisi otomatis.'],
@@ -182,6 +185,8 @@ export default function Beranda() {
           </ol>
         </section>
 
+        <Faq />
+
         <section className="section kontak" id="kontak">
           <div className="kontak-card">
             <div className="kontak-main">
@@ -203,7 +208,22 @@ export default function Beranda() {
               </div>
               <div>
                 <dt>INSTAGRAM</dt>
-                <dd>@dee_kitchen24</dd>
+                <dd>
+                  <a className="kontak-link" href="https://instagram.com/dee_kitchen24" target="_blank" rel="noreferrer">
+                    @dee_kitchen24
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>ALAMAT</dt>
+                <dd>
+                  <address className="kontak-alamat">
+                    Legenda Wisata, Jl. Zona Vivaldi No. M10 No. 11, Wanaherang, Gunung Putri, Kab. Bogor 16965
+                  </address>
+                  <a className="link-orange" href={MAPS_URL} target="_blank" rel="noreferrer">
+                    Buka di Google Maps
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt>PENGANTARAN</dt>

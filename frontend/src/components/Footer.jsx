@@ -22,6 +22,7 @@ export default function Footer() {
           <div>
             <p className="footer-head">BANTUAN</p>
             <a href="/#cara-pesan">Cara pesan</a>
+            <a href="/#faq">Pertanyaan umum</a>
             <button type="button" className="footer-link" onClick={() => chat.openChat()}>
               Dee Bot
             </button>
@@ -33,6 +34,9 @@ export default function Footer() {
             </a>
             <a href="https://instagram.com/dee_kitchen24" target="_blank" rel="noreferrer">
               Instagram
+            </a>
+            <a href="https://maps.app.goo.gl/zNDZxu8zsjiJnyMY9" target="_blank" rel="noreferrer">
+              Lokasi dapur
             </a>
           </div>
         </div>
