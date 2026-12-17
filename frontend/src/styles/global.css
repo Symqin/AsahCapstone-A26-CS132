@@ -168,6 +168,7 @@ em { font-style: italic; font-weight: 400; color: var(--orange); }
 }
 .notice-inline {
   padding: 12px 14px; background: var(--amber-soft); border-radius: var(--radius); font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .menu-card {
@@ -505,12 +506,24 @@ em { font-style: italic; font-weight: 400; color: var(--orange); }
   .only-desktop { display: none; }
   .only-mobile { display: inline; }
   .katalog .section-aside { max-width: none; }
-  .menu-grid .menu-card { flex-direction: row; }
-  .menu-grid .menu-card-photo { width: 110px; height: auto; min-height: 120px; }
-  .menu-grid .menu-card-body { padding: 14px; gap: 4px; }
+  /* Kartu menu HP: foto kiri, isi kanan; semua kartu setinggi sama dan tombol selebar isi kartu. */
+  .menu-grid .menu-card { flex-direction: row; min-height: 222px; }
+  .menu-grid .menu-card-photo { width: 112px; height: auto; align-self: stretch; }
+  .menu-grid .menu-card-body { min-width: 0; padding: 14px; gap: 6px; }
+  .menu-grid .menu-card h3,
+  .menu-grid .menu-card-desc {
+    flex: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   .menu-grid .menu-card h3 { font-size: 18px; }
-  .menu-grid .menu-card-desc { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-  .menu-grid .menu-card-foot { border-top: 0; padding-top: 4px; }
+  .menu-grid .menu-card-foot {
+    margin-top: auto; flex-direction: column; align-items: stretch; gap: 8px; border-top: 0; padding-top: 4px;
+  }
+  .menu-grid .menu-card-price { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .menu-grid .menu-card-price strong,
+  .menu-grid .menu-card-price span { white-space: nowrap; }
+  .menu-grid .menu-card-foot .btn,
+  .menu-grid .menu-card-foot .stepper { width: 100%; }
+  .menu-grid .menu-card-foot .stepper { justify-content: space-between; }
   .menu-card.skeleton { min-height: 140px; }
 
   .deebot-fab { display: none; }
