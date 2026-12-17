@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { nextDown, nextUp, normalizeQty } from '../lib/cart.js';
 import { formatRupiah } from '../lib/format.js';
+import { useScrollLock } from '../lib/scrollLock.js';
 import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useCart } from '../store/cart.jsx';
 import { useChat } from '../store/chat.jsx';
@@ -95,6 +96,8 @@ export default function ChatPanel() {
   const chat = useChat();
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  // Di desktop Dee Bot hanya panel kecil (halaman tetap bisa digulir); di HP layar penuh.
+  useScrollLock(chat.open && window.matchMedia('(max-width: 900px)').matches);
 
   useEffect(() => {
     if (!chat.open) return undefined;
