@@ -1,13 +1,26 @@
-
+// Jumlah bebas asal >= minimum. Step hanya jalan pintas tombol +/−.
 export function stepOf(menu) {
   return menu.minimumOrder >= 20 ? 5 : 1;
 }
 
 export function normalizeQty(quantity, menu) {
+  const qty = Math.floor(Number(quantity));
+  return Number.isFinite(qty) && qty > menu.minimumOrder ? qty : menu.minimumOrder;
+}
+
+// Tombol +/− meloncat ke kelipatan step berikutnya dari minimum (23 → 25 atau 20).
+export function nextUp(quantity, menu) {
   const min = menu.minimumOrder;
-  if (quantity <= min) return min;
   const step = stepOf(menu);
-  return min + Math.ceil((quantity - min) / step) * step;
+  if (quantity < min) return min;
+  return min + (Math.floor((quantity - min) / step) + 1) * step;
+}
+
+export function nextDown(quantity, menu) {
+  const min = menu.minimumOrder;
+  const step = stepOf(menu);
+  const sisa = (quantity - min) % step;
+  return sisa > 0 ? quantity - sisa : quantity - step;
 }
 
 export function reducer(items, action) {
@@ -18,14 +31,18 @@ export function reducer(items, action) {
     }
     case 'inc':
       return items.map((item) =>
-        item.slug === action.menu.slug ? { ...item, quantity: item.quantity + stepOf(action.menu) } : item,
+        item.slug === action.menu.slug ? { ...item, quantity: nextUp(item.quantity, action.menu) } : item,
       );
     case 'dec':
       return items.flatMap((item) => {
         if (item.slug !== action.menu.slug) return [item];
-        const next = item.quantity - stepOf(action.menu);
+        const next = nextDown(item.quantity, action.menu);
         return next < action.menu.minimumOrder ? [] : [{ ...item, quantity: next }];
       });
+    case 'set':
+      return items.map((item) =>
+        item.slug === action.menu.slug ? { ...item, quantity: normalizeQty(action.quantity, action.menu) } : item,
+      );
     case 'addMany': {
       const next = [...items];
       for (const { menu, quantity } of action.entries) {

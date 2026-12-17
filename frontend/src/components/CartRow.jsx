@@ -19,6 +19,7 @@ export default function CartRow({ line }) {
             label={line.name}
             onInc={() => cart.inc(line.menu)}
             onDec={() => cart.dec(line.menu)}
+            onSet={(quantity) => cart.set(line.menu, quantity)}
           />
           <button type="button" className="link-muted" onClick={() => cart.remove(line.slug)}>
             Hapus

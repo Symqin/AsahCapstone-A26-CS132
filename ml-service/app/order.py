@@ -19,14 +19,13 @@ sebagai bukti pesanan saat classifier ragu.
 Jumlah awal: angka tepat sebelum atau sesudah nama menu ("50 nasi box", "tumpeng 3"), atau pola "30 orang/porsi/box",
 atau minimum order. Angka tanggal/waktu ("tanggal 12", "2 hari lagi", "12 desember") diabaikan.
 Kalau beberapa menu disebut lengkap, satu angka hanya dipakai satu menu.
-Lalu disesuaikan ke aturan keranjang (docs/CLAUDE.md 7.3): tidak di bawah minimum, dan untuk
-menu minimum >= 20 naik per kelipatan 5 dari minimum. Jumlah di atas MAX_QTY dipotong dan
-pelanggan diarahkan ke pemilik.
+Lalu disesuaikan ke aturan keranjang (docs/CLAUDE.md 7.3): tidak di bawah minimum; di atas
+minimum jumlah dipakai apa adanya (tanpa kelipatan 5, sejak 17 Des 2026). Jumlah di atas
+MAX_QTY dipotong dan pelanggan diarahkan ke pemilik.
 Pelanggan tetap mengatur jumlah di kartu menu sebelum masuk keranjang.
 """
 from __future__ import annotations
 
-import math
 import re
 from typing import Mapping, Sequence
 
@@ -35,8 +34,6 @@ from . import recommend
 
 MAX_SUGGESTIONS = 6
 MIN_SHORT_RUN = 2  # singkatan nama menu minimal 2 kata berurutan ("rice bowl ayam suwir")
-BIG_STEP_MIN = 20  # minimum >= 20 -> stepper kelipatan 5
-BIG_STEP = 5
 # Batas atas sementara per menu. Asumsi tim ML, belum dikonfirmasi pemilik Dee Kitchen.
 MAX_QTY = 1000
 
@@ -88,24 +85,14 @@ def _longest_run(msg: list[str], name: list[str]) -> tuple[int, int]:
     return best, start
 
 
-def _step_up(q: int, minimum: int) -> int:
-    if minimum >= BIG_STEP_MIN and (q - minimum) % BIG_STEP:
-        q = minimum + math.ceil((q - minimum) / BIG_STEP) * BIG_STEP
-    return q
-
-
 def _cap(minimum: int) -> int:
-    """Jumlah valid terbesar yang tidak melewati MAX_QTY (tetap kelipatan stepper)."""
-    if minimum >= MAX_QTY:
-        return minimum
-    if minimum >= BIG_STEP_MIN:
-        return minimum + (MAX_QTY - minimum) // BIG_STEP * BIG_STEP
-    return MAX_QTY
+    """Jumlah terbesar yang boleh diusulkan lewat chat."""
+    return max(minimum, MAX_QTY)
 
 
 def normalize_qty(qty: int | None, minimum: int) -> tuple[int, bool]:
     """Kembalikan (jumlah sesuai aturan keranjang, dipotong_ke_batas_atas)."""
-    q = _step_up(max(qty or minimum, minimum), minimum)
+    q = max(qty or minimum, minimum)
     cap = _cap(minimum)
     return (cap, True) if q > cap else (q, False)
 
@@ -243,5 +230,5 @@ def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
                  f"{by_slug[s]['price_unit']}" for s in result["below_min"]]
         text += f" Pesanan {', '.join(notes)}, jadi jumlahnya aku naikkan ke minimum."
     elif result["adjusted"]:
-        text += " Jumlahnya aku sesuaikan dengan minimum dan kelipatan pesanan."
+        text += " Jumlahnya aku sesuaikan dengan minimum pesanan."
     return text

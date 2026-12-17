@@ -220,8 +220,6 @@ export function priceItems(items, menuRows, details) {
     const unit = menu.unit;
     if (item.quantity < minimum) {
       details.push({ field: `items.${item.index}.quantity`, message: `Minimal pesan ${menu.name} ${minimum} ${unit}.` });
-    } else if (minimum >= 20 && item.quantity % 5 !== 0) {
-      details.push({ field: `items.${item.index}.quantity`, message: `Jumlah ${menu.name} harus kelipatan 5 ${unit}.` });
     }
     return {
       slug: menu.slug,

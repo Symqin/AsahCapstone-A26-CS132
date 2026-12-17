@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { normalizeQty, stepOf } from '../lib/cart.js';
+import { nextDown, nextUp, normalizeQty } from '../lib/cart.js';
 import { formatRupiah } from '../lib/format.js';
 import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useCart } from '../store/cart.jsx';
@@ -44,7 +44,6 @@ function UsulanKeranjang({ items, preselect, onDone }) {
     <div className="bot-reco">
       {rows.map(({ menu }) => {
         const { qty, picked: isPicked } = state[menu.slug];
-        const step = stepOf(menu);
         return (
           <div key={menu.slug} className={`bot-reco-item${isPicked ? ' is-picked' : ''}`}>
             {rows.length > 1 ? (
@@ -70,8 +69,9 @@ function UsulanKeranjang({ items, preselect, onDone }) {
                   variant="light"
                   value={qty}
                   label={menu.name}
-                  onInc={() => update(menu.slug, { qty: qty + step, picked: true })}
-                  onDec={() => update(menu.slug, { qty: Math.max(menu.minimumOrder, qty - step) })}
+                  onInc={() => update(menu.slug, { qty: nextUp(qty, menu), picked: true })}
+                  onDec={() => update(menu.slug, { qty: Math.max(menu.minimumOrder, nextDown(qty, menu)) })}
+                  onSet={(quantity) => update(menu.slug, { qty: normalizeQty(quantity, menu), picked: true })}
                 />
               ) : null}
             </div>

@@ -232,7 +232,7 @@ paths:
         pemilik untuk konfirmasi harga akhir dan ongkos kirim.
 
         Validasi: 1-20 item tanpa slug dobel; setiap slug ada dan tersedia;
-        quantity >= minimumOrder, dan kelipatan 5 jika minimumOrder >= 20;
+        quantity >= minimumOrder (jumlah bebas di atas minimum, tanpa kelipatan);
         customerPhone berisi minimal 9 digit setelah dibersihkan (awalan 0 diubah
         ke 62); eventDate paling cepat H+2 menurut WIB (berlaku untuk semua menu);
         address wajib jika fulfillment delivery. Semua pelanggaran dikirim sekaligus dalam details.
@@ -659,7 +659,7 @@ components:
         quantity:
           type: integer
           minimum: 1
-          description: Minimal minimumOrder menu tersebut; kelipatan 5 jika minimumOrder >= 20.
+          description: Minimal minimumOrder menu tersebut; di atas itu jumlah bebas.
 
     OrderRequest:
       type: object
@@ -772,7 +772,7 @@ components:
               description: >-
                 Usulan isi keranjang dari Dee Bot. Hanya slug dan jumlah; nama,
                 harga, dan foto diambil frontend dari katalog. Jumlah sudah
-                mengikuti minimum order dan kelipatan 5. Frontend tidak boleh
+                minimal minimum order. Frontend tidak boleh
                 menambah ke keranjang tanpa klik pelanggan.
               items:
                 type: object

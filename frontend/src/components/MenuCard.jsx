@@ -20,7 +20,14 @@ export default function MenuCard({ menu }) {
             <span>{keteranganMinimum(menu)}</span>
           </div>
           {qty > 0 ? (
-            <Stepper variant="dark" value={qty} label={menu.name} onInc={() => cart.inc(menu)} onDec={() => cart.dec(menu)} />
+            <Stepper
+              variant="dark"
+              value={qty}
+              label={menu.name}
+              onInc={() => cart.inc(menu)}
+              onDec={() => cart.dec(menu)}
+              onSet={(quantity) => cart.set(menu, quantity)}
+            />
           ) : (
             <button type="button" className="btn btn-outline btn-sm" onClick={() => cart.add(menu)}>
               + Tambah
