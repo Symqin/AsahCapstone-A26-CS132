@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useState } f
 import { normalizeQty, reducer } from '../lib/cart.js';
 import { useMenus } from './menus.jsx';
 
-export { stepOf } from '../lib/cart.js';
+export { stepOf, nextUp, nextDown } from '../lib/cart.js';
 
 const STORAGE_KEY = 'dk_cart_v1';
 const CartContext = createContext(null);
@@ -76,6 +76,7 @@ export function CartProvider({ children }) {
       addMany: (entries) => dispatch({ type: 'addMany', entries }),
       inc: (menu) => dispatch({ type: 'inc', menu }),
       dec: (menu) => dispatch({ type: 'dec', menu }),
+      set: (menu, quantity) => dispatch({ type: 'set', menu, quantity }),
       remove: (slug) => dispatch({ type: 'remove', slug }),
       clear: () => dispatch({ type: 'clear' }),
       panelOpen,

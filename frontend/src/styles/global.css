@@ -72,6 +72,11 @@ em { font-style: italic; font-weight: 400; color: var(--orange); }
 .stepper { display: inline-flex; align-items: center; border-radius: var(--radius); flex-shrink: 0; }
 .stepper button { width: 38px; height: 42px; background: none; border: 0; font-weight: 700; font-size: 18px; }
 .stepper span { width: 32px; text-align: center; font-weight: 700; font-size: 14px; }
+.stepper-input {
+  width: 46px; height: 32px; padding: 0; text-align: center; font: inherit; font-weight: 700; font-size: 14px;
+  color: inherit; background: transparent; border: 0; border-bottom: 1.5px dashed currentColor; border-radius: 0;
+}
+.stepper-input:focus { outline: 2px solid var(--amber); outline-offset: 2px; border-bottom-color: transparent; }
 .stepper-dark { background: var(--leaf); border: var(--border); color: var(--cream); }
 .stepper-light { background: var(--white); border: 1px solid var(--line); }
 .stepper-light button { color: var(--orange); }

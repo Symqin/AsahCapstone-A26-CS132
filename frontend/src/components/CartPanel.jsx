@@ -79,7 +79,7 @@ export default function CartPanel() {
         )}
 
         <p className="cart-note">
-          Semua menu minimal 20 porsi, tambah per 5 porsi. Ongkir dan total akhir dikonfirmasi pemilik.
+          Semua menu minimal 20 porsi; jumlah bisa diketik langsung. Ongkir dan total akhir dikonfirmasi pemilik.
         </p>
         <button
           type="button"

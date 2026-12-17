@@ -181,7 +181,7 @@ describe('POST /orders/whatsapp-link', () => {
       customerName: 'A',
       customerPhone: '0812',
       items: [
-        { slug: 'nasi-liwet-solo', quantity: 22 },
+        { slug: 'nasi-liwet-solo', quantity: 0 },
         { slug: 'tumpeng-mini', quantity: 10 },
       ],
       eventDate: '2026-12-11',
@@ -203,7 +203,7 @@ describe('POST /orders/whatsapp-link', () => {
       'notes',
     ]);
     const qty = Object.fromEntries(body.error.details.map((detail) => [detail.field, detail.message]));
-    assert.equal(qty['items.0.quantity'], 'Jumlah Paket Nasi Liwet Solo harus kelipatan 5 porsi.');
+    assert.equal(qty['items.0.quantity'], 'Jumlah harus bilangan bulat minimal 1.');
     assert.equal(qty['items.1.quantity'], 'Minimal pesan Tumpeng Mini 20 porsi.');
   });
 
@@ -216,10 +216,12 @@ describe('POST /orders/whatsapp-link', () => {
     assert.deepEqual(fields((await post({ ...VALID, eventDate: '2026-02-30' })).body), ['eventDate']);
   });
 
-  it('kelipatan 5 hanya untuk minimum >= 20', async () => {
+  it('jumlah bebas asal memenuhi minimum (tanpa kelipatan 5)', async () => {
     await start();
-    const { status } = await post({ ...VALID, items: [{ slug: 'menu-kecil', quantity: 7 }] });
-    assert.equal(status, 200);
+    assert.equal((await post({ ...VALID, items: [{ slug: 'menu-kecil', quantity: 7 }] })).status, 200);
+    const ganjil = await post({ ...VALID, items: [{ slug: 'nasi-liwet-solo', quantity: 23 }] });
+    assert.equal(ganjil.status, 200);
+    assert.match(ganjil.body.data.message, /× 23 porsi/);
   });
 
   it('menolak slug dobel, item kosong, dan lebih dari 20 item', async () => {

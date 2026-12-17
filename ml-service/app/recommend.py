@@ -9,7 +9,7 @@ Aturan versi awal (perlu disepakati tim):
   (termasuk salah ketik umum: budet, buget, budjet, bujet, bujed, bajet).
   Budget yang diikuti "per orang/porsi" dianggap per kepala lalu dikali jumlah tamu.
 - Menu utama (kategori box, liwet, bowl) dihitung per orang: jumlah = tamu, minimal
-  minimum order, lalu dirapikan dengan aturan keranjang (order.normalize_qty).
+  minimum order (order.normalize_qty; tanpa kelipatan 5).
 - Tumpeng (kategori tumpeng) OPSIONAL: hanya masuk kalau user menyebutnya. Jumlahnya
   angka tepat di dekat nama tumpeng ("tumpeng 2", "3 tumpeng mini"); tanpa angka pakai
   minimum order, bukan jumlah tamu. Kalau tidak disebut, tumpeng hanya ditawarkan di teks.

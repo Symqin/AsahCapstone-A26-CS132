@@ -243,7 +243,7 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
               id="admin-minimum"
               label="Minimal pesan"
               inputMode="numeric"
-              hint="Pelanggan menambah per kelipatan 5 untuk minimal 20."
+              hint="Pelanggan bisa memesan berapa pun mulai dari angka ini."
               value={values.minimumOrder}
               onChange={update('minimumOrder')}
               error={errors.minimumOrder}

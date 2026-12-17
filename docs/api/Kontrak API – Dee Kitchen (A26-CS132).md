@@ -174,7 +174,7 @@ Validasi pesanan:
 
 1. `items` berisi 1–20 item dan tidak boleh ada slug duplikat.
 2. Setiap slug harus ada dan tersedia. Harga dari frontend diabaikan.
-3. `quantity` harus memenuhi `minimumOrder`; jika `minimumOrder` ≥ 20, jumlah harus kelipatan 5.
+3. `quantity` harus memenuhi `minimumOrder`; di atas itu jumlah bebas (tidak harus kelipatan 5).
 4. Nomor WhatsApp dibersihkan menjadi angka, minimal 9 digit; awalan `0` diubah menjadi `62`.
 5. `eventDate` paling cepat H+2 menurut WIB. Aturan ini sama untuk semua menu; tidak ada waktu persiapan khusus per menu.
 6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field. Menu yang tidak ada (`404 MENU_NOT_FOUND`) atau tidak tersedia (`409 MENU_UNAVAILABLE`) dicek lebih dulu dan menghentikan proses.
@@ -188,7 +188,7 @@ Validasi pesanan:
 | `customerPhone` | Ya | String, maksimal 20 karakter | Setelah karakter selain angka dibuang, harus ada minimal 9 digit; awalan `0` diubah menjadi `62`. |
 | `items` | Ya | Array, 1–20 item | Slug tidak boleh duplikat; setiap menu harus ada dan tersedia. |
 | `items[].slug` | Ya | String `Slug`, maksimal 60 karakter | Format huruf kecil/angka dipisahkan tanda hubung. |
-| `items[].quantity` | Ya | Integer, minimal 1 | Minimal `minimumOrder` menu; kelipatan 5 jika minimum menu ≥ 20. |
+| `items[].quantity` | Ya | Integer, minimal 1 | Minimal `minimumOrder` menu; di atas itu bebas. |
 | `eventDate` | Ya | String tanggal `YYYY-MM-DD` | Paling cepat H+2 WIB. |
 | `eventTime` | Ya | String `HH:mm` | Format 24 jam dari `00:00` sampai `23:59`, menurut WIB. |
 | `fulfillment` | Ya | `pickup` atau `delivery` | Menentukan cara pesanan diterima pelanggan. |
@@ -305,7 +305,7 @@ Respons `200`:
 }
 ```
 
-`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "add_to_cart", "items": [{ "slug", "quantity" }] }`, atau `{ "type": "contact_owner" }`. `add_to_cart` berisi usulan isi keranjang (maks 6 menu, jumlah sudah mengikuti minimum dan kelipatan 5); frontend mengambil nama, harga, dan foto dari katalog dan hanya menambahkannya ke keranjang setelah pelanggan mengeklik. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
+`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "add_to_cart", "items": [{ "slug", "quantity" }] }`, atau `{ "type": "contact_owner" }`. `add_to_cart` berisi usulan isi keranjang (maks 6 menu, jumlah minimal sesuai minimum order); frontend mengambil nama, harga, dan foto dari katalog dan hanya menambahkannya ke keranjang setelah pelanggan mengeklik. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
 
 
 Contoh jawaban biasa (tanpa rekomendasi):

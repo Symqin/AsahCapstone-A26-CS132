@@ -61,11 +61,11 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(out["items"], [{"slug": "nb-ayam-goreng", "qty": 20}])
         self.assertTrue(out["adjusted"])
 
-    def test_qty_dibulatkan_ke_kelipatan_stepper(self):
-        # Aturan 7.3: menu min >= 20 naik per 5 dari minimum.
+    def test_qty_di_atas_minimum_tidak_dibulatkan(self):
+        # Aturan 7.3 sejak 17 Des 2026: jumlah bebas di atas minimum, tanpa kelipatan 5.
         out = match_order("pesan 52 nasi box ayam goreng", MENUS)
-        self.assertEqual(out["items"][0]["qty"], 55)
-        self.assertTrue(out["adjusted"])
+        self.assertEqual(out["items"][0]["qty"], 52)
+        self.assertFalse(out["adjusted"])
 
     def test_tidak_cocok_tanpa_saran_keranjang(self):
         # Dulu: semua menu tersedia diusulkan. Sejak 9 Des: keranjang kosong, bot tanya balik.
@@ -140,7 +140,7 @@ class BatasAtasTest(unittest.TestCase):
         out = match_order("pesan 100000 nasi box ikan bakar", MENUS)
         qty = out["items"][0]["qty"]
         self.assertLessEqual(qty, MAX_QTY)
-        self.assertEqual((qty - 20) % 5, 0)  # tetap kelipatan stepper
+        self.assertEqual(qty, MAX_QTY)
         self.assertTrue(out["capped"])
 
     def test_balasan_arahkan_ke_pemilik_saat_dipotong(self):
