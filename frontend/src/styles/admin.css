@@ -574,6 +574,7 @@
 }
 
 .admin-drawer-body {
+  overscroll-behavior: contain;
   display: flex;
   flex: 1;
   flex-direction: column;

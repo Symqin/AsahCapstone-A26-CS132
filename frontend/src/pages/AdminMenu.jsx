@@ -20,6 +20,7 @@ import {
   validateMenuForm,
 } from '../lib/adminMenuForm.js';
 import { formatRupiah } from '../lib/format.js';
+import { useScrollLock } from '../lib/scrollLock.js';
 import { useAdminAuth } from '../store/adminAuth.jsx';
 
 const ERROR_MESSAGES = {
@@ -74,6 +75,7 @@ function Star({ active, label, onClick, disabled }) {
 }
 
 function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error }) {
+  useScrollLock(true);
   const [values, setValues] = useState(() => toMenuFormValues(menu));
   const [slugEdited, setSlugEdited] = useState(false);
   const [errors, setErrors] = useState({});
@@ -312,6 +314,7 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
 }
 
 function ConfirmDelete({ menu, onClose, onHide, onDelete, busy, error }) {
+  useScrollLock(true);
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape' && !busy) onClose();
