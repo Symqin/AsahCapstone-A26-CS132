@@ -23,7 +23,7 @@ export default function Katalog() {
 
   return (
     <div className="page has-cart-bar">
-      <SiteHeader path="/katalog" tagline="katering rumahan · pre-order H-2" />
+      <SiteHeader path="/katalog" tagline="katering rumahan" />
       <main className="katalog">
         <div className="katalog-head">
           <div>

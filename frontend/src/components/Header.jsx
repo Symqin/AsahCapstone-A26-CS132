@@ -3,13 +3,21 @@ import { useCart } from '../store/cart.jsx';
 import { useChat } from '../store/chat.jsx';
 import StepBar from './StepBar.jsx';
 
-export function Brand({ tagline }) {
+// taglineShort: versi pendek untuk HP supaya header tetap satu baris.
+export function Brand({ tagline, taglineShort }) {
   return (
     <Link to="/" className="brand" aria-label="Dee Kitchen, ke beranda">
       <img src="/images/logo-mark.png" alt="" width="46" height="46" />
       <span className="brand-text">
         <span className="brand-name">Dee Kitchen</span>
-        {tagline ? <span className="brand-tagline">{tagline}</span> : null}
+        {tagline && taglineShort ? (
+          <>
+            <span className="brand-tagline only-desktop">{tagline}</span>
+            <span className="brand-tagline only-mobile">{taglineShort}</span>
+          </>
+        ) : tagline ? (
+          <span className="brand-tagline">{tagline}</span>
+        ) : null}
       </span>
     </Link>
   );
@@ -45,10 +53,10 @@ const NAV = [
   { label: 'Kontak', to: '/#kontak' },
 ];
 
-export function SiteHeader({ path, tagline }) {
+export function SiteHeader({ path, tagline, taglineShort }) {
   return (
     <header className="site-header">
-      <Brand tagline={tagline} />
+      <Brand tagline={tagline} taglineShort={taglineShort} />
       <nav className="site-nav" aria-label="Navigasi utama">
         {NAV.map((item) => (
           <a
