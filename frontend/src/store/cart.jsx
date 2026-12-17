@@ -33,17 +33,26 @@ export function CartProvider({ children }) {
   useEffect(() => {
     if (status !== 'ready') return;
     const removed = [];
+    let hilang = 0;
     const valid = items.flatMap((item) => {
       const menu = bySlug[item.slug];
-      if (!menu || menu.available === false) {
-        removed.push(menu?.name ?? item.slug);
+      if (!menu) {
+        hilang += 1;
+        return [];
+      }
+      if (menu.available === false) {
+        removed.push(menu.name);
         return [];
       }
       return [{ ...item, quantity: normalizeQty(item.quantity, menu) }];
     });
     const changed = valid.length !== items.length || valid.some((item, i) => item.quantity !== items[i].quantity);
     if (changed) dispatch({ type: 'replace', items: valid });
-    if (removed.length) setNotice(`${removed.join(', ')} sedang tidak tersedia dan dihapus dari keranjang.`);
+    // Menu yang sudah dihapus pemilik tidak punya nama lagi; jangan tampilkan slug mentah.
+    const pesan = [];
+    if (removed.length) pesan.push(`${removed.join(', ')} sedang tidak tersedia`);
+    if (hilang) pesan.push(`${hilang} menu sudah tidak ada di katalog`);
+    if (pesan.length) setNotice(`${pesan.join('; ')}, jadi dihapus dari keranjang.`);
   }, [status, bySlug]);
 
   const value = useMemo(() => {
