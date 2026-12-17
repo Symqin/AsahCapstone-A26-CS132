@@ -65,9 +65,9 @@ class TumpengOpsionalTest(unittest.TestCase):
         self.assertEqual(dict(items(rec))["tumpeng-mini"], 1)
 
     def test_jumlah_utama_ikut_aturan_keranjang(self):
-        # jumlah = tamu, tanpa kelipatan 5 (docs/CLAUDE.md 7.3)
+        # minimum >= 20 naik per kelipatan 5 (docs/CLAUDE.md 7.3)
         _, rec = recommend("buat 41 orang", MENUS)
-        self.assertEqual(dict(items(rec))["nasi-box-ayam-bakar"], 41)
+        self.assertEqual(dict(items(rec))["nasi-box-ayam-bakar"], 45)
 
     def test_kategori_lain_tidak_dipilih(self):
         _, rec = recommend("buat 40 orang", MENUS)
@@ -181,3 +181,65 @@ class PenjelasanMinimumTest(unittest.TestCase):
     def test_tamu_di_atas_minimum_tanpa_penjelasan(self):
         text, _ = recommend("Buat 40 orang", MENUS)
         self.assertNotIn("minimum", text)
+
+
+KUNING = M("nasi-box-nasi-kuning", "Nasi Box Nasi Kuning", "box", 35000)
+BENTO = M("rice-bowl-bento", "Rice Bowl Bento", "bowl", 15000)
+KATSU = M("nasi-box-katsu", "Nasi Box Katsu", "box", 20000)
+KATALOG = MENUS + [KUNING, BENTO, KATSU]
+
+
+class JenisAcaraTest(unittest.TestCase):
+    """Aturan dari transaksi_dummy_2025_cleaned_v2 (status Selesai), lihat recommend.py."""
+
+    def test_parse_event(self):
+        from app.recommend import parse_event
+        self.assertEqual(parse_event("Arisan 40 orang")[0], "arisan")
+        self.assertEqual(parse_event("ultah anak 30 orang")[0], "ulang_tahun")
+        self.assertEqual(parse_event("Jum'at berkah 50 orang")[0], "jumat_berkah")
+        self.assertEqual(parse_event("Rapat kantor 20 orang")[0], "rapat_kantor")
+        self.assertIsNone(parse_event("50 orang"))
+
+    def test_jenis_acara_disebut_di_balasan(self):
+        text, _ = recommend("Arisan 40 orang", KATALOG)
+        self.assertIn("Untuk arisan 40 orang", text)
+
+    def test_arisan_nasi_kuning(self):
+        _, rec = recommend("Arisan 40 orang", KATALOG)
+        self.assertEqual(items(rec), [("nasi-box-nasi-kuning", 40)])
+
+    def test_arisan_tawarkan_tumpeng_tanpa_masuk_keranjang(self):
+        text, rec = recommend("Arisan 40 orang", KATALOG)
+        self.assertNotIn("tumpeng-mini", dict(items(rec)))
+        self.assertIn("Untuk arisan sering juga ditambah Tumpeng Mini", text)
+
+    def test_jumat_berkah_rice_bowl_bento(self):
+        _, rec = recommend("Jum'at berkah 50 orang", KATALOG)
+        self.assertEqual(items(rec), [("rice-bowl-bento", 50)])
+
+    def test_rapat_kantor_katsu(self):
+        _, rec = recommend("Rapat kantor 60 orang", KATALOG)
+        self.assertEqual(items(rec), [("nasi-box-katsu", 60)])
+
+    def test_menu_favorit_tidak_tersedia_pakai_berikutnya(self):
+        habis = dict(BENTO, available=False)
+        _, rec = recommend("Jum'at berkah 50 orang", MENUS + [KUNING, habis, KATSU])
+        _, rec_d = recommend("50 orang", MENUS + [KUNING, habis, KATSU])
+        self.assertEqual(items(rec), items(rec_d))  # kembali ke pilihan default
+
+    def test_syukuran_tetap_default(self):
+        _, rec_s = recommend("Syukuran 40 orang", KATALOG)
+        _, rec_d = recommend("40 orang", KATALOG)
+        self.assertEqual(items(rec_s), items(rec_d))
+
+    def test_budget_tetap_menang(self):
+        _, rec = recommend("Arisan 40 orang budget 1 juta", KATALOG)
+        self.assertLessEqual(rec["estimatedTotal"], 1_000_000)
+
+    def test_tumpeng_diminta_tetap_masuk(self):
+        _, rec = recommend("Arisan 40 orang, tumpeng 2", KATALOG)
+        self.assertEqual(dict(items(rec))["tumpeng-mini"], 2)
+
+    def test_tanpa_jenis_acara_teks_lama(self):
+        text, _ = recommend("50 orang", MENUS)
+        self.assertTrue(text.startswith("Untuk 50 orang,"))
