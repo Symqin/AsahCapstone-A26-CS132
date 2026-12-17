@@ -7,7 +7,7 @@ const liwet = { slug: 'nasi-liwet-solo', minimumOrder: 20, available: true };
 const ayam = { slug: 'nasi-box-ayam-bakar', minimumOrder: 20, available: true };
 const habis = { slug: 'tumpeng-mini', minimumOrder: 20, available: false };
 
-test('addMany memasukkan usulan Dee Bot dengan minimum dan kelipatan 5', () => {
+test('addMany memasukkan usulan Dee Bot dengan minimum', () => {
   const items = reducer([{ slug: 'nasi-liwet-solo', quantity: 30 }], {
     type: 'addMany',
     entries: [
@@ -22,9 +22,9 @@ test('addMany memasukkan usulan Dee Bot dengan minimum dan kelipatan 5', () => {
   ]);
 });
 
-test('addMany membulatkan jumlah ganjil ke kelipatan 5 berikutnya', () => {
+test('addMany memakai jumlah dari Dee Bot apa adanya bila di atas minimum', () => {
   assert.deepEqual(reducer([], { type: 'addMany', entries: [{ menu: liwet, quantity: 23 }] }), [
-    { slug: 'nasi-liwet-solo', quantity: 25 },
+    { slug: 'nasi-liwet-solo', quantity: 23 },
   ]);
 });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { normalizeQty, stepOf } from '../lib/cart.js';
+import { nextDown, nextUp, normalizeQty } from '../lib/cart.js';
 import { formatRupiah } from '../lib/format.js';
+import { useScrollLock } from '../lib/scrollLock.js';
 import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useCart } from '../store/cart.jsx';
 import { useChat } from '../store/chat.jsx';
@@ -44,7 +45,6 @@ function UsulanKeranjang({ items, preselect, onDone }) {
     <div className="bot-reco">
       {rows.map(({ menu }) => {
         const { qty, picked: isPicked } = state[menu.slug];
-        const step = stepOf(menu);
         return (
           <div key={menu.slug} className={`bot-reco-item${isPicked ? ' is-picked' : ''}`}>
             {rows.length > 1 ? (
@@ -70,8 +70,9 @@ function UsulanKeranjang({ items, preselect, onDone }) {
                   variant="light"
                   value={qty}
                   label={menu.name}
-                  onInc={() => update(menu.slug, { qty: qty + step, picked: true })}
-                  onDec={() => update(menu.slug, { qty: Math.max(menu.minimumOrder, qty - step) })}
+                  onInc={() => update(menu.slug, { qty: nextUp(qty, menu), picked: true })}
+                  onDec={() => update(menu.slug, { qty: Math.max(menu.minimumOrder, nextDown(qty, menu)) })}
+                  onSet={(quantity) => update(menu.slug, { qty: normalizeQty(quantity, menu), picked: true })}
                 />
               ) : null}
             </div>
@@ -95,6 +96,8 @@ export default function ChatPanel() {
   const chat = useChat();
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  // Di desktop Dee Bot hanya panel kecil (halaman tetap bisa digulir); di HP layar penuh.
+  useScrollLock(chat.open && window.matchMedia('(max-width: 900px)').matches);
 
   useEffect(() => {
     if (!chat.open) return undefined;
@@ -137,7 +140,7 @@ export default function ChatPanel() {
                 />
               ) : null}
               {msg.action?.type === 'contact_owner' ? (
-                <a className="btn btn-outline btn-sm" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-whatsapp btn-sm" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">
                   Hubungi pemilik di WhatsApp
                 </a>
               ) : null}

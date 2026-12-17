@@ -167,8 +167,8 @@ describe('parseUpdateMenu', () => {
 describe('pemetaan kolom database', () => {
   it('mengubah camelCase API ke kolom snake_case', () => {
     assert.deepEqual(
-      toMenuRow({ name: 'Nama Baru', priceUnit: 'pcs', minimumOrder: 1, imageUrl: null, isPopular: true }),
-      { name: 'Nama Baru', unit: 'pcs', min_qty: 1, image_url: null, is_popular: true },
+      toMenuRow({ name: 'Nama Baru', priceUnit: 'porsi', minimumOrder: 1, imageUrl: null, isPopular: true }),
+      { name: 'Nama Baru', unit: 'porsi', min_qty: 1, image_url: null, is_popular: true },
     );
   });
 

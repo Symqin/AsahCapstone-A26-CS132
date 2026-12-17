@@ -20,6 +20,7 @@ import {
   validateMenuForm,
 } from '../lib/adminMenuForm.js';
 import { formatRupiah } from '../lib/format.js';
+import { useScrollLock } from '../lib/scrollLock.js';
 import { useAdminAuth } from '../store/adminAuth.jsx';
 
 const ERROR_MESSAGES = {
@@ -74,6 +75,7 @@ function Star({ active, label, onClick, disabled }) {
 }
 
 function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error }) {
+  useScrollLock(true);
   const [values, setValues] = useState(() => toMenuFormValues(menu));
   const [slugEdited, setSlugEdited] = useState(false);
   const [errors, setErrors] = useState({});
@@ -173,9 +175,6 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
 
             {mode === 'edit' ? (
               <>
-              <div className="admin-readonly">
-                <span>Kode menu: {menu.slug} · kode tidak bisa diubah</span>
-              </div>
               <Field
                 id="admin-name"
                 label="Nama menu"
@@ -234,36 +233,19 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
               <div className="admin-area-price">
               <Field
                 id="admin-price"
-                label="Harga (Rp)"
+                label="Harga per porsi (Rp)"
                 inputMode="numeric"
                 value={values.price}
                 onChange={update('price')}
                 error={errors.price}
               />
               </div>
-              <div className="field admin-area-unit">
-                <span className="admin-field-label">Satuan</span>
-                <div className="admin-segment" role="group" aria-label="Satuan harga">
-                  {['porsi', 'pcs'].map((unit) => (
-                    <button
-                      key={unit}
-                      type="button"
-                      className={values.priceUnit === unit ? 'is-active' : ''}
-                      aria-pressed={values.priceUnit === unit}
-                      onClick={() => setValues((current) => ({ ...current, priceUnit: unit }))}
-                    >
-                      {unit}
-                    </button>
-                  ))}
-                </div>
-                {errors.priceUnit ? <p className="field-error" role="alert">{errors.priceUnit}</p> : null}
-              </div>
               <div className="admin-area-min">
             <Field
               id="admin-minimum"
               label="Minimal pesan"
               inputMode="numeric"
-              hint="Pelanggan menambah per kelipatan 5 untuk minimal 20."
+              hint="Pelanggan bisa memesan berapa pun mulai dari angka ini."
               value={values.minimumOrder}
               onChange={update('minimumOrder')}
               error={errors.minimumOrder}
@@ -332,6 +314,7 @@ function MenuPanel({ mode, menu, onClose, onSave, onRequestDelete, saving, error
 }
 
 function ConfirmDelete({ menu, onClose, onHide, onDelete, busy, error }) {
+  useScrollLock(true);
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape' && !busy) onClose();

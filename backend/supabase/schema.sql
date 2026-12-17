@@ -8,7 +8,7 @@ create table if not exists public.menus (
     check (category in ('box', 'tumpeng', 'liwet', 'bowl', 'lain')),
   price integer not null check (price >= 1),
   min_qty integer not null default 1 check (min_qty >= 1),
-  unit text not null check (unit in ('porsi', 'pcs')),
+  unit text not null default 'porsi' check (unit = 'porsi'),
   description text not null check (char_length(description) <= 160),
   image_url text, -- Public URL of the corresponding file in Supabase Storage.
   is_available boolean not null default true,
@@ -18,6 +18,10 @@ create table if not exists public.menus (
 );
 
 alter table public.menus drop column if exists lead_time_hours;
+update public.menus set unit = 'porsi' where unit <> 'porsi';
+alter table public.menus alter column unit set default 'porsi';
+alter table public.menus drop constraint if exists menus_unit_check;
+alter table public.menus add constraint menus_unit_check check (unit = 'porsi');
 
 create or replace function public.set_menu_updated_at()
 returns trigger

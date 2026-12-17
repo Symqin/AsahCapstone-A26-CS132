@@ -65,9 +65,9 @@ class TumpengOpsionalTest(unittest.TestCase):
         self.assertEqual(dict(items(rec))["tumpeng-mini"], 1)
 
     def test_jumlah_utama_ikut_aturan_keranjang(self):
-        # minimum >= 20 naik per kelipatan 5 (docs/CLAUDE.md 7.3)
+        # jumlah = tamu, tanpa kelipatan 5 (docs/CLAUDE.md 7.3)
         _, rec = recommend("buat 41 orang", MENUS)
-        self.assertEqual(dict(items(rec))["nasi-box-ayam-bakar"], 45)
+        self.assertEqual(dict(items(rec))["nasi-box-ayam-bakar"], 41)
 
     def test_kategori_lain_tidak_dipilih(self):
         _, rec = recommend("buat 40 orang", MENUS)

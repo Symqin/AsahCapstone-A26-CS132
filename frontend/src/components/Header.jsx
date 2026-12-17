@@ -41,6 +41,7 @@ const NAV = [
   { label: 'Menu', to: '/katalog' },
   { label: 'Cerita Dapur', to: '/#cerita-dapur' },
   { label: 'Cara Pesan', to: '/#cara-pesan' },
+  { label: 'FAQ', to: '/#faq' },
   { label: 'Kontak', to: '/#kontak' },
 ];
 

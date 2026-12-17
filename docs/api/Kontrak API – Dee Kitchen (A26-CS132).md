@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 versi 1.2.0. Jika ada perbedaan, `openapi.yaml` adalah sumber kebenaran.
 
-> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint chat, riwayat chat, dan admin (fitur tambahan) sudah berjalan sesuai kontrak ini; endpoint pesanan (`whatsapp-link`) masih stub 503.
+> **Status dokumen:** ini adalah kontrak target yang disepakati untuk API, bukan bukti bahwa semua endpoint sudah berjalan. Backend dapat membaca katalog dari Supabase setelah environment dan tabel `menus` dikonfigurasi; health tetap merespons walau database belum terhubung. Endpoint chat, riwayat chat, pesanan (`whatsapp-link`), dan admin (fitur tambahan) sudah berjalan sesuai kontrak ini.
 
 ## Konvensi umum
 
@@ -132,7 +132,7 @@ Mengembalikan `{ "data": <Menu> }`. Jika slug tidak ditemukan, respons `404 MENU
 | `category` | string | Wajib: `box`, `tumpeng`, `liwet`, `bowl`, atau `lain`. |
 | `description` | string | Wajib, maksimal 160 karakter. |
 | `price` | integer | Wajib, harga per unit dalam rupiah; minimal 1. |
-| `priceUnit` | string | Wajib: `porsi` atau `pcs`. |
+| `priceUnit` | string | Selalu `porsi` (satu-satunya satuan). |
 | `minimumOrder` | integer | Wajib, minimal 1. |
 | `imageUrl` | URL atau `null` | URL gambar menu. |
 | `available` | boolean | Jika `false`, menu tidak bisa ditambahkan ke keranjang. |
@@ -174,10 +174,11 @@ Validasi pesanan:
 
 1. `items` berisi 1–20 item dan tidak boleh ada slug duplikat.
 2. Setiap slug harus ada dan tersedia. Harga dari frontend diabaikan.
-3. `quantity` harus memenuhi `minimumOrder`; jika `minimumOrder` ≥ 20, jumlah harus kelipatan 5.
+3. `quantity` harus memenuhi `minimumOrder`; di atas itu jumlah bebas (tidak harus kelipatan 5).
 4. Nomor WhatsApp dibersihkan menjadi angka, minimal 9 digit; awalan `0` diubah menjadi `62`.
 5. `eventDate` paling cepat H+2 menurut WIB. Aturan ini sama untuk semua menu; tidak ada waktu persiapan khusus per menu.
-6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field.
+6. Semua pelanggaran validasi dikembalikan sekaligus sebagai `422 VALIDATION_ERROR` dengan detail per field. Menu yang tidak ada (`404 MENU_NOT_FOUND`) atau tidak tersedia (`409 MENU_UNAVAILABLE`) dicek lebih dulu dan menghentikan proses.
+7. Batas 20 request per menit per IP (`429 RATE_LIMITED`). Jika `WA_NUMBER` belum diatur atau katalog tidak bisa dibaca, respons `503 SERVICE_UNAVAILABLE`.
 
 #### Batas setiap field request
 
@@ -187,7 +188,7 @@ Validasi pesanan:
 | `customerPhone` | Ya | String, maksimal 20 karakter | Setelah karakter selain angka dibuang, harus ada minimal 9 digit; awalan `0` diubah menjadi `62`. |
 | `items` | Ya | Array, 1–20 item | Slug tidak boleh duplikat; setiap menu harus ada dan tersedia. |
 | `items[].slug` | Ya | String `Slug`, maksimal 60 karakter | Format huruf kecil/angka dipisahkan tanda hubung. |
-| `items[].quantity` | Ya | Integer, minimal 1 | Minimal `minimumOrder` menu; kelipatan 5 jika minimum menu ≥ 20. |
+| `items[].quantity` | Ya | Integer, minimal 1 | Minimal `minimumOrder` menu; di atas itu bebas. |
 | `eventDate` | Ya | String tanggal `YYYY-MM-DD` | Paling cepat H+2 WIB. |
 | `eventTime` | Ya | String `HH:mm` | Format 24 jam dari `00:00` sampai `23:59`, menurut WIB. |
 | `fulfillment` | Ya | `pickup` atau `delivery` | Menentukan cara pesanan diterima pelanggan. |
@@ -304,7 +305,7 @@ Respons `200`:
 }
 ```
 
-`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "add_to_cart", "items": [{ "slug", "quantity" }] }`, atau `{ "type": "contact_owner" }`. `add_to_cart` berisi usulan isi keranjang (maks 6 menu, jumlah sudah mengikuti minimum dan kelipatan 5); frontend mengambil nama, harga, dan foto dari katalog dan hanya menambahkannya ke keranjang setelah pelanggan mengeklik. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
+`messageId` adalah ID baris jawaban assistant yang tersimpan. `action` bernilai `null`, `{ "type": "add_to_cart", "items": [{ "slug", "quantity" }] }`, atau `{ "type": "contact_owner" }`. `add_to_cart` berisi usulan isi keranjang (maks 6 menu, jumlah minimal sesuai minimum order); frontend mengambil nama, harga, dan foto dari katalog dan hanya menambahkannya ke keranjang setelah pelanggan mengeklik. `recommendation` bernilai `null` untuk pesan biasa. Pada rekomendasi, `guests` dan `budget` dapat bernilai `null` jika tidak diketahui; harga dan total dihitung oleh kode dari katalog, bukan dibuat oleh LLM.
 
 
 Contoh jawaban biasa (tanpa rekomendasi):
@@ -491,7 +492,7 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 | `category` | Ya | Enum kategori | `box`, `tumpeng`, `liwet`, `bowl`, atau `lain`. |
 | `description` | Ya | String, 1-160 karakter | Deskripsi menu. Tidak boleh kosong. |
 | `price` | Ya | Integer ≥ 1 | Rupiah per unit. |
-| `priceUnit` | Ya | `porsi` atau `pcs` | Satuan harga. |
+| `priceUnit` | Ya | `porsi` | Satuan harga; hanya `porsi` yang diterima. |
 | `minimumOrder` | Ya | Integer ≥ 1 | Pesanan minimum. |
 | `imageUrl` | Tidak | URI atau `null` | URL foto menu. |
 | `available` | Tidak | Boolean | Default `true`. |
@@ -500,7 +501,7 @@ Contoh response `201` mengembalikan objek menu yang dibuat di dalam `data`. Fiel
 
 `PATCH /api/v1/menus/{slug}` memakai `MenuUpdate`. Minimal satu field harus dikirim. Field yang diterima hanya `name`, `category`, `description`, `price`, `priceUnit`, `minimumOrder`, `imageUrl`, `available`, `isPopular`, dan `sortOrder`; hanya `slug` yang tetap. Field tambahan ditolak.
 
-Rincian field PATCH: `name` (string 1-60 karakter), `category` (kategori statis), `description` (string 1-160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (`porsi` atau `pcs`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
+Rincian field PATCH: `name` (string 1-60 karakter), `category` (kategori statis), `description` (string 1-160 karakter), `price` (integer minimal 1 rupiah), `priceUnit` (hanya `porsi`), `minimumOrder` (integer minimal 1), `imageUrl` (URL atau `null`), `available` (boolean), `isPopular` (boolean), dan `sortOrder` (integer). Schema menolak body kosong dan properti tambahan. Sukses mengembalikan `200` dengan `{ "data": <Menu> }`.
 
 `POST /api/v1/admin/uploads` menerima multipart field `file`, JPG/PNG/WebP maksimal 2 MB, lalu mengembalikan public `imageUrl` dari bucket `menu-images`.
 

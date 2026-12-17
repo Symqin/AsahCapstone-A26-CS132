@@ -144,7 +144,7 @@ pytest
 
 ## 5. Data menu dan Supabase
 
-Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** (arahan pemilik, Desember 2026); 20 menjadi default menu baru, dan pemilik tetap bisa mengubahnya per menu lewat admin. Menu dan foto mengikuti `slug` berikut:
+Data harga pada katalog adalah contoh dari capstone; pemilik mengonfirmasi harga akhir. Minimum order **semua menu 20 porsi** (arahan pemilik, Desember 2026); 20 menjadi default menu baru, dan pemilik tetap bisa mengubahnya per menu lewat admin. Satuan semua menu **porsi**; pilihan `pcs` dihapus dan database hanya menerima `porsi`. Menu dan foto mengikuti `slug` berikut:
 
 | slug | Nama | Kategori | Harga | Minimum | Satuan |
 |---|---|---|---:|---:|---|
@@ -228,7 +228,7 @@ Aturan visual:
 | Komponen | Varian / props | Catatan |
 |---|---|---|
 | `Button` | `variant: primary \| outline \| whatsapp \| dark`, `fullWidth` | primary = oranye, satu per area |
-| `Stepper` | `variant: dark \| light`, `value`, `onInc`, `onDec`, `step` | dark di kartu menu, light di keranjang |
+| `Stepper` | `variant: dark \| light`, `value`, `onInc`, `onDec`, `onSet` | dark di kartu menu, light di keranjang; angka di tengah bisa diketik |
 | `MenuCard` | `menu`, `qty` | qty 0 → `+ Tambah`; qty > 0 → Stepper dark + border hijau |
 | `CartRow` | `item` | foto 56px, nama, subtotal, stepper light, link Hapus |
 | `Field` | `label`, `error`, `hint` | error: border oranye-tua + pesan di bawah, `aria-describedby` |
@@ -240,7 +240,7 @@ Aturan visual:
 ### 7.3 Aturan keranjang (wajib persis)
 
 - `+ Tambah` langsung memasukkan **jumlah minimum** menu (saat ini 20 untuk semua menu). Tidak ada modal.
-- Kelipatan stepper: **5** untuk menu dengan minimum ≥ 20 (saat ini semua menu), **1** bila kelak ada menu dengan minimum < 20. Ambil dari `minimumOrder`, jangan hardcode.
+- Jumlah **bebas di atas minimum** (21, 33, dan seterusnya boleh). Angka bisa diketik langsung di stepper; angka di bawah minimum otomatis naik ke minimum. Tombol +/− hanya jalan pintas: loncat **5** untuk minimum ≥ 20 (saat ini semua menu), **1** bila minimum < 20, dan merapat ke kelipatan terdekat (23 → 25 atau 20). Ambil dari `minimumOrder`, jangan hardcode. (Diputuskan 17 Des 2026; sebelumnya wajib kelipatan 5.)
 - `−` yang membuat jumlah di bawah minimum **menghapus** item. Keranjang tidak boleh berisi item di bawah minimum.
 - Keranjang disimpan di `localStorage` (`dk_cart_v1`), divalidasi ulang dengan data menu terbaru saat halaman dibuka (menu yang `available=false` dibuang + beri tahu pengguna).
 - Detail acara diisi **sekali** untuk semua menu.
@@ -377,7 +377,7 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 ## 11. Konvensi kerja
 
 - Branch: `feat/…`, `fix/…`, `docs/…`; satu PR satu fitur; jangan push langsung ke `main`.
-- Commit: bahasa Indonesia singkat, mis. `feat(keranjang): stepper kelipatan 5`.
+- Commit: bahasa Indonesia singkat, mis. `feat(keranjang): jumlah bisa diketik`.
 - JavaScript: ESM, fungsi kecil, tanpa TypeScript kecuali tim sepakat. Python: format dengan `black`, tipe di signature FastAPI.
 - Teks UI dalam bahasa Indonesia sehari-hari; istilah teknis yang lazim tetap bahasa Inggris.
 - Jangan menambah library besar (UI kit, state manager) tanpa diskusi; tokens + komponen sendiri sudah cukup. Catatan: side quest worksheet memberi nilai tambah untuk CSS framework/UI component, Axios, dan schema validation (mis. Joi/zod). Keputusan mengambilnya dibahas tim dulu.

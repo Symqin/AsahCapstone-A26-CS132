@@ -574,6 +574,7 @@
 }
 
 .admin-drawer-body {
+  overscroll-behavior: contain;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -637,25 +638,6 @@
 
 .admin-photo-actions .admin-hint {
   max-width: 230px;
-}
-
-.admin-readonly {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  background: var(--cream);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-}
-
-.admin-readonly strong {
-  font-size: 15px;
-}
-
-.admin-readonly span {
-  color: var(--muted);
-  font-size: 12.5px;
 }
 
 .admin-field-label {
@@ -767,18 +749,12 @@
 .admin-price-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-areas:
-    'price unit'
-    'min min';
+  grid-template-areas: 'price min';
   gap: 16px;
 }
 
 .admin-area-price {
   grid-area: price;
-}
-
-.admin-area-unit {
-  grid-area: unit;
 }
 
 .admin-area-min {
@@ -1000,9 +976,6 @@
   }
 
   .admin-price-grid {
-    grid-template-areas:
-      'price price'
-      'min unit';
     gap: 14px 12px;
   }
 

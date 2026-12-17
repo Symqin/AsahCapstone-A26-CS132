@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatRupiah } from '../lib/format.js';
 import { navigate } from '../lib/router.jsx';
+import { useScrollLock } from '../lib/scrollLock.js';
 import { useCart } from '../store/cart.jsx';
 import { useChat } from '../store/chat.jsx';
 import Button from './Button.jsx';
@@ -10,6 +11,7 @@ export default function CartPanel() {
   const cart = useCart();
   const chat = useChat();
   const panelRef = useRef(null);
+  useScrollLock(cart.panelOpen);
 
   useEffect(() => {
     if (!cart.panelOpen) return undefined;
@@ -79,7 +81,7 @@ export default function CartPanel() {
         )}
 
         <p className="cart-note">
-          Semua menu minimal 20 porsi, tambah per 5 porsi. Ongkir dan total akhir dikonfirmasi pemilik.
+          Semua menu minimal 20 porsi; jumlah bisa diketik langsung. Ongkir dan total akhir dikonfirmasi pemilik.
         </p>
         <button
           type="button"

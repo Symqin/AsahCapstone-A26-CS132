@@ -74,9 +74,9 @@ Browser -> wa.me untuk mengirim pesanan ke pemilik
 - Harga pesanan/rekomendasi harus dihitung server dari katalog; abaikan harga
   yang dikirim klien. Form pesanan tidak disimpan dan pembayaran tidak diproses.
 - Menu memakai slug unik. Kategori: `box`, `tumpeng`, `liwet`, `bowl`, `lain`;
-  satuan: `porsi` atau `pcs` (saat ini semua menu `porsi`, minimum 20).
+  satuan: hanya `porsi` (dikunci di database dan admin); minimum default 20.
 - Pesanan target: 1-20 item tanpa slug duplikat; menu harus tersedia; jumlah
-  memenuhi minimum dan kelipatan 5 jika minimum >= 20; tanggal minimal H+2 WIB
+  memenuhi minimum (di atas itu bebas, tanpa kelipatan); tanggal minimal H+2 WIB
   (sama untuk semua menu, tanpa waktu persiapan khusus); alamat wajib untuk delivery.
 
 ## Dee Bot
@@ -130,9 +130,10 @@ Tujuh intent yang disepakati:
   komponen yang telah ditentukan; jangan mengganti foto menu dengan foto stok.
 - Pertahankan design tokens yang ditetapkan. Hindari gradien, glassmorphism,
   emoji pada UI, dan warna di luar palet.
-- Keranjang disimpan sebagai `dk_cart_v1`; tambah langsung sejumlah minimum,
-  step 5 untuk minimum >= 20 (saat ini semua menu minimum 20) dan step 1 bila
-  minimum < 20. Turun di bawah minimum menghapus item. Validasi ulang ketersediaan saat data katalog dimuat.
+- Keranjang disimpan sebagai `dk_cart_v1`; tambah langsung sejumlah minimum.
+  Jumlah bebas di atas minimum dan bisa diketik; tombol +/− loncat 5 untuk
+  minimum >= 20 (saat ini semua menu) dan 1 bila minimum < 20. Turun di bawah
+  minimum lewat tombol − menghapus item. Validasi ulang ketersediaan saat data katalog dimuat.
 - Validasi pesanan mencakup nama, nomor WhatsApp, tanggal H+2 WIB, jam, dan alamat
   bila delivery. Hindari `toISOString()` untuk menentukan tanggal lokal WIB.
 - Aksesibilitas: elemen semantik, label form terhubung, pesan error diumumkan,
@@ -163,7 +164,8 @@ mengambil keputusan implementasi:
   environment lokal aktual, jangan meminta atau menampilkan secret.
 - `backend/supabase/seed.sql` berisi sembilan menu awal dengan deskripsi dari aset tim; foto sudah di bucket `menu-images`.
   Test backend (`npm test`) berjalan tanpa Supabase.
-- `POST /api/v1/orders/whatsapp-link` masih stub 503 (FE memakai pesan fallback dari browser).
+- `POST /api/v1/orders/whatsapp-link` aktif: validasi pesanan, harga dihitung ulang dari katalog,
+  pesan dan `whatsappUrl` disusun server (`WA_NUMBER`). Bila 503/jaringan gagal, FE memakai pesan dari browser.
 - `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif (memanggil
   FastAPI, menyimpan riwayat, `add_to_cart`); diuji end-to-end secara lokal.
 - Frontend React sudah mengikuti Figma; FastAPI, classifier intent (TF-IDF + LogReg),
@@ -172,7 +174,7 @@ mengambil keputusan implementasi:
   di mesin atau saat build deploy.
 - Admin sederhana sudah tersedia: login pemilik (`/admin`), kelola menu (`/admin/menu`),
   CRUD menu, dan unggah foto ke bucket `menu-images` lewat backend.
-- Belum ada: deploy online dan endpoint `whatsapp-link`.
+- Belum ada: deploy online.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

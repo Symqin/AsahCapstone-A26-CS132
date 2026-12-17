@@ -86,9 +86,13 @@ test('validasi create menandai semua isian salah', () => {
     'minimumOrder',
     'name',
     'price',
-    'priceUnit',
     'slug',
   ]);
+});
+
+test('satuan selalu porsi walau nilai lama berbeda', () => {
+  const { payload } = validateMenuForm({ ...VALUES, priceUnit: 'pcs' }, { mode: 'create' });
+  assert.equal(payload.priceUnit, 'porsi');
 });
 
 test('validasi edit mengirim name dan category tetapi tidak mengirim slug', () => {

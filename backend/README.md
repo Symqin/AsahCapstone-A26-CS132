@@ -60,7 +60,7 @@ Database Postgres hanya menyimpan teks chat (maksimal 500 karakter per pesan) da
 | `PATCH` | `/api/v1/menus/{slug}` | Aktif (admin); ubah sebagian. Slug dan nama tetap; kategori bisa dipindah ke kategori statis lain. |
 | `DELETE` | `/api/v1/menus/{slug}` | Aktif (admin); hapus permanen (204). |
 | `POST` | `/api/v1/admin/uploads` | Aktif (admin); unggah foto JPG/PNG/WebP maks 2 MB ke bucket `menu-images`. |
-| `POST` | `/api/v1/orders/whatsapp-link` | Stub 503; validasi dan generator WhatsApp belum dibuat (FE memakai pesan dari browser). |
+| `POST` | `/api/v1/orders/whatsapp-link` | Aktif; validasi pesanan, harga dari katalog, pesan + `whatsappUrl` (butuh `WA_NUMBER`). 404/409/422, rate limit 20 request/menit/IP. Pesanan tidak disimpan. |
 | `POST` | `/api/v1/chat` | Aktif jika Supabase dan FastAPI tersedia. Rate limit 20 request/menit/IP. |
 | `GET` | `/api/v1/chat/{sessionId}/messages` | Aktif; default 20, maksimum 50 pesan. Rate limit 60 request/menit/IP. |
 

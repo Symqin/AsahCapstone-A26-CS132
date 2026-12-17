@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useState } f
 import { normalizeQty, reducer } from '../lib/cart.js';
 import { useMenus } from './menus.jsx';
 
-export { stepOf } from '../lib/cart.js';
+export { stepOf, nextUp, nextDown } from '../lib/cart.js';
 
 const STORAGE_KEY = 'dk_cart_v1';
 const CartContext = createContext(null);
@@ -33,17 +33,26 @@ export function CartProvider({ children }) {
   useEffect(() => {
     if (status !== 'ready') return;
     const removed = [];
+    let hilang = 0;
     const valid = items.flatMap((item) => {
       const menu = bySlug[item.slug];
-      if (!menu || menu.available === false) {
-        removed.push(menu?.name ?? item.slug);
+      if (!menu) {
+        hilang += 1;
+        return [];
+      }
+      if (menu.available === false) {
+        removed.push(menu.name);
         return [];
       }
       return [{ ...item, quantity: normalizeQty(item.quantity, menu) }];
     });
     const changed = valid.length !== items.length || valid.some((item, i) => item.quantity !== items[i].quantity);
     if (changed) dispatch({ type: 'replace', items: valid });
-    if (removed.length) setNotice(`${removed.join(', ')} sedang tidak tersedia dan dihapus dari keranjang.`);
+    // Menu yang sudah dihapus pemilik tidak punya nama lagi; jangan tampilkan slug mentah.
+    const pesan = [];
+    if (removed.length) pesan.push(`${removed.join(', ')} sedang tidak tersedia`);
+    if (hilang) pesan.push(`${hilang} menu sudah tidak ada di katalog`);
+    if (pesan.length) setNotice(`${pesan.join('; ')}, jadi dihapus dari keranjang.`);
   }, [status, bySlug]);
 
   const value = useMemo(() => {
@@ -76,6 +85,7 @@ export function CartProvider({ children }) {
       addMany: (entries) => dispatch({ type: 'addMany', entries }),
       inc: (menu) => dispatch({ type: 'inc', menu }),
       dec: (menu) => dispatch({ type: 'dec', menu }),
+      set: (menu, quantity) => dispatch({ type: 'set', menu, quantity }),
       remove: (slug) => dispatch({ type: 'remove', slug }),
       clear: () => dispatch({ type: 'clear' }),
       panelOpen,

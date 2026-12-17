@@ -2,7 +2,7 @@ import { ApiError } from './ApiError.js';
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const CATEGORIES = new Set(['box', 'tumpeng', 'liwet', 'bowl', 'lain']);
-export const UNITS = new Set(['porsi', 'pcs']);
+export const UNITS = new Set(['porsi']);
 
 const CREATE_FIELDS = [
   'slug',
@@ -114,7 +114,7 @@ function checkPrice(value, details) {
 
 function checkUnit(value, details) {
   if (typeof value !== 'string' || !UNITS.has(value)) {
-    details.push({ field: 'priceUnit', message: 'Satuan harus porsi atau pcs.' });
+    details.push({ field: 'priceUnit', message: 'Satuan hanya porsi.' });
     return null;
   }
   return value;
