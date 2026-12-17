@@ -492,7 +492,8 @@ em { font-style: italic; font-weight: 400; color: var(--orange); }
   .reco-row .btn { flex: 1 1 100%; }
   .section { padding-top: 56px; padding-bottom: 48px; }
   .favorit-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
-  .favorit-grid > * { flex: 0 0 78%; scroll-snap-align: start; }
+  /* height: auto supaya kartu ikut stretch dan semua kartu favorit sama tinggi. */
+  .favorit-grid > * { flex: 0 0 78%; height: auto; scroll-snap-align: start; }
   .cerita { padding-top: 56px; padding-bottom: 56px; gap: 32px; }
   .angka div { padding: 0 16px; }
   .angka dt { font-size: 36px; }
@@ -510,14 +511,11 @@ em { font-style: italic; font-weight: 400; color: var(--orange); }
   .only-desktop { display: none; }
   .only-mobile { display: inline; }
   .katalog .section-aside { max-width: none; }
-  /* Kartu menu HP: foto kiri, isi kanan; semua kartu setinggi sama dan tombol selebar isi kartu. */
-  .menu-grid .menu-card { flex-direction: row; min-height: 222px; }
+  /* Kartu menu HP: foto kiri, isi kanan; deskripsi tampil utuh, tombol selebar isi kartu. */
+  .menu-grid .menu-card { flex-direction: row; min-height: 240px; }
   .menu-grid .menu-card-photo { width: 112px; height: auto; align-self: stretch; }
   .menu-grid .menu-card-body { min-width: 0; padding: 14px; gap: 6px; }
-  .menu-grid .menu-card h3,
-  .menu-grid .menu-card-desc {
-    flex: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
+  .menu-grid .menu-card-desc { flex: none; }
   .menu-grid .menu-card h3 { font-size: 18px; }
   .menu-grid .menu-card-foot {
     margin-top: auto; flex-direction: column; align-items: stretch; gap: 8px; border-top: 0; padding-top: 4px;
