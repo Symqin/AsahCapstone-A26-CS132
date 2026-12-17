@@ -5,7 +5,7 @@ import { FlowHeader } from '../components/Header.jsx';
 import { createWhatsAppLink } from '../lib/api.js';
 import { formatRupiah, localISODate } from '../lib/format.js';
 import { navigate } from '../lib/router.jsx';
-import { errorDariApi, tanggalMinimal, validasiDetailAcara } from '../lib/validation.js';
+import { errorDariApi, gabungError, tanggalMinimal, validasiDetailAcara } from '../lib/validation.js';
 import { susunPesan, waUrl } from '../lib/whatsapp.js';
 import { useCart } from '../store/cart.jsx';
 import { useMenus } from '../store/menus.jsx';
@@ -53,7 +53,7 @@ export default function DetailAcara() {
   }, [status, cart.count, sending]);
 
   const today = localISODate();
-  const errors = useMemo(() => ({ ...validasiDetailAcara(form, today), ...apiErrors }), [form, today, apiErrors]);
+  const errors = useMemo(() => gabungError(validasiDetailAcara(form, today), apiErrors), [form, today, apiErrors]);
   const valid = Object.keys(validasiDetailAcara(form, today)).length === 0;
   const errorOf = (key) => (showAll || touched[key] ? errors[key] : undefined);
   const pesan = susunPesan({ lines: cart.lines, total: cart.total, form });
@@ -61,7 +61,12 @@ export default function DetailAcara() {
   const update = (key) => (event) => {
     const value = event.target.value;
     setForm((prev) => ({ ...prev, [key]: value }));
-    setApiErrors((prev) => ({ ...prev, [key]: undefined }));
+    setApiErrors((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
   const blur = (key) => () => setTouched((prev) => ({ ...prev, [key]: true }));
 

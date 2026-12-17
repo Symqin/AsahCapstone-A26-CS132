@@ -24,6 +24,14 @@ export function validasiDetailAcara(form, today = localISODate()) {
   return errors;
 }
 
+// Gabung error lokal dengan error dari server. Error server yang sudah dibersihkan
+// (undefined/kosong) tidak boleh menimpa error lokal pada kolom yang sama.
+export function gabungError(lokal, dariApi = {}) {
+  const hasil = { ...lokal };
+  for (const [key, pesan] of Object.entries(dariApi)) if (pesan) hasil[key] = pesan;
+  return hasil;
+}
+
 export function errorDariApi(details = []) {
   const errors = {};
   for (const detail of details) {
