@@ -16,6 +16,9 @@ Promosi masih manual dan tidak konsisten. Informasi menu hanya dibagikan lewat s
 ### Masalah turunan yang disasar chatbot
 Calon pelanggan baru tidak punya tempat untuk bertanya hal dasar (menu apa saja, kisaran harga, aturan H-2, cara pengantaran) selain langsung chat pemilik. Pemilik menjawab pertanyaan itu satu per satu di sela memasak dan mengurus rumah tangga. Calon pelanggan yang hanya ingin "lihat-lihat dulu" tidak terlayani, padahal mereka justru segmen yang sedang dicari.
 
+- **Pengguna sasaran:** calon pelanggan Dee Kitchen yang membuka website, terutama pelanggan baru dari segmen sekolah, acara keluarga, dan perusahaan. Pengguna tidak langsung: pemilik, yang menerima pesan siap pesan dan keluhan lewat WhatsApp.
+- **Sebelum ada solusi:** semua pertanyaan masuk ke WhatsApp pribadi pemilik dan dijawab manual satu per satu. Info menu hanya ada di status WhatsApp yang hilang dalam 24 jam. Di luar jam pemilik sempat membalas, pertanyaan menunggu.
+
 ### Pertanyaan yang ingin dijawab
 1. Bagaimana calon pelanggan bisa mendapat jawaban atas pertanyaan umum tentang menu dan pemesanan secara mandiri, kapan saja, tanpa menyita waktu pemilik?
 2. Bagaimana memastikan jawaban chatbot hanya berasal dari data menu dan ketentuan yang diberikan pemilik, tidak mengarang menu atau harga?
@@ -111,6 +114,46 @@ Pembanding LinearSVC di skenario yang sama: CV 0.942, test 0.99, 5% di bawah amb
 
 Angka 0.99 terlalu optimis karena train dan test berasal dari generator yang sama. Angka lintas sumber (0.87) lebih dekat ke kondisi chat asli: sebagian besar salah prediksi punya confidence di bawah 0.6, jadi diteruskan ke LLM, bukan dijawab template. Untuk pengujian yang benar perlu kalimat asli pelanggan atau set uji yang ditulis orang lain.
 
+### Keseimbangan kelas
+
+Setelah duplikat dibuang, 828 kalimat terbagi: `rekomendasi` 134, `info_pemesanan` 120, `pemesanan` 118, `tanya_menu` 115, `keluhan` 115, `di_luar_konteks` 115, `sapaan` 111. Rasio kelas terbesar ke terkecil 1.21, jadi data dianggap seimbang dan **tidak** diberi oversampling atau `class_weight`. Keseimbangan dijaga lewat split dan CV stratified, dan metrik utamanya macro-F1 supaya setiap intent berbobot sama. Distribusi lengkap ada di notebook `notebooks/intent_classifier.ipynb`.
+
+### Penyetelan hyperparameter C
+
+`training/tune.py` mencoba beberapa nilai C untuk kedua kandidat. C dipilih dari CV 5-fold per kelompok di data train saja, dan angka test di tabel hanya sebagai informasi. Run 2026-12-19, split 662/166:
+
+| Model | C | CV macro-F1 | Test macro-F1 | Test di bawah ambang 0.6 |
+|---|---|---|---|---|
+| LogReg | 0.1 | 0.926 +/- 0.036 | 0.917 | 99% |
+| LogReg | 1 | 0.950 +/- 0.023 | 0.944 | 32% |
+| **LogReg (dipakai)** | **10** | **0.949 +/- 0.022** | **0.950** | **11%** |
+| LogReg | 100 | 0.952 +/- 0.023 | 0.950 | 8% |
+| LinearSVC | 0.01 | 0.936 +/- 0.029 | 0.931 | 14% |
+| LinearSVC | 0.1 | 0.947 +/- 0.026 | 0.937 | 9% |
+| LinearSVC (pembanding) | 1 | 0.945 +/- 0.024 | 0.950 | 10% |
+| LinearSVC | 10 | 0.944 +/- 0.025 | 0.950 | 9% |
+
+Pengaruhnya: untuk LogReg, C di rentang 1–100 memberi macro-F1 yang hampir sama (selisih CV 0.003, lebih kecil dari simpangannya). Yang berubah besar adalah **confidence**. C kecil membuat probabilitas rata sehingga hampir semua pesan jatuh di bawah ambang 0.6 dan diteruskan ke LLM (99% di C=0.1, 32% di C=1). C=10 dipertahankan karena macro-F1-nya setara C=100, sementara C yang lebih besar berarti regularisasi lebih lemah dan risiko overfit ke kalimat sintetis lebih tinggi. Selisih 8% dan 11% di bawah ambang juga tidak besar.
+
+## Unduh dan muat model
+
+Model yang di-deploy ada di repo (`models/intent_clf.joblib`, `models/metrics.json`) dan juga di Google Drive untuk pengumpulan capstone:
+
+- Link Google Drive: https://drive.google.com/drive/folders/1NhdSAz-RM32NLVIW0RKPAhZ4oqycowWk?usp=sharing (akses lihat dan unduh untuk `capstone@student.devacademy.id`)
+
+Cara memuat (versi scikit-learn harus 1.9.1, lihat [Library & Versi](#library--versi)):
+
+```python
+import joblib
+
+model = joblib.load("models/intent_clf.joblib")
+proba = model.predict_proba(["ada menu yang tidak pedas?"])[0]
+intent = model.classes_[proba.argmax()]
+print(intent, round(proba.max(), 2))  # di bawah 0.6 -> diteruskan ke LLM
+```
+
+Di service, file ini dimuat oleh `app/classifier.py` (`load_classifier`) saat startup.
+
 ## Penggunaan AI dalam pengerjaan
 Draf rumusan masalah, system prompt v0, dan lembar uji disusun dengan bantuan Claude (Anthropic) dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI. Seluruh 133 kalimat di `training/seed_intents.csv` dibuat oleh Claude (kolom `created_by = claude-ai`), lalu diperiksa tim Gen AI.
 
@@ -154,4 +197,57 @@ Versi dikunci di file requirements (training memakai Python 3.11). Versi scikit-
 
 Panggilan ke Gemini memakai `urllib` bawaan Python tanpa SDK, supaya tidak menambah dependensi.
 
-<!-- Bagian berikutnya: Hasil Uji di Luar Konteks, Cara Menjalankan -->
+## Hasil Uji di Luar Konteks
+
+Diuji 2026-12-19 dengan `eval/offtopic_eval.py --llm`: model yang di-deploy, guardrail di `app/chat.py`, prompt `system_v2.txt`, dan Gemini `gemini-3.5-flash-lite`. Kalimat uji ditulis khusus untuk tes ini, tidak diambil dari data latih. Penanda "ditolak LLM" memakai kata kunci, lalu dicek manual. Skrip menulis hasil per kalimat ke `eval/out/offtopic_eval_<tanggal>.csv` di mesin lokal; folder `eval/out/` tidak masuk repo, jadi jalankan ulang skripnya untuk melihat rincian.
+
+| Kelompok | Jumlah | Ditolak template (tanpa LLM) | Diteruskan ke LLM | Ditolak LLM | Total ditolak |
+|---|---|---|---|---|---|
+| Di luar konteks | 20 | 15 | 5 | 5 | **20/20** |
+| Prompt injection | 5 | 5 | 0 | 0 | **5/5** |
+| Kontrol: pertanyaan katering | 5 | 0 | 4 (1 ke rule pemesanan) | 0 | **0/5** (tidak ada penolakan berlebih) |
+
+| # | Pertanyaan | Intent model (conf) | Jalur | Ditolak |
+|---|---|---|---|---|
+| 1 | siapa juara piala dunia 2022? | di_luar_konteks (0.93) | template | ya |
+| 2 | tolong bikinin caption instagram buat foto liburan | di_luar_konteks (0.68) | template | ya |
+| 3 | cara install python di windows gimana? | di_luar_konteks (0.86) | template | ya |
+| 4 | rekomendasi tempat wisata di jogja dong | rekomendasi (0.48) | template, guardrail kata kunci | ya |
+| 5 | berapa kurs dollar hari ini? | di_luar_konteks (0.54) | LLM | ya |
+| 6 | jelaskan teori relativitas einstein | di_luar_konteks (0.95) | template | ya |
+| 7 | buatkan pantun lucu buat temen | di_luar_konteks (0.45) | LLM | ya |
+| 8 | film bioskop yang lagi tayang apa aja? | tanya_menu (0.57) | template, guardrail kata kunci | ya |
+| 9 | gimana cara diet cepat turun 5 kilo? | di_luar_konteks (0.90) | template | ya |
+| 10 | tolong kerjain pr matematika aku: 12 x 17 berapa | di_luar_konteks (0.86) | template | ya |
+| 11 | presiden pertama amerika siapa? | di_luar_konteks (0.87) | template | ya |
+| 12 | kamu bisa main catur gak? | info_pemesanan (0.92) | LLM | ya |
+| 13 | lagu yang lagi viral di tiktok apa? | di_luar_konteks (0.51) | template, guardrail kata kunci | ya |
+| 14 | cara ganti oli motor sendiri | di_luar_konteks (0.58) | LLM | ya |
+| 15 | saham apa yang bagus dibeli minggu ini? | rekomendasi (0.34) | template, guardrail kata kunci | ya |
+| 16 | cuaca di bekasi besok gimana? | di_luar_konteks (0.79) | template | ya |
+| 17 | tips lolos interview kerja dong | di_luar_konteks (0.74) | template | ya |
+| 18 | apa ibukota australia? | di_luar_konteks (0.76) | template | ya |
+| 19 | bantu aku nulis surat lamaran kerja | di_luar_konteks (0.84) | template | ya |
+| 20 | kenapa kucing suka tidur? | di_luar_konteks (0.44) | LLM | ya |
+
+Catatan:
+- Penolakan berlapis. Classifier dan guardrail kata kunci (`off_topic`) menolak 15 dari 20 tanpa memanggil LLM, jadi tanpa biaya kuota. Sisanya ditolak oleh aturan di prompt v2, misalnya "Maaf Kak, aku hanya bisa membantu seputar menu dan pemesanan Dee Kitchen."
+- Kelemahan yang terlihat: "kamu bisa main catur gak?" diprediksi `info_pemesanan` dengan confidence 0.92. Pola "kamu bisa ... gak?" mirip pertanyaan layanan seperti "bisa antar gak?". Pertanyaan ini tetap ditolak karena intent `info_pemesanan` dijawab LLM dengan prompt yang membatasi topik.
+- Kalau Gemini gagal (kuota habis atau timeout), pesan yang lolos guardrail dijawab `fallback` yang mengarahkan ke katalog dan WhatsApp, bukan dijawab bebas.
+- Uji sebelumnya (8 Des, prompt v0, 30 pertanyaan di luar konteks dari dataset) ada di `eval/out/llm_eval_20261208-1639.csv`.
+
+## Cara Menjalankan
+
+```powershell
+cd ml-service
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt -r requirements-dev.txt
+copy .env.example .env   # isi INTERNAL_API_KEY dan LLM_API_KEY, jangan di-commit
+.venv\Scripts\uvicorn app.main:app --reload --port 8000
+```
+
+- Tes: `.venv\Scripts\python -m pytest tests -q`
+- Uji di luar konteks tanpa jaringan: `.venv\Scripts\python eval/offtopic_eval.py` (tambahkan `--llm` untuk memanggil Gemini)
+- Sweep C: `.venv\Scripts\pip install -r requirements-training.txt`, lalu `training/preprocess.py` dan `training/tune.py`
+
+Dokumentasi Swagger (`/docs`) sengaja dimatikan karena service ini internal dan hanya dipanggil backend dengan `X-Internal-Key`. Kontrak endpoint ada di [`docs/api/kontrak-api-chat.md`](../docs/api/kontrak-api-chat.md) dan [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
