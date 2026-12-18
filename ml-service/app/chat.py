@@ -240,7 +240,10 @@ _OFF_TOPIC = re.compile(
 # Tempat ("hotel", "kampus") dan "hp" sengaja tidak masuk: muncul di pertanyaan antar/kontak.
 _CATERING = re.compile(
     r"\b(makan|makanan|menu|paket|nasi|box|tumpeng|liwet|bowl|katering|catering|lauk|porsi|"
-    r"acara|pesta|hajatan|konsumsi|snack|kue|pesan|order|antar|kirim|ongkir|harga|bayar|dp)\b", re.I)
+    r"acara|pesta|hajatan|konsumsi|snack|kue|ongkir|harga|dp)\b"
+    # Kata kerja dicocokkan tanpa batas kata supaya imbuhan ikut: diantar, antarkan, dikirim,
+    # mengirim, pesanan, dibayar ("bisa diantar ke kota wisata" bukan off-topic).
+    r"|antar|kirim|ngirim|pesan|order|bayar", re.I)
 
 
 def off_topic(message: str, menus: Sequence[Mapping]) -> bool:

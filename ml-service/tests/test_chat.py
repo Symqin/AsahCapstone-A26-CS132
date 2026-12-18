@@ -426,7 +426,8 @@ class GuardrailOutputTest(unittest.TestCase):
                 self.assertNotIn(text, out["reply"])
 
     def test_rekomendasi_non_makanan_ditolak_tanpa_llm(self):
-        for msg in ["rekomendasi film horor dong", "saran lagu buat galau", "rekomendasi game seru"]:
+        for msg in ["rekomendasi film horor dong", "saran lagu buat galau", "rekomendasi game seru",
+                    "rekomendasi tempat wisata di solo"]:
             with self.subTest(msg=msg):
                 r = FakeRouter()
                 out = service("rekomendasi", conf=0.8, router=r).reply(msg, [], MENUS)
@@ -438,6 +439,9 @@ class GuardrailOutputTest(unittest.TestCase):
     def test_pertanyaan_katering_tidak_dianggap_off_topic(self):
         for msg in ["rekomendasi menu buat nonton film bareng 20 orang",
                     "bisa antar ke hotel?", "minta nomor hp buat pesan",
+                    "bisa diantar ke kota wisata", "bisa dikirim ke tempat wisata?",
+                    "antarkan ke lokasi wisata ya", "mengirim ke daerah wisata bisa?",
+                    "pesanan buat acara wisata kantor",
                     "acara launching buku, enaknya paket apa?"]:
             with self.subTest(msg=msg):
                 out = service("rekomendasi", conf=0.8, router=FakeRouter()).reply(msg, [], MENUS)
