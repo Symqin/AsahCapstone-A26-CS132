@@ -35,7 +35,7 @@ from .classifier import THRESHOLD, Prediction
 from .llm import AllProvidersFailed, LLMRouter
 from .privacy import mask_pii
 from .order import match_order, normalize_qty, order_reply
-from .recommend import parse_group, parse_guests, recommend, rupiah
+from .recommend import parse_event, parse_group, parse_guests, recommend, rupiah
 
 log = logging.getLogger("dee.chat")
 
@@ -212,9 +212,48 @@ def follow_up_order(message: str, history: Sequence[Mapping],
     return None
 
 
+# ---------- guardrail output dan topik ----------
+
+# Nominal rupiah di jawaban LLM: "Rp15.000", "Rp 15,000", "15 ribu", "15rb", "15k".
+_RP = re.compile(r"\brp\.?\s?(\d{1,3}(?:[.,]\d{3})+|\d+)(?![\d.,]*\s?(?:rb|ribu|k|jt|juta)\b)", re.I)
+_RIBU = re.compile(r"\b(?:rp\.?\s?)?(\d{1,4})\s?(?:rb|ribu|k)\b", re.I)
+
+
+def prices_in(text: str) -> set[int]:
+    found = {int(re.sub(r"[.,]", "", m.group(1))) for m in _RP.finditer(text)}
+    found |= {int(m.group(1)) * 1000 for m in _RIBU.finditer(text)}
+    return found
+
+
+def unknown_prices(text: str, menus: Sequence[Mapping]) -> set[int]:
+    """Nominal di jawaban yang bukan harga satuan menu mana pun di katalog. Prompt melarang
+    menghitung total, jadi angka lain berarti harga karangan (aturan 1 dan 3 prompt)."""
+    return prices_in(text) - {int(m["price"]) for m in menus}
+
+
+# "rekomendasi film horor" terbaca intent rekomendasi oleh classifier (uji E2E 17 Des).
+# Topik non-katering yang jelas, hanya dipakai kalau pesan tidak punya sinyal katering.
+_OFF_TOPIC = re.compile(
+    r"\b(film|movie|drakor|drama|series|anime|lagu|musik|band|buku|novel|komik|game|gim|"
+    r"wisata|liburan|laptop|skincare|baju|sepatu|saham|crypto|kripto|"
+    r"jurusan|pacar|nama bayi)\b", re.I)
+# Tempat ("hotel", "kampus") dan "hp" sengaja tidak masuk: muncul di pertanyaan antar/kontak.
+_CATERING = re.compile(
+    r"\b(makan|makanan|menu|paket|nasi|box|tumpeng|liwet|bowl|katering|catering|lauk|porsi|"
+    r"acara|pesta|hajatan|konsumsi|snack|kue|pesan|order|antar|kirim|ongkir|harga|bayar|dp)\b", re.I)
+
+
+def off_topic(message: str, menus: Sequence[Mapping]) -> bool:
+    if not _OFF_TOPIC.search(message) or _CATERING.search(message):
+        return False
+    return not (parse_guests(message) or parse_group(message) or parse_event(message)
+                or match_order(message, menus)["match"] != "none")
+
+
 def fallback_reply(intent: str, menus: Sequence[Mapping]) -> str:
     if intent == "tanya_menu":
-        names = [clean_name(m["name"]) for m in menus if m.get("available")][:5]
+        # Semua menu tersedia (dulu dipotong 5, pelanggan mengira menu lain tidak ada).
+        names = [clean_name(m["name"]) for m in menus if m.get("available")]
         if names:
             return fit_reply("Maaf Kak, aku belum bisa menjawab itu sekarang. Menu yang tersedia saat ini: "
                              + ", ".join(names) + ". Detail harga ada di katalog, dan harga akhir "
@@ -252,6 +291,10 @@ class ChatService:
         if follow:
             rule = "pemesanan"
             log.info("rule_from_history predicted=%s conf=%.2f", intent, conf)
+        elif intent != "keluhan" and off_topic(message, menus):
+            log.info("off_topic predicted=%s conf=%.2f", intent, conf)
+            route, text, rule = "template", TEMPLATES["di_luar_konteks"], None
+            intent = "di_luar_konteks"
         elif conf >= THRESHOLD and intent in TEMPLATES:
             route, text = "template", TEMPLATES[intent]
             action = ACTIONS.get(intent)
@@ -305,4 +348,9 @@ class ChatService:
         except AllProvidersFailed as e:
             log.warning("llm_fallback intent=%s errors=%s", intent, e.errors)
             return "fallback", fallback_reply(intent, menus), True
-        return "llm", clean_reply(res.text), False
+        text = clean_reply(res.text)
+        bad = unknown_prices(text, menus)
+        if bad:
+            log.warning("llm_price_mismatch intent=%s prices=%s", intent, sorted(bad))
+            return "fallback", fallback_reply(intent, menus), True
+        return "llm", text, False
