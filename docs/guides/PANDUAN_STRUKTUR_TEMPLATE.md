@@ -95,8 +95,8 @@ Area Data Science untuk menyiapkan contoh intent chatbot dan artefak hasil pengo
 |---|---|
 | [`data/README.md`](../../data/README.md) | Skema CSV, aturan sumber/privasi, deduplikasi, dan evaluasi dataset. |
 | `data/raw/` | Salinan sumber data yang diizinkan sebelum pembersihan. |
-| `data/processed/` | Data bersih yang diserahkan: `intents.csv` ke AE dan `menus_clean.csv` ke FS. |
-| `data/DATA_CARD.md` | Kamus data: isi kolom, sumber, cara pembuatan, dan keterbatasan. Dibuat saat data tersedia. |
+| `data/processed/` | Data bersih yang diserahkan: `intents.csv` ke AE, `menus_clean.csv` (rujukan menu; aplikasi memakai `backend/supabase/seed.sql`), dan data transaksi bersih. |
+| `notebooks/wrangling_and_visualization.ipynb` | Wrangling, kamus data transaksi, analisis pertanyaan bisnis, dan keterbatasan data (ringkasan di `data/README.md` dan `data/result.pdf`). |
 
 Target label: `sapaan`, `tanya_menu`, `info_pemesanan`, `pemesanan`, `keluhan`, `rekomendasi`, `di_luar_konteks`. Jangan memakai chat pribadi pelanggan tanpa izin dan anonimisasi.
 
@@ -122,6 +122,6 @@ Untuk Jupyter notebook Data Science, bukan untuk aplikasi produksi. Notebook dip
 ## Status scaffold
 
 - Health dan endpoint katalog Express sudah tersedia; katalog membutuhkan konfigurasi Supabase.
-- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, admin, dan endpoint `whatsapp-link` sudah berjalan; deploy belum.
+- Skema SQL menyiapkan tabel menu dan penyimpanan chat. Chat API, history API, layanan FastAPI, model intent, UI frontend, admin, dan endpoint `whatsapp-link` sudah berjalan dan sudah online sejak 17 Des 2026 (frontend dan backend di Vercel, ml-service di Render).
 - Jadwal pembersihan chat harian sudah aktif lewat pg_cron (`backend/supabase/cron.sql`).
 - PDF panduan ini merupakan hasil ekspor Markdown dan perlu diperbarui setiap kali sumber Markdown berubah.

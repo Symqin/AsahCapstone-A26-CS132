@@ -1,0 +1,28 @@
+{
+  "setelahBlur": [
+    "customerName",
+    "customerPhone"
+  ],
+  "tombol": {
+    "x": 970.40625,
+    "y": 615.859375,
+    "disabled": false,
+    "ariaDisabled": "true"
+  },
+  "invalid": [
+    "customerName",
+    "customerPhone",
+    "eventDate",
+    "eventTime",
+    "address"
+  ],
+  "pesan": [
+    "Isi nama pemesan, minimal 2 huruf.",
+    "Nomor WhatsApp minimal 9 digit.",
+    "Pilih tanggal acara.",
+    "Pilih jam acara.",
+    "Alamat wajib diisi kalau pesanan diantar."
+  ],
+  "waDibuka": false,
+  "path": "/detail-acara"
+}

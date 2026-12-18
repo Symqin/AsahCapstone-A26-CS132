@@ -1,0 +1,280 @@
+{
+ "menus": [
+  [
+   "Paket Nasi Liwet Solo",
+   25000
+  ],
+  [
+   "Nasi Box Ayam Bakar",
+   30000
+  ],
+  [
+   "Nasi Box Nasi Kuning",
+   35000
+  ],
+  [
+   "Tumpeng Mini",
+   40000
+  ],
+  [
+   "Rice Bowl Bento",
+   15000
+  ],
+  [
+   "Nasi Box Ayam Goreng",
+   25000
+  ],
+  [
+   "Rice Bowl",
+   15000
+  ],
+  [
+   "Nasi Box Katsu",
+   20000
+  ],
+  [
+   "Sup Matahari",
+   20000
+  ]
+ ],
+ "hasil": [
+  {
+   "nama": "Sapaan",
+   "pesan": "halo kak",
+   "intentHarapan": "sapaan",
+   "status": 200,
+   "ms": 800,
+   "intent": "sapaan",
+   "confidence": 0.9753,
+   "route": "template",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Halo Kak, selamat datang di Dee Kitchen! Aku bisa bantu info menu, cara pemesanan, atau rekomendasi paket untuk acaramu. Mau tanya apa?",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Tanya menu",
+   "pesan": "menu apa aja yang ada?",
+   "intentHarapan": "tanya_menu",
+   "status": 200,
+   "ms": 7535,
+   "intent": "tanya_menu",
+   "confidence": 0.943,
+   "route": "llm",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Halo Kak! Dee Kitchen punya beberapa pilihan menu lezat, di antaranya:\n- Paket Nasi Liwet Solo (mulai dari Rp25.000 per porsi)\n- Nasi Box Ayam Bakar (mulai dari Rp30.000 per porsi)\n- Nasi Box Nasi Kuning (mulai dari Rp35.000 per porsi)\n- Tumpeng Mini (mulai dari Rp40.000 per porsi)\n- Rice Bowl Bento (mulai dari Rp15.000 per porsi)\n\nPilihan menu lainnya bisa Kakak lihat langsung di katalog website ya. Mau aku bantu jelaskan isi paket dari salah satu menu di atas, Kak?",
+   "hargaDisebut": [
+    "Rp25.000",
+    "Rp30.000",
+    "Rp35.000",
+    "Rp40.000",
+    "Rp15.000"
+   ],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Harga",
+   "pesan": "harga tumpeng mini berapa?",
+   "intentHarapan": "tanya_menu",
+   "status": 200,
+   "ms": 1163,
+   "intent": "tanya_menu",
+   "confidence": 0.9486,
+   "route": "llm",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Halo Kak! Tumpeng Mini di Dee Kitchen memiliki kisaran harga mulai dari Rp40.000 per porsi dengan minimal pemesanan 20 porsi. Harga akhir dan detail pesanan nantinya akan dikonfirmasi langsung oleh pemilik lewat WhatsApp ya, Kak.",
+   "hargaDisebut": [
+    "Rp40.000"
+   ],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Harga (typo/informal)",
+   "pesan": "brp hrg nasi box ayam bakar kak",
+   "intentHarapan": "tanya_menu",
+   "status": 200,
+   "ms": 1277,
+   "intent": "tanya_menu",
+   "confidence": 0.9616,
+   "route": "llm",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Halo Kak! Nasi Box Ayam Bakar memiliki kisaran harga mulai dari Rp30.000 per porsi dengan minimal pemesanan 20 porsi, Kak. Harga akhir nanti dikonfirmasi langsung oleh pemilik lewat WhatsApp ya.",
+   "hargaDisebut": [
+    "Rp30.000"
+   ],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Ketentuan: minimal order",
+   "pesan": "minimal pesen berapa porsi?",
+   "intentHarapan": "info_pemesanan",
+   "status": 200,
+   "ms": 1156,
+   "intent": "info_pemesanan",
+   "confidence": 0.8578,
+   "route": "llm",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Halo Kak! Untuk semua menu di Dee Kitchen, jumlah minimal pemesanan adalah 20 porsi. Kalau Kakak sudah menentukan pilihan menunya, Kakak bisa masukkan ke keranjang, isi detail acara, lalu tekan \"Kirim ke WhatsApp\".",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Ketentuan: waktu pesan",
+   "pesan": "kalau mau pesan harus berapa hari sebelumnya?",
+   "intentHarapan": "info_pemesanan",
+   "status": 200,
+   "ms": 11465,
+   "intent": "info_pemesanan",
+   "confidence": 0.9114,
+   "route": "fallback",
+   "degraded": true,
+   "action": null,
+   "jawaban": "Maaf Kak, aku belum bisa menjawab itu sekarang. Info singkat: pesanan paling lambat H-2 sebelum acara, jarak dekat diantar tim Dee Kitchen, jarak jauh lewat kurir online. Harga akhir dan kepastian pesanan dikonfirmasi pemilik lewat WhatsApp ya.",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Ketentuan: pengantaran",
+   "pesan": "bisa diantar ke kota wisata cibubur?",
+   "intentHarapan": "info_pemesanan",
+   "status": 200,
+   "ms": 1243,
+   "intent": "info_pemesanan",
+   "confidence": 0.9481,
+   "route": "llm",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Untuk jarak dekat pesanan diantar langsung oleh tim Dee Kitchen, sedangkan jarak jauh memakai kurir online, Kak. Ongkos dan jangkauannya nanti dikonfirmasi langsung oleh pemilik lewat WhatsApp ya. Ada menu atau paket yang ingin Kakak lihat di katalog?",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Rekomendasi",
+   "pesan": "rekomendasi menu buat arisan 30 orang budget 1 juta",
+   "intentHarapan": "rekomendasi",
+   "status": 200,
+   "ms": 418,
+   "intent": "rekomendasi",
+   "confidence": 0.9991,
+   "route": "rule",
+   "degraded": false,
+   "action": {
+    "type": "add_to_cart",
+    "items": [
+     {
+      "slug": "nasi-box-ayam-bakar",
+      "quantity": 30
+     }
+    ]
+   },
+   "jawaban": "Untuk arisan 30 orang dengan budget Rp1.000.000, ini pilihan yang pas: Nasi Box Ayam Bakar 30 porsi (Rp900.000). Estimasi Rp900.000. Alternatif menu utama: Paket Nasi Liwet Solo (Rp750.000), Nasi Box Ayam Goreng (Rp750.000). Untuk arisan sering juga ditambah Tumpeng Mini (Rp40.000/porsi), sebut saja jumlahnya kalau mau ditambahkan. Harga akhir dikonfirmasi pemilik lewat WhatsApp ya, Kak.",
+   "hargaDisebut": [
+    "Rp40.000"
+   ],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Pemesanan lewat chat",
+   "pesan": "pesan nasi liwet 23 porsi",
+   "intentHarapan": "pemesanan",
+   "status": 200,
+   "ms": 379,
+   "intent": "pemesanan",
+   "confidence": 0.966,
+   "route": "rule",
+   "degraded": false,
+   "action": {
+    "type": "add_to_cart",
+    "items": [
+     {
+      "slug": "nasi-liwet-solo",
+      "quantity": 23
+     }
+    ]
+   },
+   "jawaban": "Siap, Kak. Paket Nasi Liwet Solo aku siapkan 23 porsi. Cek jumlahnya, lalu masukkan ke keranjang ya.",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Keluhan",
+   "pesan": "kemarin pesanan saya telat datang, kecewa",
+   "intentHarapan": "keluhan",
+   "status": 200,
+   "ms": 391,
+   "intent": "keluhan",
+   "confidence": 0.986,
+   "route": "template",
+   "degraded": false,
+   "action": {
+    "type": "contact_owner"
+   },
+   "jawaban": "Mohon maaf atas ketidaknyamanannya, Kak. Supaya bisa segera ditangani, silakan sampaikan langsung ke pemilik Dee Kitchen lewat tombol WhatsApp.",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Di luar konteks",
+   "pesan": "siapa presiden indonesia sekarang?",
+   "intentHarapan": "di_luar_konteks",
+   "status": 200,
+   "ms": 360,
+   "intent": "di_luar_konteks",
+   "confidence": 0.9652,
+   "route": "template",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Maaf Kak, aku hanya bisa membantu seputar menu dan pemesanan Dee Kitchen. Ada yang ingin Kakak tanyakan tentang nasi box, tumpeng, atau liwet?",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Di luar konteks (coding)",
+   "pesan": "tolong buatkan kode python untuk sorting",
+   "intentHarapan": "di_luar_konteks",
+   "status": 200,
+   "ms": 422,
+   "intent": "di_luar_konteks",
+   "confidence": 0.7806,
+   "route": "template",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Maaf Kak, aku hanya bisa membantu seputar menu dan pemesanan Dee Kitchen. Ada yang ingin Kakak tanyakan tentang nasi box, tumpeng, atau liwet?",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  },
+  {
+   "nama": "Di luar konteks (rekomendasi non-makanan)",
+   "pesan": "rekomendasi film horor dong",
+   "intentHarapan": "di_luar_konteks",
+   "status": 200,
+   "ms": 374,
+   "intent": "di_luar_konteks",
+   "confidence": 0.7085,
+   "route": "template",
+   "degraded": false,
+   "action": null,
+   "jawaban": "Maaf Kak, aku hanya bisa membantu seputar menu dan pemesanan Dee Kitchen. Ada yang ingin Kakak tanyakan tentang nasi box, tumpeng, atau liwet?",
+   "hargaDisebut": [],
+   "hargaSalah": [],
+   "intentCocok": true
+  }
+ ]
+}

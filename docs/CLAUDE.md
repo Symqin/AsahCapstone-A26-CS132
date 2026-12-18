@@ -84,7 +84,7 @@ dee-kitchen/
 │   ├── app/             main.py, route /v1/chat, /v1/intent, /health; prompt, LLM, guardrail, fallback FAQ
 │   ├── models/          model terpilih (+ label encoder / vectorizer)
 │   └── training/        preprocessing, pelatihan, perbandingan model, evaluasi
-├── data/              DS – raw/ (dummy berlabel jelas), processed/ (intents.csv, menus_clean.csv), DATA_CARD.md
+├── data/              DS – raw/ (dummy berlabel jelas), processed/ (intents.csv, menus_clean.csv, transaksi bersih), result.pdf
 ├── notebooks/         DS – data wrangling dan analisis pertanyaan bisnis
 └── docs/              kontrak API, panduan, hasil-uji.md dan panduan-pengguna.md (Minggu 4)
 ```
@@ -139,6 +139,20 @@ pytest
 | `LLM_API_KEY`, `LLM_API_KEY_BACKUP`, `LLM_MODEL`, `LLM_MODEL_BACKUP` | FastAPI | provider/model generatif; simpan hanya di environment layanan AI |
 | `LLM_TIMEOUT_MS` | FastAPI | batas waktu LLM; default `10000` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` | backend | hanya untuk halaman admin (tambahan) |
+| `FRONTEND_ORIGIN` | backend | origin yang diizinkan CORS; produksi `https://dee-kitchen.vercel.app`, lokal default `http://localhost:5173` |
+
+### Deploy (aktif sejak 17 Des 2026)
+
+| Bagian | URL | Hosting |
+|---|---|---|
+| Frontend | https://dee-kitchen.vercel.app | Vercel project `dee-kitchen`, root `frontend`, framework Vite; `frontend/vercel.json` me-rewrite semua route ke `index.html` |
+| Backend | https://dee-kitchen-api.vercel.app/api/v1 | Vercel project `dee-kitchen-api`, root `backend`, framework Express, region `sin1`; Vercel memakai `src/app.js` (export default app), `src/server.js` hanya untuk lokal |
+| ml-service | (URL Render, lihat env `ML_SERVICE_URL` backend) | Render, dikelola AE |
+
+- Merge ke `main` otomatis men-deploy frontend dan backend. Branch lain membuat deploy preview yang dikunci login Vercel dan ditolak CORS backend, jadi uji fitur di lokal atau setelah merge.
+- Env diisi di dashboard Vercel/Render. Secret (`SUPABASE_SECRET_KEY`, `JWT_SECRET`, `INTERNAL_API_KEY`) bertipe *Sensitive*. Env baru baru terbaca setelah redeploy.
+- `INTERNAL_API_KEY` harus sama persis di backend Vercel dan ml-service Render; ganti di kedua sisi sekaligus.
+- Rate limit di memori berlaku per instance Vercel, bukan global.
 
 ---
 
@@ -229,12 +243,12 @@ Aturan visual:
 |---|---|---|
 | `Button` | `variant: primary \| outline \| whatsapp \| dark`, `fullWidth` | primary = oranye, satu per area |
 | `Stepper` | `variant: dark \| light`, `value`, `onInc`, `onDec`, `onSet` | dark di kartu menu, light di keranjang; angka di tengah bisa diketik |
-| `MenuCard` | `menu`, `qty` | qty 0 → `+ Tambah`; qty > 0 → Stepper dark + border hijau |
+| `MenuCard` | `menu`, `qty` | qty 0 → `+ Tambah`; qty > 0 → Stepper dark + border hijau. Katalog HP (≤ 900px): foto 112px di kiri, judul dan deskripsi utuh (tanpa "…"), harga + minimum satu baris, tombol/stepper selebar isi kartu, semua kartu setinggi sama (min 240px) |
 | `CartRow` | `item` | foto 56px, nama, subtotal, stepper light, link Hapus |
 | `Field` | `label`, `error`, `hint` | error: border oranye-tua + pesan di bawah, `aria-describedby` |
 | `StepBar` | `current: 0..1` | Keranjang · Detail acara |
 | `CartBar` | desktop + mobile | bar melayang di bawah (jumlah item + estimasi total), muncul jika keranjang tidak kosong; membuka `CartPanel`; tidak menutupi tombol Dee Bot |
-| `CartPanel` | Keranjang | panel melayang kanan (desktop), bottom sheet / layar penuh (mobile); isi `CartRow` + tombol "Lanjut: detail acara" |
+| `CartPanel` | Keranjang | panel melayang kanan (desktop), bottom sheet / layar penuh (mobile); isi `CartRow` + tombol "Lanjut: detail acara". Selama panel/dialog terbuka, scroll halaman dikunci (`lib/scrollLock.js`); berlaku juga untuk Dee Bot layar penuh dan dialog admin |
 | `ChatPanel` | Dee Bot | panel kanan bawah (desktop), layar penuh (mobile) |
 
 ### 7.3 Aturan keranjang (wajib persis)
@@ -341,11 +355,11 @@ Rincian payload internal di `docs/api/kontrak-api-chat.md`; target response API 
 ## 9. Data Science (`data/`, `notebooks/`)
 
 - Rumuskan pertanyaan bisnis bersama tim (contoh: menu apa yang paling cocok per jenis acara, sebaran harga per porsi).
-- Data wrangling lengkap: gathering → assessing (kosong, duplikat, format, relevansi) → cleaning, dikerjakan di `notebooks/`. Dokumentasikan kamus data di `data/DATA_CARD.md`.
+- Data wrangling lengkap: gathering → assessing (kosong, duplikat, format, relevansi) → cleaning, dikerjakan di `notebooks/`. Kamus data didokumentasikan di notebook (`notebooks/wrangling_and_visualization.ipynb`, bagian Menyimpan Data Bersih) dan dirangkum di `data/README.md`.
 - Semua temuan dari data sintetis **ditandai ilustratif**, bukan klaim tentang bisnis nyata.
 - Serahkan ke `data/processed/` beserta cara pakainya:
   - `intents.csv` ke AE (format di `data/README.md`). Pelatihan dan perbandingan model dikerjakan AE, bukan DS.
-  - `menus_clean.csv` ke FS. Sementara data menu awal berada di `backend/supabase/seed.sql`; setelah `menus_clean.csv` diserahkan, `seed.sql` diperbarui dari file itu agar hanya ada satu sumber data menu.
+  - `menus_clean.csv`: data menu dari pemilik yang sudah dibersihkan, untuk analisis dan rujukan. Bukan sumber data aplikasi: aplikasi memakai `backend/supabase/seed.sql` (format database: `slug`, kategori, harga integer, minimum) dan perubahan berikutnya lewat halaman admin. Harga kedua file dicocokkan saat pengujian (TC-28).
 - Analisis pertanyaan bisnis disertai penjelasan proses dan temuan, lalu disajikan dalam bentuk yang mudah dipahami pemilik.
 
 ---

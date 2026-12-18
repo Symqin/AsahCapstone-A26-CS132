@@ -1,0 +1,38 @@
+Uji ulang TC-29 (18 Des 2026), commit main cdd4e6b
+Notebook: notebooks/wrangling_and_visualization.ipynb, dijalankan ulang dari awal
+Input   : data/raw/transaksi_dummy_2025.csv
+Output  : sama persis dengan data/processed/transaksi_dummy_2025_cleaned.csv (131 x 15)
+
+Ukuran data mentah: (151, 12)
+                          langkah  baris_setelah  baris_dihapus
+0                     Data mentah            151              0
+1            Hapus baris uji coba            148              3
+2        Hapus lead time < 2 hari            144              4
+3  Hapus metode pengiriman kosong            136              8
+4                  Hapus duplikat            131              5
+Total baris dihapus: 20 | baris awal 151 -> baris akhir 131
+                                                    hasil
+Tidak ada nilai kosong                              Lulus
+Tidak ada duplikat baris                            Lulus
+order_id + nama_menu unik                           Lulus
+Semua tanggal pada tahun 2025                       Lulus
+lead_time_hari >= 2 (aturan H-2)                    Lulus
+jumlah per baris antara 20 (minimum) dan 200 (m...  Lulus
+total pcs per hari <= 200 (kapasitas harian, se...  Lulus
+harga_satuan sesuai harga acuan menu                Lulus
+total_harga = harga_satuan x jumlah                 Lulus
+Segmen hanya 4 nilai baku                           Lulus
+Area hanya 2 nilai baku                             Lulus
+Metode hanya 3 nilai baku                           Lulus
+Status hanya 2 nilai baku                           Lulus
+Menu hanya 9 nilai baku                             Lulus
+Atribut pesanan konsisten (satu nilai per order...  Lulus
+                                 total_omzet_rp
+Jumlahkan total_harga                 111775000
+Jumlahkan harga_satuan x jumlah       111775000
+Jumlah per pesanan                    111775000
+Jumlah per menu                       111775000
+Jumlah per bulan                      111775000
+Jumlah per segmen                     111775000
+Rekonsiliasi lulus: total omzet dan total porsi konsisten di semua pengelompokan.
+Tersimpan: transaksi_dummy_2025_cleaned.csv | 131 baris x 15 kolom

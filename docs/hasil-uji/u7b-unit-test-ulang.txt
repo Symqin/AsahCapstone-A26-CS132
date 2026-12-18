@@ -1,0 +1,18 @@
+Uji ulang TC-30 (18 Des 2026), commit main 5118b3f (backend dan frontend tidak berubah sejak 80c246e)
+
+backend  (npm test):
+i tests 102
+i pass 102
+i fail 0
+
+frontend (npm test):
+i tests 43
+i pass 43
+i fail 0
+
+ml-service (pytest):
+173 passed, 1 warning, 51 subtests passed in 2.18s
+
+Test yang dulu gagal:
+tests/test_recommend.py::TumpengOpsionalTest::test_jumlah_utama_ikut_aturan_keranjang PASSED
+(sebelumnya FAILED: mengharapkan 45, kini memakai aturan jumlah bebas = 41)

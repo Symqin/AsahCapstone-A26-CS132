@@ -20,9 +20,23 @@ npm run build
 | `src/pages/` | Beranda, Katalog, DetailAcara, Terkirim, AdminMasuk (`/admin`), AdminMenu (`/admin/menu`) |
 | `src/components/` | Button, Stepper, MenuCard, CartRow, CartPanel, CartBar, ChatPanel (popup Dee Bot), Field, StepBar, Header, Footer, DeeBotButton |
 | `src/store/` | `menus.jsx` (katalog dari API), `cart.jsx` (keranjang `dk_cart_v1`), `chat.jsx` (popup dan riwayat Dee Bot), `adminAuth.jsx` (sesi admin) |
-| `src/lib/` | `api.js`, `adminApi.js`, `adminSession.js` (token admin di `sessionStorage`, kunci `dk_admin_session`), `adminMenuForm.js` (validasi form & filter tabel admin), `format.js`, `validation.js`, `whatsapp.js`, `cart.js` (aturan keranjang), `router.jsx` |
+| `src/lib/` | `api.js`, `adminApi.js`, `scrollLock.js` (kunci scroll saat panel terbuka), `adminSession.js` (token admin di `sessionStorage`, kunci `dk_admin_session`), `adminMenuForm.js` (validasi form & filter tabel admin), `format.js`, `validation.js`, `whatsapp.js`, `cart.js` (aturan keranjang), `router.jsx` |
 | `src/styles/` | `tokens.css` (token Figma), `global.css`, `admin.css` |
 | `public/images`, `public/icons` | Logo, foto dekoratif beranda, dan ikon dari Figma. Foto menu katalog tetap dari Supabase Storage. |
+
+## Deploy
+
+Online di https://dee-kitchen.vercel.app (Vercel project `dee-kitchen`, root `frontend`, framework Vite). Merge ke `main` langsung men-deploy ulang.
+
+- `vercel.json` me-rewrite semua path ke `index.html`, jadi `/katalog`, `/detail-acara`, dan `/admin` tidak 404 saat dibuka langsung atau di-refresh.
+- Env di Vercel: `VITE_API_BASE_URL=https://dee-kitchen-api.vercel.app/api/v1` dan `VITE_WA_NUMBER`. Nilai `VITE_` ditanam saat build, jadi setelah mengubahnya perlu redeploy.
+- Deploy preview dari branch selain `main` dikunci login Vercel dan ditolak CORS backend (hanya `FRONTEND_ORIGIN` produksi yang diizinkan), sehingga menu tidak tampil di preview. Uji di lokal atau setelah merge.
+
+## Catatan perilaku
+
+- Stepper: angka di tengah bisa diketik (simpan dengan Enter atau keluar kolom, Esc membatalkan). Angka di bawah minimum otomatis naik ke minimum; tombol +/− loncat 5 dan merapat ke kelipatan terdekat. Aturan di `src/lib/cart.js`.
+- Selama `CartPanel`, Dee Bot layar penuh (HP), atau dialog admin terbuka, scroll halaman dikunci lewat `src/lib/scrollLock.js` supaya halaman di belakang tidak ikut bergeser.
+- Kartu menu di HP (≤ 900px): foto kiri, deskripsi utuh, tombol/stepper selebar isi kartu, tinggi kartu seragam.
 
 Catatan: Detail acara memakai pesan dan tautan dari `POST /api/v1/orders/whatsapp-link`. Jika endpoint menjawab 503 atau jaringan gagal, pesan disusun di browser dari harga katalog terbaru (`lib/whatsapp.js`) agar pesanan tetap bisa dikirim.
 

@@ -53,7 +53,7 @@ alur inti stabil.
   orkestrasi template/rule/LLM. Browser tidak memanggilnya langsung.
   `ml-service/training/` berisi preprocessing model, pelatihan, dan perbandingan model.
 - `data/` dan `notebooks/` (DS): data wrangling, data bersih untuk tim lain
-  (`intents.csv` ke AE, `menus_clean.csv` ke FS), dan analisis pertanyaan bisnis.
+  (`intents.csv` ke AE, `menus_clean.csv` sebagai rujukan menu), dan analisis pertanyaan bisnis.
 
 ```text
 Browser -> Express -> Supabase (menus, chat_sessions, chat_messages)
@@ -149,8 +149,9 @@ Tujuh intent yang disepakati:
 - Dedup sebelum stratified split 80/20 dengan seed tetap. AE membandingkan TF-IDF +
   Logistic Regression dan TF-IDF + Linear SVM; laporkan accuracy, macro F1,
   confusion matrix dan performa per kelas. Tandai keterbatasan data kecil.
-- Data menu awal sementara ada di `backend/supabase/seed.sql`; setelah DS
-  menyerahkan `menus_clean.csv`, seed diperbarui dari file itu.
+- Sumber data menu aplikasi adalah `backend/supabase/seed.sql` (format database);
+  perubahan berikutnya lewat halaman admin. `menus_clean.csv` dari DS adalah data
+  menu pemilik yang sudah dibersihkan untuk analisis dan rujukan, bukan sumber seed.
 - Target sekitar 100 contoh per intent hanya heuristik, bukan jaminan mutu.
 
 ## Status Implementasi yang Diketahui
@@ -167,14 +168,22 @@ mengambil keputusan implementasi:
 - `POST /api/v1/orders/whatsapp-link` aktif: validasi pesanan, harga dihitung ulang dari katalog,
   pesan dan `whatsappUrl` disusun server (`WA_NUMBER`). Bila 503/jaringan gagal, FE memakai pesan dari browser.
 - `POST /api/v1/chat` dan `GET /api/v1/chat/{sessionId}/messages` aktif (memanggil
-  FastAPI, menyimpan riwayat, `add_to_cart`); diuji end-to-end secara lokal.
+  FastAPI, menyimpan riwayat, `add_to_cart`); diuji end-to-end lokal dan di produksi.
 - Frontend React sudah mengikuti Figma; FastAPI, classifier intent (TF-IDF + LogReg),
   dan `data/processed/intents.csv` sudah ada. File model `intent_clf.joblib` tidak
   di-commit, jadi perlu dilatih ulang (`training/preprocess.py` lalu `train.py`)
   di mesin atau saat build deploy.
 - Admin sederhana sudah tersedia: login pemilik (`/admin`), kelola menu (`/admin/menu`),
   CRUD menu, dan unggah foto ke bucket `menu-images` lewat backend.
-- Belum ada: deploy online.
+- Deploy online (17 Des 2026):
+  - Website `https://dee-kitchen.vercel.app` (Vercel, project `dee-kitchen`, root `frontend`;
+    `frontend/vercel.json` untuk rewrite SPA).
+  - API `https://dee-kitchen-api.vercel.app/api/v1` (Vercel Functions region `sin1`, project
+    `dee-kitchen-api`, root `backend`; entry `src/app.js`).
+  - ml-service di Render, dikelola AE (`ML_SERVICE_URL` di env backend Vercel).
+  - Merge ke `main` otomatis men-deploy frontend dan backend. Secret hanya di dashboard
+    hosting. Rate limit di memori tidak dibagi antar-instance Vercel, jadi batasnya
+    per instance, bukan global.
 - Dokumen kontrak adalah rancangan target; jangan menyimpulkan endpoint aktif
   hanya karena ada di OpenAPI.
 

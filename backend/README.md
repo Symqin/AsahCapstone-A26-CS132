@@ -12,12 +12,22 @@ npm run dev
 
 API lokal tersedia di `http://localhost:3000/api/v1`.
 
+## Deploy
+
+Produksi: https://dee-kitchen-api.vercel.app/api/v1 (Vercel project `dee-kitchen-api`, root `backend`, framework Express, Node 22, region `sin1`). Merge ke `main` langsung men-deploy ulang.
+
+- Vercel memakai `src/app.js` (export default app Express) sebagai fungsi; `src/server.js` dengan `app.listen` hanya untuk lokal, jadi `PORT` tidak dipakai di Vercel.
+- Env diisi di dashboard Vercel (Settings → Environment Variables). Secret bertipe *Sensitive*. Env baru baru terbaca setelah redeploy.
+- `FRONTEND_ORIGIN=https://dee-kitchen.vercel.app`; `ML_SERVICE_URL` menunjuk ml-service di Render (dikelola AE) dengan `INTERNAL_API_KEY` yang sama di kedua sisi.
+- Rate limit disimpan di memori per instance. Vercel bisa menjalankan beberapa instance sekaligus, jadi batas 20 request/menit/IP berlaku per instance, bukan global.
+- `GET /api/v1/health` selalu 200; cek isinya: `db: ok` dan `ml: ok`. Pengecekan ml memakai timeout 2 detik, jadi `ml: down` bisa muncul sesaat saat ml-service Render baru bangun.
+
 Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test tidak membutuhkan Supabase maupun FastAPI: environment database dikosongkan, dan route chat dites dengan store serta klien ML tiruan.
 
 ## Environment
 
 - `PORT` adalah port server lokal, default `3000`.
-- `FRONTEND_ORIGIN` adalah origin frontend yang diizinkan CORS, default `http://localhost:5173`. Isi dengan domain frontend saat deploy.
+- `FRONTEND_ORIGIN` adalah origin frontend yang diizinkan CORS, default `http://localhost:5173`. Di produksi `https://dee-kitchen.vercel.app`.
 - `WA_NUMBER` adalah nomor WhatsApp pemilik untuk menyusun `whatsappUrl`, format internasional tanpa `+`.
 - `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dipakai untuk membaca katalog publik dengan RLS.
 - `SUPABASE_SECRET_KEY` dipakai server untuk dua hal: akses tabel chat privat dan operasi tulis menu dari halaman admin (bypass RLS). Jangan kirim ke frontend, jangan beri awalan `VITE_`, dan jangan commit `.env`. Tanpa key ini, endpoint admin menjawab `503 SERVICE_UNAVAILABLE`.
@@ -26,7 +36,7 @@ Jalankan test dengan `npm test` (test runner bawaan Node, file di `test/`). Test
 - `ML_SERVICE_URL` menunjuk FastAPI internal; `INTERNAL_API_KEY` harus sama pada backend dan FastAPI serta dikirim lewat `X-Internal-Key`.
 - `ML_SERVICE_TIMEOUT_MS` membatasi waktu Express menunggu FastAPI. Credential provider LLM berada di environment FastAPI, bukan di Express.
 - `CHAT_SESSION_IDLE_HOURS` masa aktif sesi chat sejak pesan terakhir, default `24`. Retensi database tetap 30 hari.
-- `TRUST_PROXY` jumlah proxy di depan Express (default `1`, sesuai hosting seperti Render) supaya rate limit membaca IP asli pengunjung. Isi `0` kalau Express diakses langsung.
+- `TRUST_PROXY` jumlah proxy di depan Express (default `1`, sesuai hosting di belakang proxy seperti Vercel) supaya rate limit membaca IP asli pengunjung. Isi `0` kalau Express diakses langsung.
 
 ## Menyiapkan Supabase
 

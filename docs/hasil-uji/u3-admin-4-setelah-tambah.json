@@ -1,0 +1,39 @@
+{
+  "tahap": "4-setelah-tambah",
+  "kartuUji": {
+    "nama": "Menu Uji QA",
+    "harga": "Rp12.000 / porsi",
+    "jumlahKartu": 10
+  },
+  "jumlahKartu": 10,
+  "diApi": {
+    "slug": "menu-uji-qa",
+    "name": "Menu Uji QA",
+    "category": "lain",
+    "description": "Menu sementara untuk pengujian QA, akan dihapus setelah uji.",
+    "price": 12000,
+    "priceUnit": "porsi",
+    "minimumOrder": 20,
+    "imageUrl": null,
+    "available": true,
+    "isPopular": false,
+    "sortOrder": 0,
+    "updatedAt": "2026-12-17T22:44:51.759395+00:00"
+  },
+  "chat": {
+    "status": 200,
+    "intent": "pemesanan",
+    "route": "rule",
+    "reply": "Siap, Kak. Menu Uji QA aku siapkan 20 porsi. Cek jumlahnya, lalu masukkan ke keranjang ya.",
+    "action": {
+      "type": "add_to_cart",
+      "items": [
+        {
+          "slug": "menu-uji-qa",
+          "quantity": 20
+        }
+      ]
+    },
+    "sessionId": "(disamarkan)"
+  }
+}

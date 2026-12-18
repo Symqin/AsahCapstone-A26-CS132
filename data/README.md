@@ -6,12 +6,14 @@ Folder `raw/` menyimpan sumber data mentah yang disetujui untuk dipakai tim. Fol
 
 Sesuai project plan, DS mengerjakan data wrangling di `notebooks/` dan menyerahkan data bersih ke `processed/`:
 
-| File | Penerima | Kegunaan |
+| File | Pemakai | Kegunaan |
 |---|---|---|
 | `processed/intents.csv` | AE | Bahan preprocessing, pelatihan, dan perbandingan model classifier di `ml-service/training/`. |
-| `processed/menus_clean.csv` | FS | Sumber data menu. Setelah diserahkan, `backend/supabase/seed.sql` diperbarui dari file ini. |
+| `processed/menus_clean.csv` | Semua tim (rujukan) | Data menu dari pemilik yang sudah dibersihkan, untuk analisis dan rujukan. **Bukan sumber data aplikasi**: aplikasi memakai `backend/supabase/seed.sql` (format database: `slug`, kategori, harga integer, minimum) dan perubahan berikutnya lewat halaman admin. Harga kedua file dicocokkan saat pengujian. |
+| `raw/transaksi_dummy_2025.csv` | DS | Data transaksi mentah (sintetis) yang sengaja dibuat kotor untuk latihan wrangling. |
+| `processed/transaksi_dummy_2025_cleaned.csv` | DS, AE | Data transaksi bersih hasil notebook; dipakai untuk analisis pertanyaan bisnis dan pemetaan jenis acara ke menu pada rekomendasi Dee Bot. |
 
-Kamus data (kolom, sumber, cara pembuatan, keterbatasan) ditulis di `DATA_CARD.md`. DS juga menjawab pertanyaan bisnis melalui analisis di `notebooks/`.
+Proses wrangling, kamus data transaksi, analisis pertanyaan bisnis, dan keterbatasan data ada di [`notebooks/wrangling_and_visualization.ipynb`](../notebooks/wrangling_and_visualization.ipynb). Ringkasan hasil untuk pembaca non-teknis ada di [`result.pdf`](result.pdf).
 
 ## Dataset intent chatbot
 
@@ -45,4 +47,13 @@ Jangan memasukkan chat pribadi pelanggan secara mentah. Data primer hanya boleh 
 
 ## Status
 
-Saat ini folder masih scaffold. Belum ada `intents.csv`, `menus_clean.csv`, `DATA_CARD.md`, atau hasil analisis.
+Status per 18 Desember 2026:
+
+| File | Isi | Catatan |
+|---|---|---|
+| `processed/intents.csv` | 700 baris, 7 intent × 100 | Sintetis, dibuat tim DS. Tanpa nilai kosong, duplikat, atau label tidak valid. |
+| `processed/menus_clean.csv` | 9 menu (nama, harga, kategori, keterangan) | Harga ditulis sebagai teks (`Rp 25.000`); kesembilan harga sama dengan katalog. |
+| `raw/transaksi_dummy_2025.csv` | 151 baris, 12 kolom | Sintetis, berdasarkan gambaran pemilik; bukan penjualan nyata. |
+| `processed/transaksi_dummy_2025_cleaned.csv` | 131 baris, 15 kolom | Hasil notebook; 15 aturan validasi lulus dan hasil jalan ulang identik (uji TC-29). |
+
+Semua data transaksi dan intent bersifat sintetis, sehingga temuan analisis bersifat ilustratif dan tidak boleh dibaca sebagai fakta bisnis Dee Kitchen.

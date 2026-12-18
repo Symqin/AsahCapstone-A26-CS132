@@ -6,7 +6,7 @@ Dokumen ini merangkum spesifikasi [`openapi.yaml`](openapi.yaml), OpenAPI 3.1 ve
 
 ## Konvensi umum
 
-- Base URL lokal: `http://localhost:3000`; production: `https://<apiHost>`.
+- Base URL lokal: `http://localhost:3000`; production: `https://dee-kitchen-api.vercel.app`.
 - Semua endpoint memakai prefix `/api/v1` dan bertukar data JSON.
 - Nama properti JSON memakai `camelCase`. Data sukses umumnya berada di dalam properti `data`.
 - Menu dikenali dengan `slug` yang unik dan permanen.

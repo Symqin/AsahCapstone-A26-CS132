@@ -11,12 +11,8 @@ info:
     Konvensi: nama field camelCase, uang dalam rupiah bilangan bulat, tanggal
     YYYY-MM-DD dan jam HH:mm menurut WIB, timestamp ISO 8601 dengan offset.
 servers:
-  - url: https://{apiHost}
-    description: Server deployment
-    variables:
-      apiHost:
-        default: api.example.com
-        description: Diisi saat domain backend disepakati.
+  - url: https://dee-kitchen-api.vercel.app
+    description: Produksi (Vercel)
   - url: http://localhost:3000
     description: Pengembangan lokal
 tags:
