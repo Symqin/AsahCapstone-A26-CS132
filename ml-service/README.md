@@ -83,11 +83,7 @@ Pembayaran dan checkout online, pelacakan pesanan, WhatsApp Business atau auto-r
 
 ## Training intent classifier
 
-Pipeline ada di `training/`. Data: `training/seed_intents.csv` (105 kalimat sintetis buatan Claude, 15 per label) dan dataset tim DS (700 kalimat sintetis, 100 per label, kolom `id,text,intent`). File DS belum masuk repo; sementara dipanggil lewat `--input`:
-
-```powershell
-.venv\Scripts\python training/preprocess.py --input training/seed_intents.csv "<path>\intent.csv" --default-created-by ds
-```
+Pipeline ada di `training/`. Data: `training/seed_intents.csv` (133 kalimat sintetis buatan Claude) dan `data/processed/intents.csv` dari tim DS (700 kalimat sintetis, 100 per label). Rincian sumber ada di [Sumber Data & Dataset](#sumber-data--dataset). `preprocess.py` menggabungkan kedua file ini secara default; file lain bisa diberikan lewat `--input`.
 
 ```powershell
 cd ml-service
@@ -98,7 +94,7 @@ python -m venv .venv
 ```
 
 - `preprocess.py`: menggabungkan file input, wajib kolom `id,text,intent` (kolom `source`/`created_by` diisi default kalau tidak ada), cek label hanya 7 intent, huruf kecil dan rapikan spasi, tolak teks sama dengan label berbeda, buang duplikat. Kalimat yang hampir kembar (cosine char 2–5 gram >= 0.9, mis. "hallo kak" dan "kak hallo") digabung jadi satu kelompok, lalu split 80/20 stratified per kelompok (`StratifiedGroupKFold`, seed 42) supaya kembarannya tidak ada di train dan test sekaligus. Kalimat yang perlu dicek manusia (pasang mirip beda label >= 0.7, sufiks setelah tanda tanya seperti "brp kak? min") ditulis ke `training/out/review.csv`.
-- `train.py`: membandingkan TF-IDF + LogisticRegression dan TF-IDF + LinearSVC (dikalibrasi supaya punya probabilitas untuk ambang 0.6). Fitur gabungan word 1–2 gram dan char 2–5 gram (tahan typo seperti "brp", "pesen"). Model yang disimpan **LogisticRegression** (default `--select tfidf_logreg`): selisih CV dengan LinearSVC hanya ~0.002, probabilitasnya keluar langsung tanpa kalibrasi tambahan, dan lebih mudah dijelaskan. `--select best` memilih dari macro-F1 5-fold CV (per kelompok kalau ada kolom `group`). Output: `models/intent_clf.joblib` (tidak di-commit) dan `models/metrics.json`.
+- `train.py`: membandingkan TF-IDF + LogisticRegression dan TF-IDF + LinearSVC (dikalibrasi supaya punya probabilitas untuk ambang 0.6). Fitur gabungan word 1–2 gram dan char 2–5 gram (tahan typo seperti "brp", "pesen"). Model yang disimpan **LogisticRegression** (default `--select tfidf_logreg`): selisih CV dengan LinearSVC hanya ~0.002, probabilitasnya keluar langsung tanpa kalibrasi tambahan, dan lebih mudah dijelaskan. `--select best` memilih dari macro-F1 5-fold CV (per kelompok kalau ada kolom `group`). Output: `models/intent_clf.joblib` dan `models/metrics.json`. Keduanya di-commit karena Render memuat model dari repo saat deploy (commit `66d2137`).
 
 Hasil (2026-12-08):
 
@@ -107,12 +103,55 @@ Hasil (2026-12-08):
 | Seed saja (2026-12-04) | 84 | 21 | 0.55 (LogReg) | 90% | n/a |
 | DS + seed, split per kelompok | 640 | 160 | 0.99 (LogReg, CV 0.94 +/- 0.02) | 8% | 1.00 |
 | Latih DS, uji seed (lintas sumber) | 700 | 100 | 0.87 (LogReg) | 26% | 0.99 |
+| DS + seed 133, split per kelompok (2026-12-17, model yang di-deploy) | 662 | 166 | 0.95 (LogReg, CV 0.949 +/- 0.022) | 11% | 0.98 |
+
+Baris 17 Des dibaca dari `models/metrics.json`. Pembanding LinearSVC di run itu: test 0.95, CV 0.945 +/- 0.024, 10% di bawah ambang.
 
 Pembanding LinearSVC di skenario yang sama: CV 0.942, test 0.99, 5% di bawah ambang (DS + seed); 0.87 dan 19% (lintas sumber).
 
 Angka 0.99 terlalu optimis karena train dan test berasal dari generator yang sama. Angka lintas sumber (0.87) lebih dekat ke kondisi chat asli: sebagian besar salah prediksi punya confidence di bawah 0.6, jadi diteruskan ke LLM, bukan dijawab template. Untuk pengujian yang benar perlu kalimat asli pelanggan atau set uji yang ditulis orang lain.
 
 ## Penggunaan AI dalam pengerjaan
-Draf rumusan masalah, system prompt v0, dan lembar uji disusun dengan bantuan Claude (Anthropic) dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI.
+Draf rumusan masalah, system prompt v0, dan lembar uji disusun dengan bantuan Claude (Anthropic) dari dokumen use case tim, lalu diperiksa dan disunting oleh tim Gen AI. Seluruh 133 kalimat di `training/seed_intents.csv` dibuat oleh Claude (kolom `created_by = claude-ai`), lalu diperiksa tim Gen AI.
 
-<!-- Bagian berikutnya (diisi W2–W4): Sumber Data & Dataset, Preprocessing, Perbandingan Model, Hasil Uji di Luar Konteks, Cara Menjalankan, Library & Versi -->
+## Sumber Data & Dataset
+
+Semua data di bawah adalah data sintetis atau data menu dari pemilik. Tidak ada chat pelanggan asli yang dipakai.
+
+| Dataset | Lokasi | Jumlah | Sumber dan pembuat | Dipakai untuk | Keterbatasan |
+|---|---|---|---|---|---|
+| Intent chatbot (DS) | `data/processed/intents.csv` | 700 kalimat, 100 per intent | Sintetis, dibuat tim Data Science (`created_by = data science team`) | Data latih dan uji classifier intent | Bukan percakapan pelanggan asli |
+| Seed intent (Gen AI) | `training/seed_intents.csv` | 133 kalimat | Sintetis, dibuat Claude (Anthropic) dan diperiksa tim Gen AI | Tambahan data latih dan set uji lintas sumber | Ditulis AI, variasi bahasa terbatas |
+| Katalog menu | Diambil saat runtime dari `GET /api/v1/menus` lewat backend; sumber awal `data/processed/menus_clean.csv` dan `backend/supabase/seed.sql` | 9 menu | Data primer dari pemilik Dee Kitchen | Konteks jawaban LLM, aturan pemesanan, rekomendasi paket, cek harga di jawaban LLM | Harga akhir tetap dikonfirmasi pemilik |
+| Transaksi dummy 2025 | `data/raw/transaksi_dummy_2025.csv` (151 baris), `data/processed/transaksi_dummy_2025_cleaned.csv` (131 baris) | 131 baris bersih | Sintetis, dibuat tim Data Science | Dasar pemetaan jenis acara ke menu di `app/recommend.py` (`EVENT_PREFERRED`) | Bukan penjualan nyata; temuan bersifat ilustratif |
+| Lembar uji LLM | `eval/out/llm_eval_20261208-*.csv`, `eval/out/uji_habis_20261208.csv` | 118 dan 12 panggilan | Pertanyaan ditulis tim Gen AI; jawaban dari Gemini | Evaluasi jawaban LLM terhadap katalog (`docs/project/llm-eval-validasi-2026-12-08.md`) | Satu kali run dengan prompt `system_v0` |
+
+## API Eksternal
+
+| API | Dipakai di | Fungsi | Konfigurasi |
+|---|---|---|---|
+| Google Gemini API, endpoint `generateContent` ([dokumentasi](https://ai.google.dev/gemini-api/docs)) | `app/llm.py` | Jawaban generatif untuk pertanyaan yang tidak ditangani template atau rule | `LLM_API_KEY`, `LLM_MODEL` (wajib); `LLM_API_KEY_BACKUP`, `LLM_MODEL_BACKUP` (opsional); `LLM_TIMEOUT_MS` (default 10000). Evaluasi 8 Des memakai `gemini-3.5-flash-lite`. |
+| Backend Dee Kitchen | Backend yang memanggil service ini | Backend mengirim pesan, history, dan katalog menu ke `POST /v1/chat` | Header `X-Internal-Key` (env `INTERNAL_API_KEY`) |
+
+API key hanya ada di environment Render dan `.env` lokal (contoh di `.env.example`), tidak di repo. Di kuota gratis, Google boleh memakai input dan output untuk memperbaiki produknya ([Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms)). Karena itu `app/privacy.py` menyamarkan nomor HP dan email sebelum pesan dikirim ke Gemini.
+
+## Library & Versi
+
+Versi dikunci di file requirements (training memakai Python 3.11). Versi scikit-learn harus sama antara training dan serving karena model disimpan sebagai pickle joblib.
+
+| Library | Versi | Fungsi | File | Sumber |
+|---|---|---|---|---|
+| FastAPI | 0.165.2 | REST API `/v1/chat` dan `/health` | `requirements.txt` | [PyPI](https://pypi.org/project/fastapi/) |
+| Uvicorn | 0.56.0 | ASGI server di Render | `requirements.txt` | [PyPI](https://pypi.org/project/uvicorn/) |
+| Pydantic | 2.14.4 | Validasi request dan response | `requirements.txt` | [PyPI](https://pypi.org/project/pydantic/) |
+| scikit-learn | 1.9.1 | TF-IDF, LogisticRegression, LinearSVC, split, metrik | `requirements.txt`, `requirements-training.txt` | [PyPI](https://pypi.org/project/scikit-learn/) |
+| joblib | 1.6.0 | Simpan dan muat model | `requirements.txt`, `requirements-training.txt` | [PyPI](https://pypi.org/project/joblib/) |
+| NumPy | 2.4.6 | Dependensi scikit-learn | `requirements.txt` | [PyPI](https://pypi.org/project/numpy/) |
+| SciPy | 1.17.1 | Matriks sparse TF-IDF | `requirements.txt` | [PyPI](https://pypi.org/project/scipy/) |
+| pandas | 3.1.2 | Baca dan olah CSV saat preprocessing dan training | `requirements-training.txt`, `requirements-dev.txt` | [PyPI](https://pypi.org/project/pandas/) |
+| pytest | 9.2.0 | Unit test | `requirements-dev.txt` | [PyPI](https://pypi.org/project/pytest/) |
+| HTTPX | 0.29.0 | Dibutuhkan `fastapi.testclient` di tes endpoint | `requirements-dev.txt` | [PyPI](https://pypi.org/project/httpx/) |
+
+Panggilan ke Gemini memakai `urllib` bawaan Python tanpa SDK, supaya tidak menambah dependensi.
+
+<!-- Bagian berikutnya: Hasil Uji di Luar Konteks, Cara Menjalankan -->
