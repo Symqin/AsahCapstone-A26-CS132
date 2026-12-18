@@ -1,0 +1,132 @@
+order_id,tanggal_pesan,tanggal_acara,id_pelanggan,segmen_pelanggan,area_pelanggan,nama_menu,harga_satuan,jumlah,total_harga,metode_pengiriman,status_pesanan,kategori_menu,lead_time_hari,bulan
+OD-2025-0001,2025-01-01,2025-01-03,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,2,1
+OD-2025-0002,2025-01-03,2025-01-13,C026,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Kurir Online,Selesai,Nasi Box,10,1
+OD-2025-0003,2025-01-06,2025-01-10,C002,Donatur Jumat Berkah,Luar Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Antar Tim,Selesai,Nasi Box,4,1
+OD-2025-0004,2025-01-15,2025-01-17,C004,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl,15000,40,600000,Kurir Online,Selesai,Rice Bowl,2,1
+OD-2025-0005,2025-01-16,2025-01-26,C025,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Bakar,30000,35,1050000,Antar Tim,Selesai,Nasi Box,10,1
+OD-2025-0005,2025-01-16,2025-01-26,C025,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Antar Tim,Selesai,Nasi Box,10,1
+OD-2025-0006,2025-01-21,2025-01-28,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,40,1400000,Antar Tim,Dibatalkan,Nasi Box,7,1
+OD-2025-0007,2025-01-22,2025-01-24,C003,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,25,375000,Ambil Sendiri,Selesai,Rice Bowl,2,1
+OD-2025-0008,2025-01-22,2025-01-24,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Ambil Sendiri,Selesai,Nasi Box,2,1
+OD-2025-0009,2025-01-22,2025-01-26,C030,Arisan/Keluarga,Luar Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Antar Tim,Selesai,Nasi Box,4,1
+OD-2025-0010,2025-01-25,2025-01-28,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Antar Tim,Selesai,Nasi Box,3,1
+OD-2025-0011,2025-01-27,2025-02-05,C028,Arisan/Keluarga,Luar Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Antar Tim,Selesai,Nasi Box,9,2
+OD-2025-0012,2025-01-28,2025-01-31,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Antar Tim,Selesai,Nasi Box,3,1
+OD-2025-0013,2025-01-28,2025-02-02,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Liwet Solo,25000,20,500000,Antar Tim,Selesai,Nasi Liwet,5,2
+OD-2025-0014,2025-01-29,2025-02-01,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,40,1400000,Ambil Sendiri,Selesai,Nasi Box,3,2
+OD-2025-0015,2025-01-31,2025-02-09,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Katsu,20000,40,800000,Antar Tim,Selesai,Nasi Box,9,2
+OD-2025-0016,2025-02-02,2025-02-16,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Kurir Online,Selesai,Nasi Box,14,2
+OD-2025-0017,2025-02-03,2025-02-10,C034,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,7,2
+OD-2025-0018,2025-02-04,2025-02-07,C003,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,25,375000,Antar Tim,Selesai,Rice Bowl,3,2
+OD-2025-0020,2025-02-12,2025-02-14,C004,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,35,1050000,Antar Tim,Selesai,Nasi Box,2,2
+OD-2025-0021,2025-02-18,2025-02-21,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Antar Tim,Selesai,Nasi Box,3,2
+OD-2025-0022,2025-02-23,2025-03-06,C028,Arisan/Keluarga,Luar Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Antar Tim,Selesai,Nasi Box,11,3
+OD-2025-0024,2025-02-28,2025-03-02,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,2,3
+OD-2025-0024,2025-02-28,2025-03-02,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Antar Tim,Selesai,Nasi Box,2,3
+OD-2025-0025,2025-03-02,2025-03-16,C038,Perusahaan/Pabrik,Dalam Perumahan,Nasi Box Nasi Kuning,35000,60,2100000,Antar Tim,Selesai,Nasi Box,14,3
+OD-2025-0026,2025-03-04,2025-03-07,C003,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,35,875000,Antar Tim,Selesai,Nasi Box,3,3
+OD-2025-0027,2025-03-04,2025-03-08,C031,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Antar Tim,Selesai,Nasi Box,4,3
+OD-2025-0027,2025-03-04,2025-03-08,C031,Arisan/Keluarga,Dalam Perumahan,Tumpeng Mini,40000,30,1200000,Antar Tim,Selesai,Tumpeng,4,3
+OD-2025-0028,2025-03-05,2025-03-12,C028,Arisan/Keluarga,Luar Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Kurir Online,Selesai,Nasi Box,7,3
+OD-2025-0029,2025-03-05,2025-03-15,C031,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Bakar,30000,25,750000,Antar Tim,Dibatalkan,Nasi Box,10,3
+OD-2025-0029,2025-03-05,2025-03-15,C031,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Antar Tim,Dibatalkan,Nasi Box,10,3
+OD-2025-0030,2025-03-08,2025-03-15,C020,Tetangga/Kenalan,Dalam Perumahan,Rice Bowl,15000,20,300000,Ambil Sendiri,Selesai,Rice Bowl,7,3
+OD-2025-0031,2025-03-12,2025-03-14,C003,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,40,1200000,Antar Tim,Selesai,Nasi Box,2,3
+OD-2025-0032,2025-03-16,2025-03-23,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Ayam Bakar,30000,150,4500000,Antar Tim,Selesai,Nasi Box,7,3
+OD-2025-0033,2025-03-17,2025-03-22,C025,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Antar Tim,Selesai,Nasi Box,5,3
+OD-2025-0034,2025-03-18,2025-03-21,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Ambil Sendiri,Selesai,Nasi Box,3,3
+OD-2025-0035,2025-03-18,2025-03-24,C028,Arisan/Keluarga,Luar Perumahan,Sup Matahari,20000,30,600000,Antar Tim,Selesai,Menu Pendamping,6,3
+OD-2025-0037,2025-03-20,2025-03-27,C032,Arisan/Keluarga,Dalam Perumahan,Tumpeng Mini,40000,50,2000000,Antar Tim,Selesai,Tumpeng,7,3
+OD-2025-0038,2025-03-25,2025-04-01,C011,Tetangga/Kenalan,Dalam Perumahan,Rice Bowl,15000,30,450000,Ambil Sendiri,Selesai,Rice Bowl,7,4
+OD-2025-0039,2025-04-08,2025-04-11,C003,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,3,4
+OD-2025-0040,2025-04-12,2025-04-19,C034,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Kurir Online,Selesai,Nasi Box,7,4
+OD-2025-0040,2025-04-12,2025-04-19,C034,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Kurir Online,Selesai,Nasi Box,7,4
+OD-2025-0041,2025-04-15,2025-04-18,C005,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,35,525000,Antar Tim,Selesai,Rice Bowl,3,4
+OD-2025-0042,2025-04-17,2025-04-21,C017,Tetangga/Kenalan,Dalam Perumahan,Sup Matahari,20000,40,800000,Antar Tim,Selesai,Menu Pendamping,4,4
+OD-2025-0043,2025-04-17,2025-04-21,C021,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Ambil Sendiri,Selesai,Nasi Box,4,4
+OD-2025-0044,2025-04-22,2025-04-25,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Antar Tim,Selesai,Nasi Box,3,4
+OD-2025-0046,2025-04-30,2025-05-02,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,5
+OD-2025-0047,2025-04-30,2025-05-10,C032,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,10,5
+OD-2025-0048,2025-05-05,2025-05-09,C005,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,35,525000,Antar Tim,Selesai,Rice Bowl,4,5
+OD-2025-0049,2025-05-07,2025-05-10,C021,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Kurir Online,Selesai,Nasi Box,3,5
+OD-2025-0050,2025-05-10,2025-05-13,C026,Arisan/Keluarga,Dalam Perumahan,Nasi Liwet Solo,25000,40,1000000,Antar Tim,Selesai,Nasi Liwet,3,5
+OD-2025-0051,2025-05-12,2025-05-15,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,3,5
+OD-2025-0052,2025-05-13,2025-05-16,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Liwet Solo,25000,30,750000,Antar Tim,Selesai,Nasi Liwet,3,5
+OD-2025-0053,2025-05-20,2025-05-23,C003,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,3,5
+OD-2025-0054,2025-05-20,2025-05-30,C031,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,10,5
+OD-2025-0055,2025-05-25,2025-05-29,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,25,750000,Antar Tim,Selesai,Nasi Box,4,5
+OD-2025-0055,2025-05-25,2025-05-29,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Antar Tim,Selesai,Nasi Box,4,5
+OD-2025-0056,2025-05-27,2025-05-30,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,35,875000,Antar Tim,Selesai,Nasi Box,3,5
+OD-2025-0057,2025-05-27,2025-06-05,C028,Arisan/Keluarga,Luar Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Kurir Online,Selesai,Nasi Box,9,6
+OD-2025-0058,2025-05-30,2025-06-04,C028,Arisan/Keluarga,Luar Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Antar Tim,Selesai,Nasi Box,5,6
+OD-2025-0059,2025-06-04,2025-06-06,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,30,450000,Antar Tim,Selesai,Rice Bowl,2,6
+OD-2025-0060,2025-06-06,2025-06-13,C021,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Ambil Sendiri,Selesai,Nasi Box,7,6
+OD-2025-0061,2025-06-08,2025-06-10,C018,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,40,1000000,Antar Tim,Selesai,Nasi Box,2,6
+OD-2025-0062,2025-06-09,2025-06-13,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Antar Tim,Selesai,Nasi Box,4,6
+OD-2025-0063,2025-06-11,2025-06-18,C022,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,7,6
+OD-2025-0064,2025-06-11,2025-06-19,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Katsu,20000,120,2400000,Antar Tim,Selesai,Nasi Box,8,6
+OD-2025-0065,2025-06-17,2025-06-20,C001,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,35,1050000,Antar Tim,Selesai,Nasi Box,3,6
+OD-2025-0066,2025-06-24,2025-06-27,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Ambil Sendiri,Selesai,Nasi Box,3,6
+OD-2025-0067,2025-07-09,2025-07-11,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,7
+OD-2025-0068,2025-07-09,2025-07-12,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Kurir Online,Selesai,Nasi Box,3,7
+OD-2025-0069,2025-07-15,2025-07-18,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Ambil Sendiri,Selesai,Nasi Box,3,7
+OD-2025-0070,2025-07-22,2025-07-27,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Ambil Sendiri,Selesai,Nasi Box,5,7
+OD-2025-0071,2025-07-23,2025-07-25,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,2,7
+OD-2025-0072,2025-07-28,2025-08-03,C016,Tetangga/Kenalan,Luar Perumahan,Nasi Box Ayam Bakar,30000,25,750000,Kurir Online,Selesai,Nasi Box,6,8
+OD-2025-0073,2025-07-30,2025-08-01,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,40,1000000,Antar Tim,Selesai,Nasi Box,2,8
+OD-2025-0074,2025-07-31,2025-08-11,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Katsu,20000,75,1500000,Antar Tim,Selesai,Nasi Box,11,8
+OD-2025-0075,2025-08-04,2025-08-08,C003,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,4,8
+OD-2025-0076,2025-08-09,2025-08-14,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Kurir Online,Selesai,Nasi Box,5,8
+OD-2025-0076,2025-08-09,2025-08-14,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Liwet Solo,25000,40,1000000,Kurir Online,Selesai,Nasi Liwet,5,8
+OD-2025-0077,2025-08-10,2025-08-14,C032,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,40,1400000,Kurir Online,Selesai,Nasi Box,4,8
+OD-2025-0077,2025-08-10,2025-08-14,C032,Arisan/Keluarga,Dalam Perumahan,Nasi Liwet Solo,25000,30,750000,Kurir Online,Selesai,Nasi Liwet,4,8
+OD-2025-0078,2025-08-11,2025-08-14,C011,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Antar Tim,Dibatalkan,Nasi Box,3,8
+OD-2025-0079,2025-08-13,2025-08-15,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,30,900000,Antar Tim,Selesai,Nasi Box,2,8
+OD-2025-0080,2025-08-13,2025-08-17,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,30,1050000,Antar Tim,Selesai,Nasi Box,4,8
+OD-2025-0081,2025-08-13,2025-08-27,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Katsu,20000,200,4000000,Antar Tim,Selesai,Nasi Box,14,8
+OD-2025-0082,2025-08-18,2025-08-22,C001,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Antar Tim,Selesai,Nasi Box,4,8
+OD-2025-0083,2025-08-26,2025-08-30,C018,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,40,1000000,Antar Tim,Selesai,Nasi Box,4,8
+OD-2025-0084,2025-08-27,2025-08-29,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Antar Tim,Selesai,Nasi Box,2,8
+OD-2025-0085,2025-08-27,2025-08-30,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,35,1225000,Antar Tim,Dibatalkan,Nasi Box,3,8
+OD-2025-0086,2025-08-30,2025-09-13,C026,Arisan/Keluarga,Dalam Perumahan,Nasi Liwet Solo,25000,20,500000,Antar Tim,Selesai,Nasi Liwet,14,9
+OD-2025-0087,2025-08-31,2025-09-03,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Kurir Online,Selesai,Nasi Box,3,9
+OD-2025-0088,2025-09-02,2025-09-05,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Liwet Solo,25000,25,625000,Ambil Sendiri,Selesai,Nasi Liwet,3,9
+OD-2025-0089,2025-09-08,2025-09-10,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Ambil Sendiri,Selesai,Nasi Box,2,9
+OD-2025-0089,2025-09-08,2025-09-10,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,40,1000000,Ambil Sendiri,Selesai,Nasi Box,2,9
+OD-2025-0090,2025-09-10,2025-09-12,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,40,1000000,Antar Tim,Selesai,Nasi Box,2,9
+OD-2025-0091,2025-09-10,2025-09-13,C031,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Ambil Sendiri,Selesai,Nasi Box,3,9
+OD-2025-0091,2025-09-10,2025-09-13,C031,Arisan/Keluarga,Dalam Perumahan,Tumpeng Mini,40000,30,1200000,Ambil Sendiri,Selesai,Tumpeng,3,9
+OD-2025-0094,2025-09-15,2025-09-19,C001,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,25,750000,Antar Tim,Selesai,Nasi Box,4,9
+OD-2025-0095,2025-09-16,2025-09-18,C011,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Ambil Sendiri,Dibatalkan,Nasi Box,2,9
+OD-2025-0096,2025-09-30,2025-10-03,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,35,1050000,Antar Tim,Selesai,Nasi Box,3,10
+OD-2025-0097,2025-09-30,2025-10-05,C021,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,5,10
+OD-2025-0098,2025-10-02,2025-10-04,C014,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Ambil Sendiri,Selesai,Nasi Box,2,10
+OD-2025-0099,2025-10-02,2025-10-16,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Ayam Goreng,25000,30,750000,Ambil Sendiri,Selesai,Nasi Box,14,10
+OD-2025-0099,2025-10-02,2025-10-16,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,25,875000,Ambil Sendiri,Selesai,Nasi Box,14,10
+OD-2025-0100,2025-10-05,2025-10-12,C031,Arisan/Keluarga,Dalam Perumahan,Sup Matahari,20000,20,400000,Antar Tim,Selesai,Menu Pendamping,7,10
+OD-2025-0101,2025-10-06,2025-10-16,C035,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Nasi Kuning,35000,120,4200000,Antar Tim,Selesai,Nasi Box,10,10
+OD-2025-0102,2025-10-08,2025-10-10,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,40,600000,Antar Tim,Selesai,Rice Bowl,2,10
+OD-2025-0103,2025-10-14,2025-10-16,C020,Tetangga/Kenalan,Dalam Perumahan,Nasi Liwet Solo,25000,20,500000,Antar Tim,Selesai,Nasi Liwet,2,10
+OD-2025-0104,2025-10-22,2025-10-24,C005,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,10
+OD-2025-0105,2025-10-24,2025-10-26,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Ambil Sendiri,Selesai,Nasi Box,2,10
+OD-2025-0105,2025-10-24,2025-10-26,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Katsu,20000,20,400000,Ambil Sendiri,Selesai,Nasi Box,2,10
+OD-2025-0106,2025-10-29,2025-10-31,C005,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,25,750000,Antar Tim,Selesai,Nasi Box,2,10
+OD-2025-0107,2025-11-05,2025-11-07,C003,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Antar Tim,Selesai,Nasi Box,2,11
+OD-2025-0107,2025-11-05,2025-11-07,C003,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,11
+OD-2025-0108,2025-11-05,2025-11-08,C007,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Antar Tim,Selesai,Nasi Box,3,11
+OD-2025-0109,2025-11-12,2025-11-14,C005,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,35,525000,Antar Tim,Selesai,Rice Bowl,2,11
+OD-2025-0110,2025-11-19,2025-11-21,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,30,450000,Antar Tim,Selesai,Rice Bowl,2,11
+OD-2025-0111,2025-11-24,2025-11-28,C009,Tetangga/Kenalan,Luar Perumahan,Nasi Liwet Solo,25000,20,500000,Kurir Online,Selesai,Nasi Liwet,4,11
+OD-2025-0112,2025-11-26,2025-11-28,C004,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,11
+OD-2025-0113,2025-11-30,2025-12-05,C029,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,40,1400000,Kurir Online,Selesai,Nasi Box,5,12
+OD-2025-0113,2025-11-30,2025-12-05,C029,Arisan/Keluarga,Dalam Perumahan,Tumpeng Mini,40000,20,800000,Kurir Online,Selesai,Tumpeng,5,12
+OD-2025-0114,2025-12-03,2025-12-05,C004,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,20,300000,Antar Tim,Selesai,Rice Bowl,2,12
+OD-2025-0115,2025-12-04,2025-12-06,C022,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,2,12
+OD-2025-0117,2025-12-15,2025-12-20,C026,Arisan/Keluarga,Dalam Perumahan,Nasi Box Nasi Kuning,35000,20,700000,Antar Tim,Selesai,Nasi Box,5,12
+OD-2025-0118,2025-12-17,2025-12-19,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Bakar,30000,20,600000,Antar Tim,Selesai,Nasi Box,2,12
+OD-2025-0118,2025-12-17,2025-12-19,C006,Donatur Jumat Berkah,Dalam Perumahan,Nasi Box Ayam Goreng,25000,20,500000,Antar Tim,Selesai,Nasi Box,2,12
+OD-2025-0119,2025-12-19,2025-12-24,C036,Perusahaan/Pabrik,Luar Perumahan,Nasi Box Ayam Bakar,30000,40,1200000,Antar Tim,Selesai,Nasi Box,5,12
+OD-2025-0120,2025-12-22,2025-12-25,C019,Tetangga/Kenalan,Dalam Perumahan,Nasi Box Ayam Goreng,25000,25,625000,Ambil Sendiri,Selesai,Nasi Box,3,12
+OD-2025-0121,2025-12-22,2025-12-27,C020,Tetangga/Kenalan,Dalam Perumahan,Rice Bowl,15000,25,375000,Ambil Sendiri,Selesai,Rice Bowl,5,12
+OD-2025-0122,2025-12-23,2025-12-31,C030,Arisan/Keluarga,Luar Perumahan,Nasi Liwet Solo,25000,20,500000,Antar Tim,Selesai,Nasi Liwet,8,12
+OD-2025-0123,2025-12-24,2025-12-26,C001,Donatur Jumat Berkah,Dalam Perumahan,Rice Bowl Bento,15000,30,450000,Antar Tim,Selesai,Rice Bowl,2,12
