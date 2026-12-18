@@ -1,0 +1,24 @@
+{
+  "tahap": "7-setelah-ubah-harga",
+  "kartuUji": {
+    "nama": "Menu Uji QA",
+    "harga": "Rp13.500 / porsi",
+    "jumlahKartu": 10
+  },
+  "jumlahKartu": 10,
+  "diApi": {
+    "slug": "menu-uji-qa",
+    "name": "Menu Uji QA",
+    "category": "lain",
+    "description": "Menu sementara untuk pengujian QA, akan dihapus setelah uji.",
+    "price": 13500,
+    "priceUnit": "porsi",
+    "minimumOrder": 20,
+    "imageUrl": null,
+    "available": true,
+    "isPopular": false,
+    "sortOrder": 0,
+    "updatedAt": "2026-12-17T22:45:30.110513+00:00"
+  },
+  "chat": null
+}

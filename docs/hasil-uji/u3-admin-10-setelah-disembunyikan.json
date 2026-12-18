@@ -1,0 +1,42 @@
+{
+  "tahap": "10-setelah-disembunyikan",
+  "kartuUji": null,
+  "jumlahKartu": 9,
+  "diApi": null,
+  "chat": {
+    "status": 200,
+    "intent": "pemesanan",
+    "route": "rule",
+    "reply": "Maaf Kak, menu itu sedang tidak tersedia. Ini pilihan lain dari katalog, atur jumlahnya lalu masukkan ke keranjang ya.",
+    "action": {
+      "type": "add_to_cart",
+      "items": [
+        {
+          "slug": "nasi-liwet-solo",
+          "quantity": 20
+        },
+        {
+          "slug": "nasi-box-ayam-bakar",
+          "quantity": 20
+        },
+        {
+          "slug": "nasi-box-nasi-kuning",
+          "quantity": 20
+        },
+        {
+          "slug": "tumpeng-mini",
+          "quantity": 20
+        },
+        {
+          "slug": "rice-bowl-bento",
+          "quantity": 20
+        },
+        {
+          "slug": "nasi-box-ayam-goreng",
+          "quantity": 20
+        }
+      ]
+    },
+    "sessionId": "(disamarkan)"
+  }
+}

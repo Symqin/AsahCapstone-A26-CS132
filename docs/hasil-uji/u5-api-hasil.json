@@ -1,0 +1,150 @@
+{
+  "normal": [
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/health",
+      "status": 200,
+      "ms": 463,
+      "code": "ok"
+    },
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus",
+      "status": 200,
+      "ms": 90,
+      "code": ""
+    },
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus/nasi-liwet-solo",
+      "status": 200,
+      "ms": 87,
+      "code": ""
+    },
+    {
+      "method": "GET",
+      "url": "https://asahcapstone-a26-cs132.onrender.com/health",
+      "status": 200,
+      "ms": 320,
+      "code": "ok"
+    }
+  ],
+  "gagal": [
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus/menu-tidak-ada",
+      "status": 404,
+      "ms": 77,
+      "code": "MENU_NOT_FOUND"
+    },
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/rute-tidak-ada",
+      "status": 404,
+      "ms": 49,
+      "code": "NOT_FOUND"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/chat",
+      "status": 400,
+      "ms": 49,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/chat",
+      "status": 400,
+      "ms": 52,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/chat",
+      "status": 400,
+      "ms": 49,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/chat",
+      "status": 404,
+      "ms": 100,
+      "code": "SESSION_NOT_FOUND"
+    },
+    {
+      "method": "GET",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/chat/11111111-2222-4333-8444-555555555555/messages",
+      "status": 404,
+      "ms": 70,
+      "code": "SESSION_NOT_FOUND"
+    }
+  ],
+  "admin": [
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus",
+      "status": 401,
+      "ms": 64,
+      "code": "UNAUTHORIZED"
+    },
+    {
+      "method": "PATCH",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus/menu-uji-tidak-ada",
+      "status": 401,
+      "ms": 50,
+      "code": "UNAUTHORIZED"
+    },
+    {
+      "method": "DELETE",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/menus/menu-uji-tidak-ada",
+      "status": 401,
+      "ms": 42,
+      "code": "UNAUTHORIZED"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/admin/uploads",
+      "status": 401,
+      "ms": 53,
+      "code": "UNAUTHORIZED"
+    },
+    {
+      "method": "POST",
+      "url": "https://dee-kitchen-api.vercel.app/api/v1/admin/session",
+      "status": 401,
+      "ms": 148,
+      "code": "INVALID_CREDENTIALS"
+    }
+  ],
+  "ml": [
+    {
+      "method": "POST",
+      "url": "https://asahcapstone-a26-cs132.onrender.com/v1/intent",
+      "status": 401,
+      "ms": 332,
+      "code": "unauthorized"
+    },
+    {
+      "method": "POST",
+      "url": "https://asahcapstone-a26-cs132.onrender.com/v1/intent",
+      "status": 401,
+      "ms": 235,
+      "code": "unauthorized"
+    },
+    {
+      "method": "POST",
+      "url": "https://asahcapstone-a26-cs132.onrender.com/v1/intent",
+      "status": 400,
+      "ms": 295,
+      "code": "validation_error"
+    },
+    {
+      "method": "POST",
+      "url": "https://asahcapstone-a26-cs132.onrender.com/v1/intent",
+      "status": 200,
+      "ms": 772,
+      "code": "tanya_menu"
+    }
+  ]
+}

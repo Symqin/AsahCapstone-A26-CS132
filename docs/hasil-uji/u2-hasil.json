@@ -1,0 +1,87 @@
+{
+  "benar": {
+    "minDate": "2026-12-20",
+    "pratinjauAda": true,
+    "waUrlHost": "wa.me/6281219866980",
+    "halamanSetelahKirim": "/terkirim",
+    "pesanWA": "Halo Dee Kitchen, saya mau pesan:\n\n1. Nasi Box Ayam Bakar × 30 porsi = Rp900.000\n2. Tumpeng Mini × 20 porsi = Rp800.000\n\nEstimasi total: Rp1.700.000\n\nNama: Ibu Sari (uji)\nWhatsApp: 6281234567890\nTanggal acara: Minggu, 20 Desember 2026, 11.00 WIB\nPengambilan: Diantar ke Jl. Melati No. 5, Legenda Wisata\nCatatan: Sambal dipisah\n\nMohon konfirmasi ketersediaan, harga akhir, dan ongkos kirimnya. Terima kasih.",
+    "cocok": true
+  },
+  "ambilSendiri": {
+    "keranjang": [
+      {
+        "slug": "nasi-liwet-solo",
+        "quantity": 23
+      }
+    ],
+    "pesan2": "Halo Dee Kitchen, saya mau pesan:\n\n1. Paket Nasi Liwet Solo × 23 porsi = Rp575.000\n\nEstimasi total: Rp575.000\n\nNama: Budi (uji)\nWhatsApp: 6281298765432\nTanggal acara: Minggu, 20 Desember 2026, 09.30 WIB\nPengambilan: Ambil sendiri\n\nMohon konfirmasi ketersediaan, harga akhir, dan ongkos kirimnya. Terima kasih.",
+    "cocok": true
+  },
+  "kosong": {
+    "invalid": [
+      "customerName",
+      "customerPhone",
+      "eventDate",
+      "eventTime",
+      "address"
+    ],
+    "pesan": [
+      "Isi nama pemesan, minimal 2 huruf.",
+      "Wajib diisi supaya Dee Kitchen bisa membalas.",
+      "Pilih tanggal acara.",
+      "Pilih jam acara.",
+      "Alamat wajib diisi kalau pesanan diantar."
+    ],
+    "waDibuka": false,
+    "path": "/detail-acara"
+  },
+  "salah": {
+    "invalid": [
+      "address"
+    ],
+    "pesan": [
+      "Alamat wajib diisi kalau pesanan diantar."
+    ],
+    "waDibuka": false
+  },
+  "api": [
+    {
+      "status": 200,
+      "ms": 296,
+      "ringkas": {}
+    },
+    {
+      "status": 422,
+      "ms": 129,
+      "ringkas": {
+        "code": "VALIDATION_ERROR",
+        "fields": [
+          "customerName",
+          "customerPhone",
+          "eventDate",
+          "eventTime",
+          "address",
+          "items.0.quantity"
+        ]
+      }
+    },
+    {
+      "status": 404,
+      "ms": 122,
+      "ringkas": {
+        "code": "MENU_NOT_FOUND",
+        "fields": [
+          "items.0.slug"
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "ms": 51,
+      "ringkas": {
+        "code": "BAD_REQUEST",
+        "fields": []
+      }
+    }
+  ]
+}

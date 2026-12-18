@@ -1,0 +1,79 @@
+{
+ "total": {
+  "n": 30,
+  "Lulus": 29,
+  "Lulus dengan catatan": 1,
+  "Gagal": 0,
+  "Belum diuji": 0
+ },
+ "per_area": {
+  "Tampilan dan akses online": {
+   "Lulus": 2,
+   "Lulus dengan catatan": 0,
+   "Gagal": 0,
+   "Belum diuji": 0
+  },
+  "Form pesanan dan penerusan ke WhatsApp": {
+   "Lulus": 6,
+   "Lulus dengan catatan": 0,
+   "Gagal": 0,
+   "Belum diuji": 0
+  },
+  "Halaman admin (tambahan)": {
+   "Lulus": 5,
+   "Lulus dengan catatan": 1,
+   "Gagal": 0,
+   "Belum diuji": 0
+  },
+  "Jawaban chatbot": {
+   "Lulus": 8,
+   "Lulus dengan catatan": 0,
+   "Gagal": 0,
+   "Belum diuji": 0
+  },
+  "Model AI dan REST API serving": {
+   "Lulus": 5,
+   "Lulus dengan catatan": 0,
+   "Gagal": 0,
+   "Belum diuji": 0
+  },
+  "Data dan hasil analisis": {
+   "Lulus": 3,
+   "Lulus dengan catatan": 0,
+   "Gagal": 0,
+   "Belum diuji": 0
+  }
+ },
+ "status": {
+  "TC-01": "Lulus",
+  "TC-02": "Lulus",
+  "TC-03": "Lulus",
+  "TC-04": "Lulus",
+  "TC-05": "Lulus",
+  "TC-06": "Lulus",
+  "TC-07": "Lulus",
+  "TC-08": "Lulus",
+  "TC-09": "Lulus",
+  "TC-10": "Lulus",
+  "TC-11": "Lulus",
+  "TC-12": "Lulus dengan catatan",
+  "TC-13": "Lulus",
+  "TC-14": "Lulus",
+  "TC-15": "Lulus",
+  "TC-16": "Lulus",
+  "TC-17": "Lulus",
+  "TC-18": "Lulus",
+  "TC-19": "Lulus",
+  "TC-20": "Lulus",
+  "TC-21": "Lulus",
+  "TC-22": "Lulus",
+  "TC-23": "Lulus",
+  "TC-24": "Lulus",
+  "TC-25": "Lulus",
+  "TC-26": "Lulus",
+  "TC-27": "Lulus",
+  "TC-28": "Lulus",
+  "TC-29": "Lulus",
+  "TC-30": "Lulus"
+ }
+}

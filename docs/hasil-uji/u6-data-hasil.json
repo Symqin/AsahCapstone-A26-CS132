@@ -1,0 +1,165 @@
+{
+  "intents.csv": {
+    "baris": 700,
+    "kolom": [
+      "id",
+      "text",
+      "intent",
+      "source",
+      "created_by"
+    ],
+    "kolom_sesuai_kontrak": true,
+    "sel_kosong": 0,
+    "teks_kosong": 0,
+    "id_dobel": 0,
+    "teks_dobel_persis": 0,
+    "teks_sama_label_beda": 0,
+    "label_tidak_valid": [],
+    "sebaran_label": {
+      "di_luar_konteks": 100,
+      "rekomendasi": 100,
+      "info_pemesanan": 100,
+      "keluhan": 100,
+      "sapaan": 100,
+      "tanya_menu": 100,
+      "pemesanan": 100
+    },
+    "teks_terlalu_pendek(<2 huruf)": 1,
+    "teks_lebih_500": 0,
+    "teks_pendek_detail": [
+      {
+        "id": 87,
+        "text": "p",
+        "intent": "sapaan"
+      }
+    ]
+  },
+  "menus_clean.csv": {
+    "baris": 9,
+    "kolom": [
+      "Nama Makanan",
+      "Harga",
+      "Kategori",
+      "Keterangan"
+    ],
+    "sel_kosong": 0,
+    "nama_dobel": 0,
+    "format_harga": "teks 'Rp 25.000' (bukan angka)",
+    "menu_produksi": 9,
+    "perbandingan_dengan_produksi": [
+      {
+        "menu_csv": "Nasi Liwet Solo",
+        "nama_produksi": "Paket Nasi Liwet Solo",
+        "harga_csv": "Rp 25.000",
+        "harga_produksi": 25000,
+        "kategori_csv": "Nasi Liwet",
+        "kategori_produksi": "liwet",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Nasi Box Ayam Bakar",
+        "nama_produksi": "Nasi Box Ayam Bakar",
+        "harga_csv": "Rp 30.000",
+        "harga_produksi": 30000,
+        "kategori_csv": "Nasi Box",
+        "kategori_produksi": "box",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Tumpeng Mini",
+        "nama_produksi": "Tumpeng Mini",
+        "harga_csv": "Rp 40.000",
+        "harga_produksi": 40000,
+        "kategori_csv": "Tumpeng",
+        "kategori_produksi": "tumpeng",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Nasi Box Nasi Kuning",
+        "nama_produksi": "Nasi Box Nasi Kuning",
+        "harga_csv": "Rp 35.000",
+        "harga_produksi": 35000,
+        "kategori_csv": "Nasi Box",
+        "kategori_produksi": "box",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Rice Bowl Bento",
+        "nama_produksi": "Rice Bowl Bento",
+        "harga_csv": "Rp 15.000",
+        "harga_produksi": 15000,
+        "kategori_csv": "Rice Bowl",
+        "kategori_produksi": "bowl",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Rice Bowl",
+        "nama_produksi": "Rice Bowl",
+        "harga_csv": "Rp 15.000",
+        "harga_produksi": 15000,
+        "kategori_csv": "Rice Bowl",
+        "kategori_produksi": "bowl",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Nasi Box Ayam Goreng",
+        "nama_produksi": "Nasi Box Ayam Goreng",
+        "harga_csv": "Rp 25.000",
+        "harga_produksi": 25000,
+        "kategori_csv": "Nasi Box",
+        "kategori_produksi": "box",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Nasi Box Katsu",
+        "nama_produksi": "Nasi Box Katsu",
+        "harga_csv": "Rp 20.000",
+        "harga_produksi": 20000,
+        "kategori_csv": "Nasi Box",
+        "kategori_produksi": "box",
+        "cocok_harga": true
+      },
+      {
+        "menu_csv": "Sup Matahari",
+        "nama_produksi": "Sup Matahari",
+        "harga_csv": "Rp 20.000",
+        "harga_produksi": 20000,
+        "kategori_csv": "Menu Pendamping",
+        "kategori_produksi": "lain",
+        "cocok_harga": true
+      }
+    ],
+    "semua_harga_cocok": true,
+    "nama_beda": [
+      "Nasi Liwet Solo"
+    ]
+  },
+  "transaksi_dummy_2025.csv (mentah)": {
+    "baris": 493,
+    "kolom": [
+      "order_id",
+      "tanggal_pesan",
+      "tanggal_acara",
+      "id_pelanggan",
+      "segmen_pelanggan",
+      "area_pelanggan",
+      "nama_menu",
+      "harga_satuan",
+      "jumlah",
+      "total_harga",
+      "metode_pengiriman",
+      "status_pesanan"
+    ],
+    "sel_kosong_per_kolom": {
+      "segmen_pelanggan": 11,
+      "area_pelanggan": 10,
+      "harga_satuan": 12,
+      "jumlah": 3,
+      "total_harga": 6,
+      "metode_pengiriman": 15
+    },
+    "baris_dobel_persis": 14,
+    "order_id_dobel": 72,
+    "catatan": "Data mentah sintetis untuk latihan wrangling DS; masalah di sini memang disengaja untuk dibersihkan di notebook."
+  }
+}
