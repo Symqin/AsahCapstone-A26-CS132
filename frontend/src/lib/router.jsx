@@ -11,8 +11,15 @@ export function useLocation() {
   const read = () => ({ path: window.location.pathname, search: window.location.search });
   const [location, setLocation] = useState(read);
   useEffect(() => {
-    const onChange = () => setLocation(read());
+    const onChange = () => setLocation((current) => {
+      const next = read();
+      return next.path === current.path && next.search === current.search ? current : next;
+    });
     window.addEventListener('popstate', onChange);
+    // Effect halaman (anak) berjalan sebelum effect ini, jadi navigate() di sana bisa
+    // terjadi sebelum listener terpasang. Baca ulang URL agar perpindahan itu tidak
+    // terlewat (dulu halaman admin jadi kosong sampai di-refresh).
+    onChange();
     return () => window.removeEventListener('popstate', onChange);
   }, []);
   return location;

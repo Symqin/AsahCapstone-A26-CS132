@@ -25,7 +25,8 @@ const ROUTES = {
 
 function Routes() {
   const { path } = useLocation();
-  const route = ROUTES[path] ?? ROUTES['/'];
+  // Path admin yang tidak dikenal diarahkan ke halaman masuk admin, bukan ke Beranda.
+  const route = ROUTES[path] ?? (path.startsWith('/admin') ? ROUTES['/admin'] : ROUTES['/']);
   const Page = route.page;
   const chat = useChat();
   const isAdmin = path.startsWith('/admin');
