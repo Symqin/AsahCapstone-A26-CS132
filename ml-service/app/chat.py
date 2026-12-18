@@ -15,6 +15,10 @@ rekomendasi. Intent "keluhan" tidak dialihkan. Field `intent` di respons berisi 
 dipakai menjawab; `confidence` tetap nilai classifier.
 Pemesanan tanpa menu yang cocok tapi ada jumlah tamu -> rekomendasi.
 
+Pesan lanjutan yang hanya menyebut jumlah ("25 porsi ya") setelah user menyebut satu menu
+di 2 pesan terakhirnya -> pemesanan menu itu (follow_up_order, sejak 18 Des 2026). Sebelumnya
+pesan seperti ini jatuh ke rekomendasi dan menyarankan menu lain.
+
 Modul ini sengaja tidak mengimpor FastAPI/pydantic supaya bisa dites dengan
 unittest biasa. Input adalah dict sesuai kontrak; validasi skema ada di main.py.
 """
@@ -30,12 +34,14 @@ from typing import Callable, Mapping, Protocol, Sequence
 from .classifier import THRESHOLD, Prediction
 from .llm import AllProvidersFailed, LLMRouter
 from .privacy import mask_pii
-from .order import match_order, order_reply
+from .order import match_order, normalize_qty, order_reply
 from .recommend import parse_group, parse_guests, recommend, rupiah
 
 log = logging.getLogger("dee.chat")
 
-PROMPT_PATH = Path(__file__).parent / "prompts" / "system_v1.txt"
+# v2 (18 Des 2026): tombol "Pesan via WhatsApp" di v1 tidak ada di UI; diganti alur
+# keranjang -> detail acara -> "Kirim ke WhatsApp", dan tanpa emoji. v1 disimpan untuk jejak eval.
+PROMPT_PATH = Path(__file__).parent / "prompts" / "system_v2.txt"
 WIB = timezone(timedelta(hours=7))
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -57,8 +63,10 @@ RULE_INTENTS = {"pemesanan", "rekomendasi"}
 FALLBACK_INFO = ("Maaf Kak, aku belum bisa menjawab itu sekarang. Info singkat: pesanan paling lambat H-2 sebelum "
                  "acara, jarak dekat diantar tim Dee Kitchen, jarak jauh lewat kurir online. "
                  "Harga akhir dan kepastian pesanan dikonfirmasi pemilik lewat WhatsApp ya.")
+# Tombol WhatsApp di chat hanya muncul dengan action contact_owner (keluhan). Balasan lain
+# menunjuk kontak WhatsApp di bagian bawah halaman.
 FALLBACK_GENERIC = ("Maaf Kak, aku belum bisa menjawab itu sekarang. Kakak bisa lihat menu di katalog, atau tanya "
-                    "langsung ke pemilik lewat tombol WhatsApp ya.")
+                    "langsung ke pemilik lewat WhatsApp di bagian bawah halaman ya.")
 
 
 class Classifier(Protocol):
@@ -154,6 +162,56 @@ def _evidence(message: str, menus: Sequence[Mapping], intent: str) -> str | None
     return None
 
 
+# Pesan lanjutan yang hanya berisi jumlah ("25 porsi ya", "jadi 30 aja") memakai menu dari
+# pesan user sebelumnya. Kata-kata ini menandai pelanggan minta saran baru, bukan lanjutan.
+_ASK_NEW = re.compile(r"\b(rekomendasi|rekomen|saran|sarankan|paket|menu apa|apa aja)\b")
+_BARE_QTY = re.compile(r"^\D*?(\d{1,5})\D*$")
+FOLLOW_UP_TURNS = 2  # berapa pesan user terakhir yang dicek
+
+
+def _follow_up_qty(message: str) -> int | None:
+    n = parse_guests(message)
+    if n:
+        return n
+    # Angka polos hanya di pesan pendek ("25 ya", "jadi 30 aja"); tanggal/jam tidak dihitung.
+    m = _BARE_QTY.match(message.strip().lower())
+    if not m or len(message) > 30:
+        return None
+    if re.search(r"\b(tanggal|tgl|jam|pukul|hari|minggu|bulan|rb|ribu|k|jt|juta)\b", message.lower()):
+        return None
+    n = int(m.group(1))
+    return n if n > 0 else None
+
+
+def follow_up_order(message: str, history: Sequence[Mapping],
+                    menus: Sequence[Mapping]) -> dict | None:
+    """Hasil seperti match_order kalau pesan ini hanya menyebut jumlah untuk satu menu yang
+    disebut user di giliran sebelumnya; selain itu None (alur biasa)."""
+    if _ASK_NEW.search(message.lower()) or parse_group(message):
+        return None
+    if match_order(message, menus)["match"] != "none":
+        return None
+    qty = _follow_up_qty(message)
+    if not qty:
+        return None
+    users = [h["content"] for h in history if h.get("role") == "user"]
+    if users and users[-1].strip() == message.strip():  # jaga-jaga kalau history ikut memuat pesan ini
+        users = users[:-1]
+    for text in reversed(users[-FOLLOW_UP_TURNS:]):
+        prev = match_order(text, menus)
+        if prev["match"] not in ("exact", "partial"):
+            continue
+        if len(prev["items"]) != 1:
+            return None  # beberapa menu disebut: jumlah ini untuk yang mana, tidak ditebak
+        menu = next(m for m in menus if m["slug"] == prev["items"][0]["slug"])
+        minimum = int(menu["minimum_order"])
+        q, capped = normalize_qty(qty, minimum)
+        return {"match": "exact", "items": [{"slug": menu["slug"], "qty": q}],
+                "adjusted": q != qty, "capped": capped, "requested": True,
+                "below_min": [menu["slug"]] if qty < minimum else []}
+    return None
+
+
 def fallback_reply(intent: str, menus: Sequence[Mapping]) -> str:
     if intent == "tanya_menu":
         names = [clean_name(m["name"]) for m in menus if m.get("available")][:5]
@@ -187,7 +245,14 @@ class ChatService:
         action = recommendation = cart = route = None
         degraded = False
 
-        if conf >= THRESHOLD and intent in TEMPLATES:
+        follow = None
+        if not (conf >= THRESHOLD and intent in TEMPLATES) and intent != "keluhan":
+            follow = follow_up_order(message, history, menus)
+
+        if follow:
+            rule = "pemesanan"
+            log.info("rule_from_history predicted=%s conf=%.2f", intent, conf)
+        elif conf >= THRESHOLD and intent in TEMPLATES:
             route, text = "template", TEMPLATES[intent]
             action = ACTIONS.get(intent)
             rule = None
@@ -199,7 +264,7 @@ class ChatService:
                 log.info("rule_from_evidence predicted=%s conf=%.2f rule=%s", intent, conf, rule)
 
         if rule == "pemesanan":
-            result = match_order(message, menus)
+            result = follow or match_order(message, menus)
             if (result["match"] == "none" and parse_guests(message)) or (
                     not result["requested"] and parse_group(message)):
                 rule = "rekomendasi"

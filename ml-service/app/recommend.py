@@ -193,7 +193,7 @@ def recommend(message: str, menus: Sequence[Mapping]) -> tuple[str, dict | None]
 
     if not mains:
         return ("Maaf Kak, saat ini belum ada menu yang tersedia di katalog. "
-                "Silakan tanyakan langsung ke pemilik lewat tombol WhatsApp ya."), None
+                "Silakan tanyakan langsung ke pemilik lewat WhatsApp di bagian bawah halaman ya."), None
 
     if budget is not None:
         by_price = sorted(mains, key=lambda o: (-o["unitPrice"], o["subtotal"]))

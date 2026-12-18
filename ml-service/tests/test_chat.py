@@ -297,3 +297,91 @@ class PesananBolehTest(unittest.TestCase):
         self.assertEqual((out["intent"], out["route"]), ("pemesanan", "rule"))
         self.assertEqual(out["cartSuggestions"], [{"slug": "tumpeng-mini", "qty": 15}])
         self.assertEqual(r.calls, [])
+
+
+class KonteksLanjutanTest(unittest.TestCase):
+    """Pesan yang hanya berisi jumlah memakai menu dari pesan user sebelumnya
+    (bug 17 Des: "nasi liwet solo" lalu "25 porsi ya" malah disarankan Nasi Box Katsu)."""
+
+    MENUS = MENUS + [
+        {"slug": "nasi-liwet-solo", "name": "Paket Nasi Liwet Solo", "price": 25000,
+         "price_unit": "porsi", "minimum_order": 20, "available": True, "category": "liwet"},
+        {"slug": "nasi-box-katsu", "name": "Nasi Box Katsu", "price": 20000,
+         "price_unit": "porsi", "minimum_order": 20, "available": True, "category": "box"},
+    ]
+
+    def history(self, *user_msgs):
+        out = []
+        for m in user_msgs:
+            out += [{"role": "user", "content": m}, {"role": "assistant", "content": "Siap, Kak."}]
+        return out
+
+    def test_jumlah_lanjutan_pakai_menu_sebelumnya(self):
+        h = self.history("aku mau pesan nasi liwet solo")
+        for intent in ("rekomendasi", "pemesanan", "tanya_menu"):
+            with self.subTest(intent=intent):
+                out = service(intent).reply("25 porsi ya", h, self.MENUS)
+                self.assertEqual((out["intent"], out["route"]), ("pemesanan", "rule"))
+                self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-liwet-solo", "qty": 25}])
+                self.assertIn("Nasi Liwet Solo", out["reply"])
+
+    def test_angka_polos_pendek(self):
+        h = self.history("pesan nasi box katsu")
+        out = service("tanya_menu", conf=0.3).reply("jadi 30 aja", h, self.MENUS)
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-katsu", "qty": 30}])
+
+    def test_di_bawah_minimum_dinaikkan(self):
+        h = self.history("pesan nasi liwet solo")
+        out = service("pemesanan").reply("10 porsi", h, self.MENUS)
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-liwet-solo", "qty": 20}])
+        self.assertIn("minimum", out["reply"])
+
+    def test_history_memuat_pesan_ini_tetap_benar(self):
+        h = self.history("pesan nasi liwet solo") + [{"role": "user", "content": "25 porsi ya"}]
+        out = service("rekomendasi").reply("25 porsi ya", h, self.MENUS)
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-liwet-solo", "qty": 25}])
+
+    def test_tanpa_history_tetap_rekomendasi(self):
+        out = service("rekomendasi").reply("25 porsi ya", [], self.MENUS)
+        self.assertEqual(out["intent"], "rekomendasi")
+
+    def test_minta_rekomendasi_tidak_dianggap_lanjutan(self):
+        h = self.history("pesan nasi liwet solo")
+        out = service("rekomendasi").reply("rekomendasi buat 40 orang dong", h, self.MENUS)
+        self.assertEqual(out["intent"], "rekomendasi")
+        self.assertIsNotNone(out["recommendation"])
+
+    def test_menu_baru_disebut_menang(self):
+        h = self.history("pesan nasi liwet solo")
+        out = service("pemesanan").reply("nasi box katsu 30 porsi", h, self.MENUS)
+        self.assertEqual(out["cartSuggestions"], [{"slug": "nasi-box-katsu", "qty": 30}])
+
+    def test_beberapa_menu_sebelumnya_tidak_ditebak(self):
+        h = self.history("pesan nasi liwet solo dan tumpeng mini")
+        out = service("rekomendasi").reply("25 porsi ya", h, self.MENUS)
+        self.assertEqual(out["intent"], "rekomendasi")
+
+    def test_tanggal_bukan_jumlah(self):
+        h = self.history("pesan nasi liwet solo")
+        r = FakeRouter()
+        out = service("info_pemesanan", router=r).reply("tanggal 25 ya", h, self.MENUS)
+        self.assertEqual(out["route"], "llm")
+
+    def test_konteks_terlalu_lama_diabaikan(self):
+        h = self.history("pesan nasi liwet solo", "halo", "kirim ke mana aja?")
+        out = service("rekomendasi").reply("25 porsi ya", h, self.MENUS)
+        self.assertEqual(out["intent"], "rekomendasi")
+
+    def test_keluhan_tidak_dialihkan(self):
+        h = self.history("pesan nasi liwet solo")
+        out = service("keluhan", conf=0.4).reply("25 porsi kemarin basi", h, self.MENUS)
+        self.assertNotEqual(out["intent"], "pemesanan")
+
+
+class PromptAktifTest(unittest.TestCase):
+    def test_prompt_tidak_menyebut_tombol_yang_tidak_ada(self):
+        from app.chat import PROMPT_PATH
+        text = PROMPT_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("Pesan via WhatsApp", text)
+        self.assertIn("Kirim ke WhatsApp", text)  # label tombol di frontend/src/pages/DetailAcara.jsx
+        self.assertFalse(any(ord(c) > 0x2FFF for c in text), "prompt berisi emoji")

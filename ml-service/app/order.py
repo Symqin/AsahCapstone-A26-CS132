@@ -201,7 +201,7 @@ def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
                     + ". Sebut nama menu dan jumlahnya ya.")
     if not items:
         return ("Maaf Kak, saat ini belum ada menu yang bisa dipesan di katalog. "
-                "Silakan tanyakan langsung ke pemilik lewat tombol WhatsApp ya.")
+                "Silakan tanyakan langsung ke pemilik lewat WhatsApp di bagian bawah halaman ya.")
     kind = result["match"]
 
     def label(item):
@@ -224,7 +224,7 @@ def order_reply(result: dict, menus: Sequence[Mapping]) -> str:
                 "atur jumlahnya lalu masukkan ke keranjang ya.")
     if result.get("capped"):
         text += (f" Lewat chat maksimal {MAX_QTY} per menu. Untuk jumlah lebih besar, "
-                 "silakan hubungi pemilik lewat tombol WhatsApp ya.")
+                 "silakan hubungi pemilik lewat WhatsApp di bagian bawah halaman ya.")
     elif result.get("below_min"):
         notes = [f"{_clean_name(by_slug[s]['name'])} minimum {by_slug[s]['minimum_order']} "
                  f"{by_slug[s]['price_unit']}" for s in result["below_min"]]
