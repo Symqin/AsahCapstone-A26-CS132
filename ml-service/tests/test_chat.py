@@ -385,3 +385,64 @@ class PromptAktifTest(unittest.TestCase):
         self.assertNotIn("Pesan via WhatsApp", text)
         self.assertIn("Kirim ke WhatsApp", text)  # label tombol di frontend/src/pages/DetailAcara.jsx
         self.assertFalse(any(ord(c) > 0x2FFF for c in text), "prompt berisi emoji")
+
+
+class GuardrailOutputTest(unittest.TestCase):
+    """PR 2: fallback menyebut semua menu, harga karangan LLM ditahan, topik non-katering ditolak."""
+
+    MENUS9 = [
+        {"slug": f"menu-{i}", "name": f"Menu Nomor {i}", "price": 10000 + i * 1000,
+         "price_unit": "box", "minimum_order": 1, "available": True}
+        for i in range(1, 10)
+    ]
+
+    def test_fallback_tanya_menu_sebut_semua_menu_tersedia(self):
+        out = service("tanya_menu", router=FakeRouter(fail=True)).reply("menu apa aja?", [], self.MENUS9)
+        self.assertEqual(out["route"], "fallback")
+        for m in self.MENUS9:
+            self.assertIn(m["name"], out["reply"])
+        self.assertLessEqual(len(out["reply"]), 500)
+
+    def test_fallback_tidak_sebut_menu_habis(self):
+        out = service("tanya_menu", router=FakeRouter(fail=True)).reply("menu apa aja?", [], MENUS)
+        self.assertNotIn("Sup Matahari", out["reply"])
+        self.assertNotIn("[DUMMY]", out["reply"])
+
+    def test_harga_katalog_diterima(self):
+        for text in ["Nasi Box Ayam Bakar Rp30.000 per porsi.", "Harganya Rp 30.000 ya Kak.",
+                     "Tumpeng Mini 40 ribu, ayam bakar 30rb.", "Minimal 20 porsi, Rp 30,000/porsi."]:
+            with self.subTest(text=text):
+                out = service("tanya_harga", conf=0.9, router=FakeRouter(text)).reply("harga?", [], MENUS)
+                self.assertEqual(out["route"], "llm")
+                self.assertFalse(out["degraded"])
+
+    def test_harga_karangan_diganti_fallback(self):
+        for text in ["Nasi Box Ayam Bakar Rp25.000 per porsi.", "Cuma 27rb aja Kak.",
+                     "Total 20 porsi jadi Rp 600.000."]:
+            with self.subTest(text=text):
+                out = service("tanya_harga", conf=0.9, router=FakeRouter(text)).reply("harga?", [], MENUS)
+                self.assertEqual(out["route"], "fallback")
+                self.assertTrue(out["degraded"])
+                self.assertNotIn(text, out["reply"])
+
+    def test_rekomendasi_non_makanan_ditolak_tanpa_llm(self):
+        for msg in ["rekomendasi film horor dong", "saran lagu buat galau", "rekomendasi game seru"]:
+            with self.subTest(msg=msg):
+                r = FakeRouter()
+                out = service("rekomendasi", conf=0.8, router=r).reply(msg, [], MENUS)
+                self.assertEqual(out["intent"], "di_luar_konteks")
+                self.assertEqual(out["route"], "template")
+                self.assertIsNone(out["recommendation"])
+                self.assertEqual(r.calls, [])
+
+    def test_pertanyaan_katering_tidak_dianggap_off_topic(self):
+        for msg in ["rekomendasi menu buat nonton film bareng 20 orang",
+                    "bisa antar ke hotel?", "minta nomor hp buat pesan",
+                    "acara launching buku, enaknya paket apa?"]:
+            with self.subTest(msg=msg):
+                out = service("rekomendasi", conf=0.8, router=FakeRouter()).reply(msg, [], MENUS)
+                self.assertNotEqual(out["intent"], "di_luar_konteks")
+
+    def test_keluhan_tidak_disaring_off_topic(self):
+        out = service("keluhan").reply("kurirnya malah main game, pesanan telat", [], MENUS)
+        self.assertEqual(out["action"], "contact_owner")
