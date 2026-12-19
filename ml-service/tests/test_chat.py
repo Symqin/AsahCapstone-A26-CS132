@@ -386,6 +386,11 @@ class PromptAktifTest(unittest.TestCase):
         self.assertIn("Kirim ke WhatsApp", text)  # label tombol di frontend/src/pages/DetailAcara.jsx
         self.assertFalse(any(ord(c) > 0x2FFF for c in text), "prompt berisi emoji")
 
+    def test_prompt_menyebut_kapasitas_harian(self):
+        from app.chat import PROMPT_PATH
+        text = PROMPT_PATH.read_text(encoding="utf-8")
+        self.assertIn("maksimal 200 porsi per hari", text)
+
 
 class GuardrailOutputTest(unittest.TestCase):
     """PR 2: fallback menyebut semua menu, harga karangan LLM ditahan, topik non-katering ditolak."""
