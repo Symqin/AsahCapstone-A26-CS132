@@ -1,0 +1,14 @@
+Uji ulang TC-30 (19 Des 2026), commit main fa9a67e (setelah fitur menu favorit di atas katalog dan kapasitas 200 porsi di Dee Bot)
+
+backend  (npm test):
+i tests 102
+i pass 102
+i fail 0
+
+frontend (npm test):
+i tests 45
+i pass 45
+i fail 0
+
+ml-service (pytest):
+174 passed, 1 warning, 51 subtests passed in 4.22s

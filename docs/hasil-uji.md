@@ -29,7 +29,7 @@ Rincian setiap test case (langkah, data uji, hasil diharapkan, hasil aktual, sta
 - **Model yang di-deploy**: pada data uji (split 80/20, seed 42, 166 kalimat) accuracy **0,952** dan macro-F1 **0,950**. Data uji masih sintetis.
 - **Kegagalan layanan**: LLM gagal → jawaban cadangan (HTTP 200, `degraded: true`); ml-service mati → 503 dengan pesan jelas. Teramati di produksi 17 Des dan dikonfirmasi ulang lewat test otomatis.
 - **Data**: `intents.csv` bersih (700 baris, 7 × 100, tanpa kosong/duplikat/label salah); harga `menus_clean.csv` (rujukan DS) cocok dengan katalog; aplikasi memakai `seed.sql` sebagai sumber data menu. Notebook wrangling DS (`notebooks/wrangling_and_visualization.ipynb`, diunggah 18 Des) dijalankan ulang dari awal: data transaksi 151 → 131 baris, 15/15 aturan validasi lulus, dan hasilnya identik dengan `data/processed/transaksi_dummy_2025_cleaned.csv`.
-- **Test otomatis** (main `5118b3f`): backend 102/102, frontend 43/43, ml-service 173/173. Satu test usang yang dulu gagal (masih mengharapkan pembulatan kelipatan 5) sudah diperbarui AE di PR #23.
+- **Test otomatis** (main `fa9a67e`, 19 Des): backend 102/102, frontend 45/45, ml-service 174/174. Satu test usang yang dulu gagal (masih mengharapkan pembulatan kelipatan 5) sudah diperbarui AE di PR #23.
 
 ## Bug dan temuan
 
