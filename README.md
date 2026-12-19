@@ -39,7 +39,7 @@ Browser ──> wa.me (pesanan ke WhatsApp pemilik)
 |---|---|---|
 | Frontend | Vercel, project `dee-kitchen`, root `frontend` | `frontend/vercel.json` mengarahkan semua route ke `index.html` (SPA). |
 | Backend | Vercel, project `dee-kitchen-api`, root `backend` | Vercel mendeteksi `src/app.js` yang meng-export app Express. |
-| ml-service | Render (dikelola tim AE) | Paket gratis bisa tidur bila lama tidak dipakai; chat pertama setelahnya bisa lambat. |
+| ml-service | Render (dikelola tim AE) | Paket gratis; di-ping berkala agar tetap menyala. |
 | Database & foto | Supabase | Skema di `backend/supabase/`. |
 
 Setiap merge ke `main` otomatis men-deploy ulang frontend dan backend. Secret (`SUPABASE_SECRET_KEY`, `INTERNAL_API_KEY`, `JWT_SECRET`, key LLM) hanya diisi di dashboard hosting, tidak pernah di Git.
