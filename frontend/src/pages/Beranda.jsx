@@ -6,6 +6,7 @@ import MenuCard from '../components/MenuCard.jsx';
 import DeeBotButton from '../components/DeeBotButton.jsx';
 import Faq from '../components/Faq.jsx';
 import { formatRupiah, formatTanggal, localISODate } from '../lib/format.js';
+import { favoritDulu } from '../lib/menuOrder.js';
 import { tanggalMinimal } from '../lib/validation.js';
 import { WA_NUMBER } from '../lib/whatsapp.js';
 import { useChat } from '../store/chat.jsx';
@@ -65,7 +66,7 @@ function CariRekomendasi() {
 export default function Beranda() {
   const chat = useChat();
   const { status, menus, error, reload } = useMenus();
-  const favorit = [...menus.filter((menu) => menu.isPopular), ...menus.filter((menu) => !menu.isPopular)].slice(0, 4);
+  const favorit = favoritDulu(menus).slice(0, 4);
   const hargaTermurah = menus.length ? Math.min(...menus.map((menu) => menu.price)) : 15000;
 
   return (

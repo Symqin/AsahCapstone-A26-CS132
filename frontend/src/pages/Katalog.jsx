@@ -4,6 +4,7 @@ import DeeBotButton from '../components/DeeBotButton.jsx';
 import { SiteHeader } from '../components/Header.jsx';
 import MenuCard from '../components/MenuCard.jsx';
 import { useCart } from '../store/cart.jsx';
+import { favoritDulu } from '../lib/menuOrder.js';
 import { useMenus } from '../store/menus.jsx';
 
 const FILTERS = [
@@ -19,7 +20,8 @@ export default function Katalog() {
   const { status, menus, error, reload } = useMenus();
   const cart = useCart();
   const [category, setCategory] = useState('');
-  const shown = category ? menus.filter((menu) => menu.category === category) : menus;
+  const urut = favoritDulu(menus);
+  const shown = category ? urut.filter((menu) => menu.category === category) : urut;
 
   return (
     <div className="page has-cart-bar">
